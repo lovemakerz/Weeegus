@@ -26,7 +26,7 @@
   + dossiers de jeux `decomp-buddy.json`), RecompLauncher (Windows `.exe` et **Linux** AppImage/binaire/script,
   bibliothèque `~/.config/com.recomplauncher.app/library.json`) — icônes officielles pour Lutris, Faugus,
   Quiver et Decomp Buddy, toutes en **monochrome teinté par le thème** (`currentColor` ou masques CSS,
-  logo Faugus actuel manchot + manette). Quiver utilise les **noms de jeux du catalogue** (pas les slugs de
+  nouveau logo Faugus officiel `faugus-mono` à deux ailes/plumes, mis à jour en V0.5.24). Quiver utilise les **noms de jeux du catalogue** (pas les slugs de
   projets). Sous Linux, les launchers Windows-only (Epic/GOG/Amazon/EA/Ubisoft/Battle.net/Rockstar/
   Riot/Xbox/itch) sont retirés. Cache `cache/source-discovery.json`, favoris/masquage/alias, ajout à la
   bibliothèque, médias.
