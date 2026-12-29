@@ -1,6 +1,7 @@
 /target
 /dist
 /gen
+.flatpak-builder
 *.tmp
 *.log
 .DS_Store

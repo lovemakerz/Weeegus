@@ -6,8 +6,6 @@ name: weeegus-rust-release
 # L'AppImage n'est pas construite ici (nécessite cargo-tauri) : elle peut être ajoutée localement
 # avec scripts/build-release.sh puis scripts/publish-release.sh.
 on:
-  push:
-    tags: ['v*']
   workflow_dispatch:
     inputs:
       channel:
@@ -32,13 +30,7 @@ jobs:
         shell: bash
         run: |
           VERSION=$(python3 -c "import json;print(json.load(open('version.json'))['version'])")
-          CHANNEL="${{ github.event_name == 'workflow_dispatch' && inputs.channel || 'stable' }}"
-          if [ "${{ github.event_name }}" = "push" ]; then
-            if [ "${GITHUB_REF_NAME}" != "v${VERSION}" ]; then
-              echo "✖ Le tag ${GITHUB_REF_NAME} ne correspond pas à version.json (v${VERSION})." >&2
-              exit 1
-            fi
-          fi
+          CHANNEL="${{ inputs.channel || 'stable' }}"
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
           echo "channel=${CHANNEL}" >> "$GITHUB_OUTPUT"
           echo "Version ${VERSION} — canal ${CHANNEL}"

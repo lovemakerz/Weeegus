@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.lovemakerz.Weeegus</id>
+  <metadata_license>MIT</metadata_license>
+  <project_license>MIT</project_license>
+  <name>Weeegus Launcher</name>
+  <summary>Game library, launchers and Proton/Wine prefixes</summary>
+  <developer id="io.github.lovemakerz">
+    <name>LoVeMaKeRz</name>
+  </developer>
+  <description>
+    <p>Weeegus Launcher is a native Rust desktop application for Linux and Windows that gathers your games in a single library.</p>
+    <p>Features:</p>
+    <ul>
+      <li>Automatic detection of games from Steam, Heroic, Lutris, Faugus Launcher, Quiver Launcher, Decomp Buddy and RecompLauncher</li>
+      <li>Per-game Linux/Proton options: UMU-Launcher, Proton, Wine, native Linux, Steam, MangoHud, GameMode, Lossless Scaling (LSFG-VK)</li>
+      <li>SteamGridDB artworks with animated covers, built-in radio and music player, Weeegus Game, themes and 14 languages</li>
+      <li>Safe backup and restore of your library, settings and media</li>
+    </ul>
+    <p>Games and tools (Steam, Proton, UMU, Wine) run on the host through Flatpak's host spawn portal; your prefixes stay in ~/Weeegus/Prefixes.</p>
+  </description>
+  <launchable type="desktop-id">io.github.lovemakerz.Weeegus.desktop</launchable>
+  <url type="homepage">https://github.com/lovemakerz/Weeegus</url>
+  <url type="bugtracker">https://github.com/lovemakerz/Weeegus/issues</url>
+  <content_rating type="oars-1.1"/>
+  <branding>
+    <color type="primary" scheme_preference="light">#6d5efc</color>
+    <color type="primary" scheme_preference="dark">#3b2d8f</color>
+  </branding>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+    <control>gamepad</control>
+  </supports>
+  <releases>
+    <release version="0.5.17" date="2026-12-29">
+      <description>
+        <ul>
+          <li>Flatpak support: host tools and games run through flatpak-spawn --host</li>
+          <li>Host launcher discovery (Steam, Lutris, Faugus, Quiver, Decomp Buddy, RecompLauncher) inside the sandbox</li>
+          <li>Auto-updates delegated to Flatpak</li>
+        </ul>
+      </description>
+    </release>
+  </releases>
+</component>

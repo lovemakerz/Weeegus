@@ -47,6 +47,7 @@ MANIFEST_CHANNEL="$(python3 -c "import json;print(json.load(open('dist/update/ve
 ASSETS=("$DIST/${NAME}_Linux_x86_64.tar.gz" "$DIST/${NAME}_Source.zip")
 if [ -f "$DIST/${NAME}_x86_64.AppImage" ]; then ASSETS+=("$DIST/${NAME}_x86_64.AppImage"); fi
 if [ -f "$DIST/${NAME}_Windows_x86_64.zip" ]; then ASSETS+=("$DIST/${NAME}_Windows_x86_64.zip"); fi
+if [ -f "$DIST/flatpak/${NAME}_x86_64.flatpak" ]; then ASSETS+=("$DIST/flatpak/${NAME}_x86_64.flatpak"); fi
 cp "$DIST/update/version.json" "$DIST/version.json"
 ASSETS+=("$DIST/version.json")
 if [ -f "$DIST/${NAME}_SHA256SUMS.txt" ]; then ASSETS+=("$DIST/${NAME}_SHA256SUMS.txt"); fi

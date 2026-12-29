@@ -493,8 +493,8 @@ fn heroic_launcher_candidates() -> Vec<PathBuf> {
     }
     #[cfg(not(target_os = "windows"))]
     {
-        if let Ok(p) = which::which("heroic") {
-            out.push(p);
+        if let Some(p) = crate::flatpak::host_tool("heroic") {
+            out.push(PathBuf::from(p));
         }
         out.push(PathBuf::from("/usr/bin/heroic"));
         out.push(PathBuf::from("/usr/bin/heroic-games-launcher"));
@@ -1169,6 +1169,11 @@ fn self_resolve(value: &str) -> String {
 // ---------------------------------------------------------------------------
 
 fn xdg_config_home_dir() -> PathBuf {
+    // Dans un Flatpak, XDG_CONFIG_HOME pointe vers ~/.var/app/<id>/config : les configurations
+    // des launchers de l'hôte (Lutris, Faugus, Quiver…) restent dans ~/.config.
+    if crate::flatpak::is_flatpak() {
+        return home_dir().join(".config");
+    }
     std::env::var_os("XDG_CONFIG_HOME")
         .filter(|v| !v.is_empty())
         .map(PathBuf::from)
@@ -1176,6 +1181,9 @@ fn xdg_config_home_dir() -> PathBuf {
 }
 
 fn xdg_data_home_dir() -> PathBuf {
+    if crate::flatpak::is_flatpak() {
+        return home_dir().join(".local").join("share");
+    }
     std::env::var_os("XDG_DATA_HOME")
         .filter(|v| !v.is_empty())
         .map(PathBuf::from)
@@ -1313,7 +1321,7 @@ fn copy_detected_source_cover(cache_dir: &Path, provider: &str, id: &str, candid
 
 fn lutris_launcher_path() -> String {
     let mut candidates: Vec<PathBuf> = Vec::new();
-    if let Ok(p) = which::which("lutris") { candidates.push(p); }
+    if let Some(p) = crate::flatpak::host_tool("lutris") { candidates.push(PathBuf::from(p)); }
     candidates.push(PathBuf::from("/usr/bin/lutris"));
     candidates.push(PathBuf::from("/var/lib/flatpak/exports/bin/net.lutris.Lutris"));
     candidates.push(home_dir().join(".local/share/flatpak/exports/bin/net.lutris.Lutris"));
@@ -1450,7 +1458,7 @@ fn faugus_games_json_paths() -> Vec<PathBuf> {
 fn faugus_launcher_path() -> String {
     let mut candidates: Vec<PathBuf> = Vec::new();
     for name in ["faugus-launcher", "faugus"] {
-        if let Ok(p) = which::which(name) { candidates.push(p); }
+        if let Some(p) = crate::flatpak::host_tool(name) { candidates.push(PathBuf::from(p)); }
     }
     candidates.push(PathBuf::from("/usr/bin/faugus-launcher"));
     candidates.push(PathBuf::from("/usr/bin/faugus"));
@@ -1691,7 +1699,7 @@ fn quiver_data_dirs() -> Vec<PathBuf> {
 fn quiver_launcher_candidates() -> Vec<PathBuf> {
     let mut out = Vec::new();
     for name in ["quiver-launcher", "quiver", "QuiverLauncher"] {
-        if let Ok(p) = which::which(name) { out.push(p); }
+        if let Some(p) = crate::flatpak::host_tool(name) { out.push(PathBuf::from(p)); }
     }
     out.extend(appimage_candidates_in(&home_dir().join("Applications"), "quiver"));
     out.extend(appimage_candidates_in(&home_dir().join("AppImages"), "quiver"));
@@ -2087,7 +2095,7 @@ fn decompbuddy_userdata_dirs() -> Vec<PathBuf> {
 fn decompbuddy_launcher_candidates() -> Vec<PathBuf> {
     let mut out = Vec::new();
     for name in ["decomp-buddy", "decompbuddy", "DecompBuddy"] {
-        if let Ok(p) = which::which(name) { out.push(p); }
+        if let Some(p) = crate::flatpak::host_tool(name) { out.push(PathBuf::from(p)); }
     }
     out.extend(appimage_candidates_in(&home_dir().join("Applications"), "decomp"));
     out.extend(appimage_candidates_in(&home_dir().join("AppImages"), "decomp"));
