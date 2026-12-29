@@ -56,13 +56,16 @@ jobs:
             gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-libav ffmpeg
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
-      - name: Tests + livrables Linux + manifeste
-        run: scripts/build-release.sh --channel "${{ needs.prepare.outputs.channel }}" --skip-appimage
+      - name: Outil AppImage (tauri-cli)
+        run: cargo install tauri-cli --version "^2" --locked
+      - name: Tests + livrables Linux + AppImage + manifeste
+        run: scripts/build-release.sh --channel "${{ needs.prepare.outputs.channel }}"
       - uses: actions/upload-artifact@v4
         with:
           name: release-linux
           path: |
             dist/Weeegus_Rust_V*_Linux_x86_64.tar.gz
+            dist/Weeegus_Rust_V*_x86_64.AppImage
             dist/Weeegus_Rust_V*_Source.zip
             dist/Weeegus_Rust_V*_SHA256SUMS.txt
             dist/update/version.json
@@ -119,18 +122,19 @@ jobs:
           NOTES="docs/RELEASE_NOTES_V${VERSION}.md"
           ARGS=(--version "$VERSION" --channel "$CHANNEL" --repo "$REPO"
             --artifact "linux-tarball=dist/${NAME}_Linux_x86_64.tar.gz"
+            --artifact "linux-appimage=dist/${NAME}_x86_64.AppImage"
             --artifact "windows-zip=dist/${NAME}_Windows_x86_64.zip"
             --output "dist/update/version.json")
           if [ -f "$NOTES" ]; then ARGS+=(--notes-file "$NOTES"); fi
           python3 scripts/make-update-manifest.py "${ARGS[@]}"
           cp dist/update/version.json dist/version.json
-          (cd dist && sha256sum "${NAME}_Linux_x86_64.tar.gz" "${NAME}_Source.zip" "${NAME}_Windows_x86_64.zip" version.json > "${NAME}_SHA256SUMS.txt")
+          (cd dist && sha256sum "${NAME}_Linux_x86_64.tar.gz" "${NAME}_x86_64.AppImage" "${NAME}_Source.zip" "${NAME}_Windows_x86_64.zip" version.json > "${NAME}_SHA256SUMS.txt")
       - name: Publication GitHub Releases
         shell: bash
         run: |
           NAME="Weeegus_Rust_V${VERSION}"
           NOTES="docs/RELEASE_NOTES_V${VERSION}.md"
-          ASSETS=("dist/${NAME}_Linux_x86_64.tar.gz" "dist/${NAME}_Source.zip" "dist/${NAME}_Windows_x86_64.zip" "dist/version.json" "dist/${NAME}_SHA256SUMS.txt")
+          ASSETS=("dist/${NAME}_Linux_x86_64.tar.gz" "dist/${NAME}_x86_64.AppImage" "dist/${NAME}_Source.zip" "dist/${NAME}_Windows_x86_64.zip" "dist/version.json" "dist/${NAME}_SHA256SUMS.txt")
           if [ "$CHANNEL" = "beta" ]; then
             if ! gh release view beta --repo "$REPO" >/dev/null 2>&1; then
               gh release create beta --repo "$REPO" --target "$GITHUB_SHA" --prerelease --title "Weeegus Rust — Beta" --notes "Canal beta : versions candidates, remplacées à chaque publication."
