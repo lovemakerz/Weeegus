@@ -1,6 +1,6 @@
 {
   "app": "weeegus-rust",
-  "version": "0.5.20",
+  "version": "0.5.21",
   "reference_windows_version": "0.4.295",
   "channel": "stable",
   "platforms": [
@@ -11,6 +11,6 @@
   "default_theme_reset_version": "0.4.257",
   "package_type": "source",
   "release_date": "2026-12-29",
-  "notes": "Version native Rust de Weeegus Launcher — Linux + Windows. V0.5.20 : repli « artworks officiels Steam » quand SteamGridDB ne fournit aucun média (fiche sans assets ou jeu absent de SteamGridDB) — découverte via AppID Steam (API SteamCMD library_assets_full, appdetails, chemins CDN historiques) pour cover/hero/header/logo/icône ; corrige notamment Aim Assault (AppID 3047310, 0 artwork SteamGridDB) et les jeux récents/absents de SteamGridDB ; ajouté au scraping automatique, au scraping en lot et au navigateur d'artworks (source « Steam Original »).",
+  "notes": "Version native Rust de Weeegus Launcher — Linux + Windows. V0.5.21 : supprime les gels de plusieurs secondes au premier média en AppImage (premier clic sur Live, image Easter Egg 2 dans « À propos », sons et radio) — greffons GStreamer copiés vers un dossier stable, registre dédié et préchauffage en arrière-plan au démarrage ; inclut aussi le repli « artworks officiels Steam » de la V0.5.20 (Aim Assault et jeux sans artworks SteamGridDB).",
   "license": "MIT"
 }

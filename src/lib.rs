@@ -185,6 +185,183 @@ fn ensure_bundled_gstreamer_plugins(checked_dirs: &[std::path::PathBuf]) -> Opti
     }
 }
 
+/// Dans un AppImage, AppRun exporte les plugins GStreamer vers `/tmp/.mount_XXXX/usr/lib/gstreamer-1.0`,
+/// chemin qui change à chaque lancement : le registre GStreamer est alors reconstruit à chaque fois,
+/// ce qui gèle l'interface ~2 s au premier média (Live, sons Easter Egg, radio…). On copie une fois
+/// les plugins embarqués dans un dossier de cache stable (signature par version/hash) et on redirige
+/// les variables GStreamer + un registre dédié à Weeegus vers ce dossier stable.
+#[cfg(target_os = "linux")]
+fn gst_tree_signature(dir: &std::path::Path) -> u32 {
+    let mut entries: Vec<(String, u64)> = Vec::new();
+    if let Ok(rd) = std::fs::read_dir(dir) {
+        for entry in rd.flatten() {
+            let path = entry.path();
+            if path.is_file() {
+                if let Some(name) = path.file_name().and_then(|n| n.to_str()) {
+                    entries.push((name.to_string(), std::fs::metadata(&path).map(|m| m.len()).unwrap_or(0)));
+                }
+            }
+        }
+    }
+    entries.sort();
+    let mut input = String::from(env!("CARGO_PKG_VERSION"));
+    for (name, size) in entries {
+        input.push_str(&format!("|{}:{}", name, size));
+    }
+    crc32fast::hash(input.as_bytes())
+}
+
+#[cfg(target_os = "linux")]
+fn copy_file_if_missing(source: &std::path::Path, dest: &std::path::Path) -> bool {
+    if dest.is_file() {
+        return true;
+    }
+    if std::fs::copy(source, dest).is_ok() {
+        use std::os::unix::fs::PermissionsExt;
+        let _ = std::fs::set_permissions(dest, std::fs::Permissions::from_mode(0o755));
+        true
+    } else {
+        false
+    }
+}
+
+#[cfg(target_os = "linux")]
+fn stabilize_appimage_gstreamer_plugins() -> Option<std::path::PathBuf> {
+    let appdir = std::env::var_os("APPDIR").map(std::path::PathBuf::from)?;
+    let is_appimage = std::env::var_os("APPIMAGE").map(|v| !v.is_empty()).unwrap_or(false) || appdir.is_dir();
+    if !is_appimage {
+        return None;
+    }
+    let source = std::env::var_os("GST_PLUGIN_SYSTEM_PATH_1_0")
+        .and_then(|raw| std::env::split_paths(&raw).find(|p| p.is_dir() && p.starts_with(&appdir)))
+        .or_else(|| {
+            let candidate = appdir.join("usr").join("lib").join("gstreamer-1.0");
+            if candidate.is_dir() { Some(candidate) } else { None }
+        })?;
+    if !source.starts_with(&appdir) {
+        return None;
+    }
+    let signature = gst_tree_signature(&source);
+    let cache_base = gst_bundle_cache_base();
+    let stable = cache_base.join(format!("gstreamer-1.0-appimage-{:08x}", signature));
+    let marker = stable.join(".weegus-appimage-plugins");
+    if !marker.is_file() {
+        let _ = std::fs::create_dir_all(&cache_base);
+        let tmp = cache_base.join(format!(".gstreamer-1.0-appimage-{}.tmp", std::process::id()));
+        let _ = std::fs::remove_dir_all(&tmp);
+        if std::fs::create_dir_all(&tmp).is_ok() {
+            let mut copied = 0usize;
+            if let Ok(rd) = std::fs::read_dir(&source) {
+                for entry in rd.flatten() {
+                    let path = entry.path();
+                    if path.is_file() {
+                        if let Some(name) = path.file_name() {
+                            if std::fs::copy(&path, tmp.join(name)).is_ok() {
+                                copied += 1;
+                            }
+                        }
+                    }
+                }
+            }
+            if copied > 0 {
+                let _ = std::fs::write(tmp.join(".weegus-appimage-plugins"), format!("{}\n", signature));
+                if stable.exists() {
+                    let _ = std::fs::remove_dir_all(&stable);
+                }
+                if std::fs::rename(&tmp, &stable).is_err() {
+                    let _ = std::fs::remove_dir_all(&tmp);
+                }
+            } else {
+                let _ = std::fs::remove_dir_all(&tmp);
+            }
+        }
+    }
+    if !marker.is_file() {
+        return None;
+    }
+    // Scanner GStreamer + helper PTP : copiés dans le dossier stable pour des chemins constants.
+    if let Ok(scanner) = std::env::var("GST_PLUGIN_SCANNER_1_0") {
+        let src = std::path::PathBuf::from(&scanner);
+        if src.starts_with(&appdir) && src.is_file() {
+            if let Some(name) = src.file_name() {
+                let dst = stable.join(name);
+                if copy_file_if_missing(&src, &dst) {
+                    std::env::set_var("GST_PLUGIN_SCANNER_1_0", &dst);
+                }
+            }
+        }
+    }
+    if let Ok(helper) = std::env::var("GST_PTP_HELPER_1_0") {
+        let src = std::path::PathBuf::from(&helper);
+        if src.starts_with(&appdir) && src.is_file() {
+            if let Some(name) = src.file_name() {
+                let dst = stable.join(name);
+                if copy_file_if_missing(&src, &dst) {
+                    std::env::set_var("GST_PTP_HELPER_1_0", &dst);
+                }
+            }
+        }
+    }
+    let stable_text = stable.to_string_lossy().to_string();
+    std::env::set_var("GST_PLUGIN_SYSTEM_PATH_1_0", &stable_text);
+    std::env::set_var("GST_PLUGIN_SYSTEM_PATH", &stable_text);
+    std::env::set_var("GST_PLUGIN_PATH_1_0", &stable_text);
+    std::env::set_var("GST_PLUGIN_PATH", &stable_text);
+    Some(stable)
+}
+
+/// Registre GStreamer dédié à Weeegus (chemin stable, indépendant du cache système).
+#[cfg(target_os = "linux")]
+fn configure_gstreamer_registry() -> std::path::PathBuf {
+    let base = gst_bundle_cache_base();
+    let _ = std::fs::create_dir_all(&base);
+    let registry = base.join(format!("gstreamer-registry-{}.bin", std::env::consts::ARCH));
+    std::env::set_var("GST_REGISTRY", &registry);
+    registry
+}
+
+/// Processus enfant : initialise GStreamer (donc construit/actualise le registre) en arrière-plan
+/// pendant le démarrage de l'interface, pour que le premier média ne gèle pas l'application.
+#[cfg(target_os = "linux")]
+pub fn gstreamer_prewarm_process() {
+    use std::ffi::{c_char, c_int, CString};
+    type GstInit = unsafe extern "C" fn(*mut c_int, *mut *mut *mut c_char);
+    unsafe {
+        let Ok(soname) = CString::new("libgstreamer-1.0.so.0") else { return };
+        let handle = libc::dlopen(soname.as_ptr(), libc::RTLD_NOW | libc::RTLD_GLOBAL);
+        if handle.is_null() {
+            return;
+        }
+        let symbol = libc::dlsym(handle, b"gst_init\0".as_ptr() as *const c_char);
+        if !symbol.is_null() {
+            let init: GstInit = std::mem::transmute(symbol);
+            init(std::ptr::null_mut(), std::ptr::null_mut());
+        }
+        // Pas de dlclose : le processus se termine immédiatement après.
+    }
+}
+
+#[cfg(not(target_os = "linux"))]
+pub fn gstreamer_prewarm_process() {}
+
+#[cfg(target_os = "linux")]
+fn spawn_gstreamer_prewarm() {
+    if std::env::args().any(|a| a == "--weeegus-gst-prewarm") {
+        return;
+    }
+    let Ok(exe) = std::env::current_exe() else { return };
+    let Ok(mut child) = std::process::Command::new(exe)
+        .arg("--weeegus-gst-prewarm")
+        .stdin(std::process::Stdio::null())
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
+        .spawn() else { return };
+    // Rejeter le processus enfant dès sa sortie (sinon il reste zombie jusqu'à la fermeture).
+    std::thread::spawn(move || {
+        let _ = child.wait();
+    });
+}
+
 /// Prépare l'environnement avant l'initialisation de GTK/WebKit.
 /// Sous Linux :
 /// - ajoute les greffons GStreamer installés localement (runtime/gstreamer-1.0) au chemin
@@ -197,6 +374,9 @@ pub fn prepare_environment() {
     {
         // À faire avant toute initialisation GStreamer/WebKit : corrige l'environnement AppRun.
         repair_gstreamer_system_paths();
+        configure_gstreamer_registry();
+        // AppImage : chemins de plugins stables (sinon registre reconstruit à chaque lancement).
+        stabilize_appimage_gstreamer_plugins();
         let paths = StoragePaths::resolve();
         let mut plugin_dirs: Vec<std::path::PathBuf> = Vec::new();
         let portable_plugins = paths.portable_root.join("runtime").join("gstreamer-1.0");
@@ -808,6 +988,10 @@ fn ensure_linux_vblank_shim() {
 pub fn run() {
     #[cfg(target_os = "linux")]
     ensure_linux_vblank_shim();
+    // Préchauffage du registre GStreamer en arrière-plan (processus enfant, sans bloquer l'UI).
+    // Après ensure_linux_vblank_shim() : un éventuel exec du shim ne doit pas dupliquer l'enfant.
+    #[cfg(target_os = "linux")]
+    spawn_gstreamer_prewarm();
     let paths = StoragePaths::resolve();
     paths.ensure_dirs();
     install_panic_logger(paths.logs_dir.clone());
@@ -859,7 +1043,7 @@ pub fn run() {
 
 #[cfg(all(test, target_os = "linux"))]
 mod gstreamer_bundle_tests {
-    use super::{plugin_env_has_existing_dir, GST_GOOD_BUNDLE};
+    use super::{gst_tree_signature, plugin_env_has_existing_dir, GST_GOOD_BUNDLE};
     use std::collections::HashSet;
 
     #[test]
@@ -889,6 +1073,25 @@ mod gstreamer_bundle_tests {
         let mut existing = std::ffi::OsString::from("/chemin/inexistant:");
         existing.push(std::env::temp_dir().as_os_str());
         assert!(plugin_env_has_existing_dir(&existing));
+    }
+
+    #[test]
+    fn gst_tree_signature_changes_with_directory_content() {
+        let root = std::env::temp_dir().join(format!("weeegus-gst-signature-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(&root).unwrap();
+        std::fs::write(root.join("a.so"), b"1234").unwrap();
+        let first = gst_tree_signature(&root);
+        let again = gst_tree_signature(&root);
+        assert_eq!(first, again, "signature instable pour un même dossier");
+        std::fs::write(root.join("a.so"), b"12345").unwrap();
+        let grown = gst_tree_signature(&root);
+        assert_ne!(first, grown, "la signature doit changer avec la taille des greffons");
+        std::fs::write(root.join("b.so"), b"x").unwrap();
+        let added = gst_tree_signature(&root);
+        assert_ne!(grown, added, "la signature doit changer quand un greffon est ajouté");
+        let _ = std::fs::remove_dir_all(&root);
+        assert_ne!(first, gst_tree_signature(&root), "un dossier absent doit avoir une signature distincte");
     }
 
 }

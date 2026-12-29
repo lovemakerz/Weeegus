@@ -1,0 +1,5 @@
+- Corrige les gels de plusieurs secondes en AppImage au premier média : premier clic sur Live, image Easter Egg 2 dans « À propos », sons Easter Egg, radio et covers animées.
+- Cause : le montage AppImage change de chemin à chaque lancement (`/tmp/.mount_…`), ce qui forçait GStreamer à reconstruire son registre de plugins (~2 s) au premier média, sur le thread de l'interface.
+- Correctif : copie des greffons GStreamer embarqués vers un cache stable (`~/.cache/weegus/gstreamer-1.0-appimage-…`), registre GStreamer dédié à Weeegus, et préchauffage de GStreamer dans un processus enfant en arrière-plan au démarrage.
+- Mesures AppImage : gel au premier clic **2092 ms → 49 ms** avec un cache totalement froid ; Live **79 ms** et Easter Egg « À propos » **35 ms** à chaud.
+- Inclut la V0.5.20 : repli « artworks officiels Steam » (Aim Assault et jeux sans artworks SteamGridDB), scraping automatique/en lot et navigateur d'artworks.
