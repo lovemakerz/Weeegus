@@ -137,8 +137,15 @@ function scheduleAnimatedLibraryPreload(games = []) {
   }, 20);
 }
 
+function syncInstalledVersion(data) {
+  const element = document.querySelector('#aboutInstalledVersion');
+  const version = String(data?.appVersion || '').trim();
+  if (element && version) element.textContent = version;
+}
+
 function setData(nextData, options = {}) {
   state.data = nextData;
+  syncInstalledVersion(nextData);
   radioController?.syncData?.(nextData);
   if (options.invalidateSearchIndex !== false) invalidateSearchIndex(nextData);
   if (options.scheduleAnimatedPreload !== false) scheduleAnimatedLibraryPreload(nextData?.games || []);

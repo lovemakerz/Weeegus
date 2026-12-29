@@ -255,6 +255,9 @@
 
     window.addEventListener('keydown', (event) => {
       if (event.defaultPrevented) return;
+      // Le panneau Linux en surcouche consomme Échap en priorité (fermeture du panneau seul,
+      // sans quitter l'écran « Modifier le jeu »).
+      if (event.key === 'Escape' && document.querySelector('#gameDialog #gameLinuxOptions[open]')) return;
       const visibleChoice = document.querySelector('#sgdbCandidatePicker:not(.hidden), #gameCategoryPicker:not(.hidden)');
       if (visibleChoice) return;
 

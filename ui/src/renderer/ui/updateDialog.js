@@ -398,6 +398,8 @@
       if (!currentInfo) return;
       const els = elements();
       if (els.current) els.current.textContent = currentInfo.currentVersion || '—';
+      const installed = document.querySelector('#aboutInstalledVersion');
+      if (installed && currentInfo.currentVersion) installed.textContent = currentInfo.currentVersion;
       if (els.latest) els.latest.textContent = currentInfo.latestVersion || '—';
       if (els.date) {
         els.date.textContent = currentInfo.releaseDate

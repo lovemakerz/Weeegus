@@ -1,12 +1,24 @@
-/* Options de lancement Linux / Proton — panneau pleine largeur sous les deux colonnes de l'éditeur */
+/* Options de lancement Linux / Proton — panneau en surcouche ancré en bas de l'éditeur.
+   V0.5.23 : à l'ouverture, le panneau ne redimensionne plus la zone de travail (Artwork
+   Manager) ; il passe au premier plan au-dessus d'un voile, le contenu reste en arrière-plan. */
 #gameDialog .game-editor-layout {
+  --linux-panel-summary-h: 41px;
+  position: relative !important;
   grid-template-rows: minmax(0, 1fr) auto !important;
+}
+
+/* Jeu manuel (panneau Linux visible) : la 2e rangée réserve exactement la hauteur du résumé
+   fermé. Elle ne change jamais à l'ouverture : la zone média garde sa taille au pixel près. */
+#gameDialog .game-editor-layout:has(> .game-linux-options:not([hidden])) {
+  grid-template-rows: minmax(0, 1fr) var(--linux-panel-summary-h) !important;
 }
 
 .game-linux-options {
   grid-column: 1 / -1;
   grid-row: 2;
   margin: 0;
+  box-sizing: border-box;
+  align-self: stretch;
   border-radius: 16px;
   border: 1px solid color-mix(in srgb, var(--accent-color, var(--accent, #6c63ff)) 26%, rgba(255, 255, 255, .08));
   background: linear-gradient(160deg, color-mix(in srgb, var(--panel-bg, #14151f) 82%, transparent), rgba(10, 11, 20, .55));
@@ -23,6 +35,22 @@
   padding: 10px 16px;
   user-select: none;
   flex-wrap: wrap;
+}
+
+.game-linux-options:not([open]) > summary,
+.game-linux-options[open] > summary {
+  height: 39px;
+  min-height: 0;
+  box-sizing: border-box;
+  flex-wrap: nowrap;
+  overflow: hidden;
+}
+
+.game-linux-options:not([open]) > summary small,
+.game-linux-options[open] > summary small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .game-linux-options > summary::-webkit-details-marker { display: none; }
@@ -54,6 +82,36 @@
   border-bottom: 1px solid rgba(255, 255, 255, .07);
 }
 
+/* Ouvert : feuille flottante ancrée en bas, au-dessus de l'Artwork Manager (z-index 40).
+   La zone de grille 1 / -1 sert de bloc conteneur absolu (toute la surface utile de l'éditeur). */
+.game-linux-options[open] {
+  position: absolute;
+  grid-column: 1 / -1;
+  grid-row: 1 / -1;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  top: auto;
+  z-index: 40;
+  max-height: 100%;
+  background:
+    linear-gradient(160deg,
+      color-mix(in srgb, var(--panel-bg, #14151f) 98%, var(--accent-color, var(--accent, #6c63ff)) 2%),
+      color-mix(in srgb, var(--bg, #0a0b14) 97%, var(--accent-color, var(--accent, #6c63ff)) 3%));
+  box-shadow: 0 22px 54px rgba(0, 0, 0, .58), 0 0 0 1px rgba(255, 255, 255, .05);
+}
+
+/* Voile devant le contenu de l'éditeur (et derrière le panneau) quand le menu Linux est ouvert. */
+#gameDialog .game-editor-layout:has(> .game-linux-options[open])::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  border-radius: 18px;
+  background: rgba(5, 6, 14, .52);
+  cursor: default;
+}
+
 .linux-options-body {
   padding: 12px 16px 14px;
   display: grid;
@@ -62,6 +120,7 @@
   overflow-y: auto;
   overflow-x: hidden;
 }
+
 
 .linux-options-grid {
   display: grid;
@@ -249,3 +308,26 @@
   line-height: 1.4;
 }
 .game-linux-managed-note[hidden] { display: none !important; }
+
+/* Petites largeurs : la page passe en une colonne défilante, le panneau redevient dans le flux. */
+@media (max-width: 820px) {
+  #gameDialog .game-editor-layout:has(> .game-linux-options:not([hidden])) {
+    grid-template-rows: auto !important;
+  }
+  .game-linux-options,
+  .game-linux-options[open] {
+    position: static !important;
+    grid-column: 1 / -1 !important;
+    grid-row: auto !important;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    top: auto;
+    z-index: auto;
+    max-height: none;
+    box-shadow: none;
+  }
+  #gameDialog .game-editor-layout:has(> .game-linux-options[open])::after {
+    display: none !important;
+  }
+}

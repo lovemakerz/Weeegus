@@ -1,0 +1,4 @@
+- « Options de lancement Linux / Proton » s'ouvre désormais en surcouche ancrée en bas : l'Artwork Manager (zone média) n'est plus redimensionné (même taille au pixel près avant/après ouverture), il reste en arrière-plan derrière un voile assombri pendant que le panneau Linux passe au premier plan.
+- Fermeture du panneau Linux par clic sur le voile (extérieur) ou touche Échap, en plus du clic sur son en-tête.
+- La « Version installée » dans « À propos » est maintenant dynamique : elle affiche la version réelle de Weeegus (0.5.23) au lieu de « 0.4.295 » codé en dur, et se synchronise avec le contrôle de mise à jour.
+- Inclut les V0.5.22 (Lancement au démarrage Linux), V0.5.21 (médias sans gel en AppImage) et V0.5.20 (artworks officiels Steam).

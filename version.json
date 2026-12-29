@@ -1,6 +1,6 @@
 {
   "app": "weeegus-rust",
-  "version": "0.5.22",
+  "version": "0.5.23",
   "reference_windows_version": "0.4.295",
   "channel": "stable",
   "platforms": [
@@ -11,6 +11,6 @@
   "default_theme_reset_version": "0.4.257",
   "package_type": "source",
   "release_date": "2026-12-29",
-  "notes": "Version native Rust de Weeegus Launcher — Linux + Windows. V0.5.22 : le réglage « Lancement au démarrage » fonctionne désormais sous Linux (fichier XDG ~/.config/autostart/weeegus.desktop, cible l'AppImage ou le binaire installé, synchronisé à chaque lancement) et le libellé « Windows » est retiré dans les 14 langues. Inclut la V0.5.21 (médias sans gel en AppImage : cache GStreamer stable + préchauffage) et la V0.5.20 (repli artworks officiels Steam pour Aim Assault et les jeux sans médias SteamGridDB).",
+  "notes": "Version native Rust de Weeegus Launcher — Linux + Windows. V0.5.23 : le panneau « Options de lancement Linux / Proton » s'ouvre désormais en surcouche au premier plan sans redimensionner l'Artwork Manager (la zone média reste en arrière-plan, assombrie ; fermeture par clic à l'extérieur ou Échap) ; la « Version installée » affichée dans À propos est maintenant dynamique (elle affichait 0.4.295 en dur) et correspond à la version réelle de Weeegus. Inclut les V0.5.22 (Lancement au démarrage Linux), V0.5.21 (médias sans gel en AppImage) et V0.5.20 (artworks officiels Steam).",
   "license": "MIT"
 }

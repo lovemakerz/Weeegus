@@ -449,6 +449,13 @@
           } finally { button.disabled = previous; }
         });
       });
+      const layout = document.querySelector?.('#gameDialog .game-editor-layout');
+      layout?.addEventListener?.('click', (event) => {
+        const details = linuxField('gameLinuxOptions');
+        if (!details?.open) return;
+        // La surcouche bloque le contenu derrière elle : un clic sur le voile referme le panneau.
+        if (event.target === layout) details.open = false;
+      });
       void refreshLinuxEnvironmentUi();
     }
 
@@ -3756,6 +3763,13 @@
         if (saveInProgress) {
           event.preventDefault?.();
           event.stopPropagation?.();
+          return;
+        }
+        const linuxDetails = dialog.querySelector?.('#gameLinuxOptions');
+        if (linuxDetails?.open) {
+          event.preventDefault?.();
+          event.stopPropagation?.();
+          linuxDetails.open = false;
           return;
         }
         const sgdbPicker = dialog.querySelector?.('#sgdbCandidatePicker:not(.hidden)');
