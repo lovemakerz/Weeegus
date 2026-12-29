@@ -1,6 +1,6 @@
 {
   "app": "weeegus-rust",
-  "version": "0.5.16",
+  "version": "0.5.18",
   "reference_windows_version": "0.4.295",
   "channel": "stable",
   "platforms": [
@@ -11,6 +11,6 @@
   "default_theme_reset_version": "0.4.257",
   "package_type": "source",
   "release_date": "2026-12-29",
-  "notes": "Version native Rust de Weeegus Launcher — Linux + Windows. V0.5.16 : chaîne de mise à jour Linux réparée — manifeste multi-paquets (tarball Linux, AppImage, ZIP Windows), URLs pointant vers le dépôt public (lovemakerz/Weeegus), détection du canal d'installation (AppImage, tarball, portable, paquet système, développement), installation automatique réelle sous Linux (remplacement atomique du binaire, mise à jour icônes/raccourci, redémarrage ; AppImage auto-remplacée) avec contrôle SHA-256 et empreinte de référence, paquets système délégués à leur gestionnaire, dialogues d'élévation réservés à Windows, textes neutralisés dans les 14 langues ; scripts build-release.sh, make-update-manifest.py et publish-release.sh ; intègre la V0.5.15 (Lossless Scaling / LSFG-VK).",
+  "notes": "Version native Rust de Weeegus Launcher — Linux + Windows. V0.5.18 : correction du plantage de l'AppImage en mode Live (WebKitWebProcess SIGSEGV dans le thread audio GStreamer) — nettoyage des variables GST_PLUGIN_SYSTEM_PATH héritées d'AppRun quand leurs dossiers sont absents, prise en compte des chemins GStreamer versionnés, et AppImage construite sur Ubuntu 22.04 avec bundleMediaFramework (WebKitGTK 4.1 et plugins GStreamer embarqués). Intègre la V0.5.16 (mise à jour Linux, AppImage).",
   "license": "MIT"
 }

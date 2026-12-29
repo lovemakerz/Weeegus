@@ -2,7 +2,8 @@
 # Construit les livrables : archive binaire Linux (tarball), archive source complète, AppImage si
 # l'outil Tauri est disponible, manifeste de mise à jour (version.json) et empreintes SHA-256.
 #
-# Prérequis : Rust/Cargo, python3, tar. AppImage : `cargo install tauri-cli --version "^2"`.
+# Prérequis : Rust/Cargo, python3, tar. AppImage : `cargo install tauri-cli --version "^2"`,
+# `patchelf` et plugins GStreamer (good/bad/libav) ; construire l'AppImage sur Ubuntu 22.04 (CI).
 # Usage : scripts/build-release.sh [--channel stable|beta] [--skip-tests] [--skip-appimage] [--no-appimage]
 set -euo pipefail
 ROOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"

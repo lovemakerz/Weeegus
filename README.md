@@ -127,7 +127,9 @@ python3 scripts/check-locales.py
 
 **Livrable Linux** : l'**AppImage** (`dist/Weeegus_Rust_V*_x86_64.AppImage`, publiée dans les releases GitHub)
 est le format de distribution recommandé ; le tarball ci-dessous reste disponible pour une installation
-utilisateur classique.
+utilisateur classique. L'AppImage est construite sur Ubuntu 22.04 avec WebKitGTK 4.1 et les plugins GStreamer
+embarqués (`bundleMediaFramework`) : elle fonctionne sur les distributions disposant de glibc ≥ 2.35
+(Ubuntu 22.04+, Debian 12+, Fedora, Arch/CachyOS, SteamOS) sans installer WebKitGTK ni GStreamer.
 
 Installation utilisateur (réversible, sans root) :
 
@@ -194,7 +196,7 @@ les commandes Rust (`weegus_ipc`) et les événements Tauri. Les ajouts Rust-onl
 
 ## 6. Tests et validation
 
-- `cargo test` : **47 tests** — données/réglages/migrations, CRUD jeux + profil Linux, sauvegarde ZIP
+- `cargo test` : **48 tests** — données/réglages/migrations, CRUD jeux + profil Linux, sauvegarde ZIP
   aller-retour et rejet d'archive corrompue, parseurs Steam/Heroic/RecompLauncher, lancement natif et
   commandes Proton/UMU, covers animées, radio/médias, et mise à jour (comparaison de versions, canaux
   d'installation AppImage/tarball/système/développement, manifeste multi-paquets, extraction

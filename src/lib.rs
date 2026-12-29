@@ -50,20 +50,54 @@ fn gst_dir_has_required_plugins(dir: &std::path::Path) -> bool {
 }
 
 #[cfg(target_os = "linux")]
-fn gst_system_plugin_dirs() -> Vec<std::path::PathBuf> {
-    if let Some(raw) = std::env::var_os("GST_PLUGIN_SYSTEM_PATH") {
-        let dirs: Vec<std::path::PathBuf> = std::env::split_paths(&raw)
-            .filter(|p| !p.as_os_str().is_empty())
-            .collect();
-        if !dirs.is_empty() {
-            return dirs;
+fn extend_plugin_dirs(dirs: &mut Vec<std::path::PathBuf>, raw: &std::ffi::OsStr) {
+    for part in std::env::split_paths(raw) {
+        if !part.as_os_str().is_empty() && !dirs.contains(&part) {
+            dirs.push(part);
         }
     }
-    let mut dirs = vec![
-        std::path::PathBuf::from("/usr/lib/gstreamer-1.0"),
-        std::path::PathBuf::from("/usr/lib64/gstreamer-1.0"),
-        std::path::PathBuf::from("/usr/local/lib/gstreamer-1.0"),
-    ];
+}
+
+/// Vrai si la variable d'environnement GStreamer contient au moins un dossier existant.
+#[cfg(target_os = "linux")]
+fn plugin_env_has_existing_dir(raw: &std::ffi::OsStr) -> bool {
+    std::env::split_paths(raw).any(|p| !p.as_os_str().is_empty() && p.is_dir())
+}
+
+/// AppRun (AppImageKit) exporte systématiquement `GST_PLUGIN_SYSTEM_PATH(_1_0)` vers
+/// `$APPDIR/usr/lib/gstreamer(-1.0)`. Si l'AppImage n'embarque pas les plugins GStreamer
+/// (`bundleMediaFramework` désactivé), ces dossiers n'existent pas : GStreamer ne cherche plus
+/// aucun plugin système et WebKitGTK plante en WebAudio (mode Live, radio, sons). On retire
+/// ces variables uniquement lorsqu'elles ne pointent vers aucun dossier existant ; GStreamer
+/// revient alors à ses chemins par défaut (plugins de l'hôte) et notre secours embarqué reste
+/// disponible. Si l'AppImage embarque ses plugins (dossier existant), rien n'est modifié.
+#[cfg(target_os = "linux")]
+fn repair_gstreamer_system_paths() {
+    for var in ["GST_PLUGIN_SYSTEM_PATH_1_0", "GST_PLUGIN_SYSTEM_PATH"] {
+        let Some(raw) = std::env::var_os(var) else { continue };
+        if !plugin_env_has_existing_dir(&raw) {
+            std::env::remove_var(var);
+        }
+    }
+}
+
+#[cfg(target_os = "linux")]
+fn gst_system_plugin_dirs() -> Vec<std::path::PathBuf> {
+    let mut dirs: Vec<std::path::PathBuf> = Vec::new();
+    // Variables versionnées ET non versionnées : GStreamer 1.0 donne la priorité à `*_1_0`,
+    // qu'AppRun renseigne avec le dossier embarqué de l'AppImage.
+    for var in ["GST_PLUGIN_SYSTEM_PATH_1_0", "GST_PLUGIN_PATH_1_0", "GST_PLUGIN_SYSTEM_PATH", "GST_PLUGIN_PATH"] {
+        if let Some(raw) = std::env::var_os(var) {
+            extend_plugin_dirs(&mut dirs, &raw);
+        }
+    }
+    // Toujours vérifier aussi les dossiers système standard (hôte ou runtime).
+    for dir in ["/usr/lib/gstreamer-1.0", "/usr/lib64/gstreamer-1.0", "/usr/local/lib/gstreamer-1.0"] {
+        let path = std::path::PathBuf::from(dir);
+        if !dirs.contains(&path) {
+            dirs.push(path);
+        }
+    }
     let arch = match std::env::consts::ARCH {
         "x86_64" => Some("x86_64-linux-gnu"),
         "aarch64" => Some("aarch64-linux-gnu"),
@@ -72,7 +106,10 @@ fn gst_system_plugin_dirs() -> Vec<std::path::PathBuf> {
         _ => None,
     };
     if let Some(triple) = arch {
-        dirs.push(std::path::PathBuf::from(format!("/usr/lib/{}/gstreamer-1.0", triple)));
+        let path = std::path::PathBuf::from(format!("/usr/lib/{}/gstreamer-1.0", triple));
+        if !dirs.contains(&path) {
+            dirs.push(path);
+        }
     }
     dirs
 }
@@ -158,6 +195,8 @@ fn ensure_bundled_gstreamer_plugins(checked_dirs: &[std::path::PathBuf]) -> Opti
 pub fn prepare_environment() {
     #[cfg(target_os = "linux")]
     {
+        // À faire avant toute initialisation GStreamer/WebKit : corrige l'environnement AppRun.
+        repair_gstreamer_system_paths();
         let paths = StoragePaths::resolve();
         let mut plugin_dirs: Vec<std::path::PathBuf> = Vec::new();
         let portable_plugins = paths.portable_root.join("runtime").join("gstreamer-1.0");
@@ -801,7 +840,7 @@ pub fn run() {
 
 #[cfg(all(test, target_os = "linux"))]
 mod gstreamer_bundle_tests {
-    use super::GST_GOOD_BUNDLE;
+    use super::{plugin_env_has_existing_dir, GST_GOOD_BUNDLE};
     use std::collections::HashSet;
 
     #[test]
@@ -821,4 +860,16 @@ mod gstreamer_bundle_tests {
         }
         assert!(plugins.len() >= 73, "bundle GStreamer incomplet : {} greffons", plugins.len());
     }
+
+    #[test]
+    fn plugin_env_existing_directory_detection() {
+        let missing = std::ffi::OsString::from("/chemin/inexistant/weeegus-gst:/tmp/weeegus-gst-absent");
+        assert!(!plugin_env_has_existing_dir(&missing));
+        let empty = std::ffi::OsString::from("");
+        assert!(!plugin_env_has_existing_dir(&empty));
+        let mut existing = std::ffi::OsString::from("/chemin/inexistant:");
+        existing.push(std::env::temp_dir().as_os_str());
+        assert!(plugin_env_has_existing_dir(&existing));
+    }
+
 }
