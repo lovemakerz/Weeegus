@@ -132,6 +132,19 @@ embarqués (`bundleMediaFramework`) : elle fonctionne sur les distributions disp
 (CachyOS/Arch et distributions récentes) sans installer WebKitGTK ni GStreamer. Le build Ubuntu 22.04
 (WebKitGTK 2.44) s'est révélé beaucoup trop lent (~10 i/s) et n'est pas utilisé.
 
+#### Compatibilité de l'AppImage Linux
+
+| Élément | Compatibilité |
+|---|---|
+| Architecture | **x86_64** uniquement |
+| Système | Linux avec **glibc ≥ 2.44** (vérifier avec `ldd --version`) |
+| Distributions attendues | Arch et dérivés (CachyOS, EndeavourOS…), openSUSE Tumbleweed, dernières Fedora / rolling releases à jour |
+| Non prises en charge actuellement | Ubuntu 22.04 et 24.04, Debian 12 et 13, SteamOS / Steam Deck, toute distribution avec glibc < 2.44 (erreur `GLIBC_2.44 not found`) |
+| Affichage | Wayland recommandé (rendu GPU WebKitGTK) ; X11/XWayland fonctionne mais en rendu logiciel plus lent. **Écran 60 Hz** : animations à 60 i/s (la fréquence réelle est détectée automatiquement) ; écran 120 Hz : jusqu'à 120 i/s. Variables de secours : `WEEGUS_VBLANK_HZ=60`, `WEEGUS_DISABLE_VBLANK_SHIM=1` |
+| Embarqué dans l'AppImage | WebKitGTK 4.1 2.54.5, GTK3, GStreamer 1.28.10, 196 plugins GStreamer + 73 `gst-plugins-good` de secours extraits au cache — rien à installer |
+| Fourni par l'hôte | glibc / libstdc++ / libgcc, pilotes graphiques (Mesa ou NVIDIA : libgbm, libdrm, EGL/GL), serveur Wayland ou X11, audio PipeWire / PulseAudio / ALSA |
+| Tarball (`install-linux.sh`) | Installation native : nécessite les paquets de la distribution (`webkit2gtk-4.1`, `gtk3`, `libsoup3`, GStreamer `good`/`bad`/`libav`) — voir Prérequis Linux |
+
 Installation utilisateur (réversible, sans root) :
 
 ```bash
