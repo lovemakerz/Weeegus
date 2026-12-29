@@ -86,13 +86,16 @@ gh auth status >/dev/null 2>&1 || { echo "✖ gh non authentifié" >&2; exit 1; 
   git commit -q -m "Dépôt Flatpak Weeegus ${VERSION}"
   git remote add origin "$REMOTE_URL"
   echo "→ Envoi de la branche gh-pages…"
-  git -c credential.helper= -c credential.helper='!gh auth git-credential' push --force -q origin gh-pages
+  git -c credential.helper= -c credential.helper='!gh auth git-credential' push --force -q origin gh-pages 2>/dev/null
 )
 
-# Activer GitHub Pages sur la branche gh-pages si ce n'est pas déjà fait.
+# Activer GitHub Pages sur la branche gh-pages si ce n'est pas déjà fait (409 = déjà activé).
 if ! gh api "repos/${REPO_SLUG}/pages" >/dev/null 2>&1; then
   echo "→ Activation de GitHub Pages (branche gh-pages)…"
-  gh api --method POST "repos/${REPO_SLUG}/pages" -f "source[branch]=gh-pages" -f "source[path]=/" >/dev/null
+  if ! gh api --method POST "repos/${REPO_SLUG}/pages" -f "source[branch]=gh-pages" -f "source[path]=/" >/dev/null 2>&1; then
+    # Le push de la branche a pu activer Pages automatiquement (HTTP 409) : on vérifie.
+    gh api "repos/${REPO_SLUG}/pages" >/dev/null 2>&1 || { echo "✖ Activation de GitHub Pages impossible" >&2; exit 1; }
+  fi
   echo "   Pages activé (le premier déploiement peut prendre une minute)."
 fi
 

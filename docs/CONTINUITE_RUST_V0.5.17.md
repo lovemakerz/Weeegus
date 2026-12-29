@@ -96,9 +96,18 @@ déjà livrée en V0.5.16.
   (`flatpak kill`).
 - **Dépôt non signé** : `flatpak remote-add --user --if-not-exists weeegus-test <fichier .flatpakrepo>`
   (GPGVerify=false) puis `flatpak remote-ls` liste l'application.
-- **Publication GitHub** : V0.5.17 publiée avec tarball, AppImage, source, bundle Flatpak, `version.json`,
-  `SHA256SUMS` ; dépôt auto-hébergé publié sur GitHub Pages (voir livrables).
-  `scripts/publish-release.sh` inclut le bundle Flatpak.
+- **Publication GitHub** : V0.5.17 publiée (release *latest*) avec 6 assets — tarball 27 395 059 o,
+  AppImage 138 897 912 o, source 21 013 997 o, bundle Flatpak 25 443 128 o, `version.json` (2 357 o,
+  identique au manifeste local, paquets `linux-tarball` + `linux-appimage`, HEAD 200 et tailles conformes),
+  `SHA256SUMS` (504 o). `scripts/publish-release.sh` inclut le bundle Flatpak.
+- **Dépôt auto-hébergé (GitHub Pages)** : branche `gh-pages` poussée (`repo/` + `index.html` + `.flatpakrepo`),
+  Pages actif sur `https://lovemakerz.github.io/Weeegus/` ; `repo/summary` et
+  `repo/io.github.lovemakerz.Weeegus.flatpakrepo` répondent HTTP 200. Test réel :
+  `flatpak remote-add --user weeegus https://lovemakerz.github.io/Weeegus/repo/io.github.lovemakerz.Weeegus.flatpakrepo`
+  → `remote-ls` liste `io.github.lovemakerz.Weeegus` branche `stable` → `flatpak install --user weeegus
+  io.github.lovemakerz.Weeegus` installe la 0.5.17 (Origin `weeegus`) → lancement dans le sandbox OK
+  (processus unique, WebKitGTK, logs vblank). Le remote `weeegus` est ajouté sur le poste et l'application
+  y est installée depuis le dépôt public.
 
 ### Limites / non testé
 - **Lancement réel d'un jeu depuis l'interface Flatpak** (UMU/Proton/Wine) non joué : la résolution des
@@ -107,9 +116,10 @@ déjà livrée en V0.5.16.
 - **Dialogue de fichiers GTK** dans le sandbox non testé ; **migration automatique** des données natives
   (`~/.local/share/Weeegus`) vers `~/.var/app/io.github.lovemakerz.Weeegus/data/Weeegus` non implémentée
   (copie manuelle ou export/import de sauvegarde).
-- **Flathub** : non soumis. Rappel politique : le manifeste et la PR de soumission ne doivent pas être
-  générés par une IA (à rédiger par le mainteneur) ; captures d'écran et métadonnées complètes à ajouter
-  dans le dépôt de soumission. Le dépôt auto-hébergé est **non signé GPG** (`GPGVerify=false`).
+- **Flathub** : non soumis (le dépôt auto-hébergé est en place). Rappel politique : le manifeste et la PR
+  de soumission ne doivent pas être générés par une IA (à rédiger par le mainteneur) ; captures d'écran et
+  métadonnées complètes à ajouter dans le dépôt de soumission. Le dépôt auto-hébergé est **non signé GPG**
+  (`GPGVerify=false`) ; une clé GPG pourra être ajoutée plus tard.
 - **Windows** : mis de côté (aucune modification Windows dans cette version en dehors de la compilation
   déjà validée en CI).
 - AppImage : construite avec `cargo-tauri` (installé dans `/tmp/opencode/tauri-cli`) ; toujours dépendante
@@ -123,3 +133,5 @@ déjà livrée en V0.5.16.
 - `dist/flatpak/repo/` (dépôt ostree auto-hébergé) et `dist/flatpak/io.github.lovemakerz.Weeegus.flatpakrepo`
 - `dist/update/version.json` (manifeste multi-paquets stable)
 - `dist/Weeegus_Rust_V0.5.17_SHA256SUMS.txt`
+- Dépôt Flatpak en ligne : https://lovemakerz.github.io/Weeegus/repo/io.github.lovemakerz.Weeegus.flatpakrepo
+- Release GitHub : https://github.com/lovemakerz/Weeegus/releases/tag/v0.5.17

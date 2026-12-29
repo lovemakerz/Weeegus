@@ -137,7 +137,7 @@ Installation utilisateur (réversible, sans root) :
 
 ```bash
 # Bundle autonome (installé dans le sandbox Flatpak)
-flatpak install --user dist/flatpak/Weeegus_Rust_V0.5.17_x86_64.flatpak
+flatpak install --user dist/flatpak/Weeegus_Rust_V*_x86_64.flatpak
 
 # Dépôt auto-hébergé (mises à jour automatiques avec flatpak update)
 flatpak remote-add --user --if-not-exists weeegus \
