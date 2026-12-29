@@ -1,0 +1,3 @@
+- Icône Faugus Launcher mise à jour avec le nouveau logo officiel (deux ailes/plumes, icône `faugus-mono` de Faugus Launcher 2.7.x).
+- Comme les autres icônes de launchers, elle reste un masque monochrome teinté par la couleur courante (`mask-image` + `fill="currentColor"`), donc colorable par le thème/la catégorie.
+- Inclut les V0.5.23 (menu Linux en surcouche sans redimensionner l'Artwork Manager, version installée dynamique dans À propos), V0.5.22 (Lancement au démarrage Linux), V0.5.21 (médias sans gel en AppImage) et V0.5.20 (artworks officiels Steam).
