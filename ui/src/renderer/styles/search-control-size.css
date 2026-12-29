@@ -1,0 +1,33 @@
+/* Weeegus V0.4.238 — géométrie compacte et stable de la recherche.
+   Les styles Recherche et Topbar conservent leurs formes, fonds, contours et
+   effets. Seules la taille du bouton, sa colonne fermée et la loupe sont
+   centralisées ici pour éviter qu'une combinaison de styles recrée un gros
+   bouton disproportionné. */
+:root {
+  --weegus-search-control-size: clamp(32px, calc(32px * var(--app-scale, 1)), 36px);
+  --weegus-search-icon-size: clamp(14px, calc(14px * var(--app-scale, 1)), 16px);
+}
+
+body[data-search-style] .topbar.integrated-titlebar .search-wrap {
+  width: var(--weegus-search-control-size);
+  height: var(--weegus-search-control-size);
+  grid-template-columns: var(--weegus-search-control-size) 0fr;
+}
+
+body[data-search-style] .topbar.integrated-titlebar .search-wrap.open,
+body[data-search-style] .topbar.integrated-titlebar .search-wrap.has-value {
+  grid-template-columns: var(--weegus-search-control-size) minmax(0, 1fr);
+}
+
+body[data-search-style] .topbar.integrated-titlebar .search-toggle {
+  width: var(--weegus-search-control-size);
+  height: var(--weegus-search-control-size);
+  min-width: var(--weegus-search-control-size);
+  min-height: var(--weegus-search-control-size);
+}
+
+body[data-search-style] .topbar.integrated-titlebar .search-icon {
+  width: var(--weegus-search-icon-size);
+  height: var(--weegus-search-icon-size);
+  flex: 0 0 auto;
+}

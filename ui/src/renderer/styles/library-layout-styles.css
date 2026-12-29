@@ -1,0 +1,73 @@
+/* V0.2.129 — disposition de bibliothèque pilotée par les presets de thème.
+   Balanced grid conserve le rendu existant. Airy showcase respire davantage.
+   Dense shelf compacte la grille sans changer le zoom utilisateur des cartes. */
+
+body[data-library-layout-style="airy-showcase"] {
+  --grid-gap: clamp(18px, calc(25px * var(--app-scale) * var(--game-scale, 1)), 72px);
+}
+
+body[data-library-layout-style="airy-showcase"] .content {
+  padding-top: calc(1rem * var(--app-scale));
+  padding-right: clamp(1rem, calc(1.46rem * var(--app-scale)), 2.45rem);
+  padding-left: clamp(1rem, calc(1.46rem * var(--app-scale)), 2.45rem);
+  padding-bottom: calc(1rem * var(--app-scale));
+}
+
+body[data-library-layout-style="airy-showcase"] .game-grid {
+  gap: var(--grid-gap) !important;
+  row-gap: clamp(22px, calc(31px * var(--app-scale) * var(--game-scale, 1)), 82px) !important;
+  align-content: flex-start !important;
+}
+
+body[data-library-layout-style="airy-showcase"] .game-card {
+  --layout-card-breathing: 1;
+}
+
+body[data-library-layout-style="airy-showcase"] .card-body {
+  padding-top: calc(.54rem * var(--app-scale));
+}
+
+body[data-library-layout-style="airy-showcase"] .empty-state {
+  margin-inline: auto;
+  max-width: min(720px, 94%);
+}
+
+body[data-library-layout-style="dense-shelf"] {
+  --grid-gap: clamp(6px, calc(10px * var(--app-scale) * var(--game-scale, 1)), 28px);
+}
+
+body[data-library-layout-style="dense-shelf"] .content {
+  padding-top: calc(.44rem * var(--app-scale));
+  padding-right: clamp(.36rem, calc(.58rem * var(--app-scale)), 1rem);
+  padding-left: clamp(.36rem, calc(.58rem * var(--app-scale)), 1rem);
+  padding-bottom: calc(.44rem * var(--app-scale));
+}
+
+body[data-library-layout-style="dense-shelf"] .game-grid {
+  gap: var(--grid-gap) !important;
+  row-gap: clamp(8px, calc(12px * var(--app-scale) * var(--game-scale, 1)), 32px) !important;
+  align-content: flex-start !important;
+}
+
+body[data-library-layout-style="dense-shelf"] .card-body {
+  padding-top: calc(.28rem * var(--app-scale));
+  min-height: calc(1.7rem * var(--app-scale));
+}
+
+body[data-library-layout-style="dense-shelf"] .card-body h3 {
+  font-size: 12px;
+  line-height: 1.08;
+}
+
+body[data-library-layout-style="dense-shelf"] .card-body p {
+  font-size: 12px;
+}
+
+body[data-library-layout-style="dense-shelf"] .game-card::before {
+  inset: -8px -6px 14px;
+  filter: blur(11px);
+}
+
+body[data-library-layout-style="dense-shelf"] .card-actions {
+  width: min(calc(100% - .82rem), 10.2rem);
+}

@@ -1,0 +1,77 @@
+/* V0.2.121/V0.2.122 — Styles menus contextuels.
+   Piloté par body[data-context-menu-style]. Classic glass garde le rendu existant. */
+
+body[data-context-menu-style="soft-depth"] .weegus-context-menu {
+  padding: calc(5px * var(--app-scale, 1));
+  border-radius: calc(18px * var(--app-scale, 1));
+  border-color: color-mix(in srgb, var(--accent) 28%, rgba(255,255,255,.18));
+  background:
+    radial-gradient(circle at 16% 8%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 34%),
+    linear-gradient(180deg, rgba(52,52,62,.98), rgba(24,24,31,.985));
+  box-shadow:
+    0 calc(24px * var(--app-scale, 1)) calc(64px * var(--app-scale, 1)) rgba(0,0,0,.58),
+    0 0 calc(22px * var(--app-scale, 1)) color-mix(in srgb, var(--accent) 13%, transparent),
+    inset 0 1px 0 rgba(255,255,255,.09);
+}
+
+body[data-context-menu-style="soft-depth"] .weegus-context-menu-item {
+  min-height: calc(32px * var(--app-scale, 1));
+  border-radius: calc(13px * var(--app-scale, 1));
+  padding-inline: calc(8px * var(--app-scale, 1)) calc(10px * var(--app-scale, 1));
+  font-weight: 700;
+}
+
+body[data-context-menu-style="soft-depth"] .weegus-context-menu-item:hover {
+  background:
+    linear-gradient(135deg,
+      color-mix(in srgb, var(--accent) 26%, rgba(255,255,255,.10)),
+      rgba(255,255,255,.07));
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--accent) 24%, transparent),
+    0 7px 18px rgba(0,0,0,.22);
+  transform: translateX(2px);
+}
+
+body[data-context-menu-style="soft-depth"] .weegus-context-menu-separator {
+  margin: calc(4px * var(--app-scale, 1)) calc(8px * var(--app-scale, 1));
+  background: color-mix(in srgb, var(--accent) 22%, rgba(255,255,255,.10));
+}
+
+body[data-context-menu-style="clean-slate"] .weegus-context-menu {
+  padding: calc(4px * var(--app-scale, 1));
+  border-radius: calc(10px * var(--app-scale, 1));
+  border-color: rgba(255,255,255,.13);
+  background: rgba(18,19,24,.985);
+  box-shadow: 0 calc(12px * var(--app-scale, 1)) calc(34px * var(--app-scale, 1)) rgba(0,0,0,.48);
+  backdrop-filter: blur(10px);
+}
+
+body[data-context-menu-style="clean-slate"] .weegus-context-menu-item {
+  min-height: calc(31px * var(--app-scale, 1));
+  border-radius: calc(7px * var(--app-scale, 1));
+  padding-inline: calc(7px * var(--app-scale, 1)) calc(9px * var(--app-scale, 1));
+  color: color-mix(in srgb, var(--text) 88%, white 4%);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+body[data-context-menu-style="clean-slate"] .weegus-context-menu-item:hover {
+  background: rgba(255,255,255,.055);
+  box-shadow: inset 3px 0 0 color-mix(in srgb, var(--accent) 76%, white 10%);
+  color: #fff;
+  transform: none;
+}
+
+body[data-context-menu-style="clean-slate"] .weegus-context-menu-item:active {
+  transform: scale(.995);
+}
+
+body[data-context-menu-style="clean-slate"] .weegus-context-menu-item .context-icon {
+  opacity: .76;
+}
+
+body[data-context-menu-style="clean-slate"] .weegus-context-menu-separator {
+  margin: calc(3px * var(--app-scale, 1)) calc(7px * var(--app-scale, 1));
+  background: rgba(255,255,255,.075);
+}

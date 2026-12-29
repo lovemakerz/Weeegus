@@ -1,0 +1,55 @@
+/* V0.5.9 — Coins de fenêtre légèrement arrondis.
+   La fenêtre native est transparente (Tauri .transparent(true)). ATTENTION : un fond peint
+   directement sur body est propagé au canevas (viewport) par le navigateur et ignore donc
+   border-radius/clip-path — d'où de « faux » coins arrondis avec un carré sombre derrière.
+   Le fond du thème est donc peint sur .app-shell (élément enfant, réellement découpé). */
+:root {
+  --window-corner-radius: 12px;
+}
+
+:root,
+html {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+/* Spécificité supérieure à `body[data-theme="weegus-dev"]` (themes.css, !important) :
+   sinon le dégradé du thème reste sur body, est propagé au canevas et peint un carré. */
+html body,
+html body[data-theme] {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border-radius: var(--window-corner-radius);
+  overflow: hidden;
+  clip-path: inset(0 round var(--window-corner-radius));
+  -webkit-clip-path: inset(0 round var(--window-corner-radius));
+}
+
+/* Fond du thème (dégradés + accents) sur un vrai calque enfant, découpé en arrondi. */
+.app-shell {
+  background: var(--theme-window-background) !important;
+  border-radius: var(--window-corner-radius);
+  overflow: hidden;
+}
+
+/* Grille et vignette (pseudo-éléments fixed de body) : arrondies elles aussi. */
+body::before,
+body::after {
+  border-radius: var(--window-corner-radius);
+}
+
+body.is-maximized {
+  border-radius: 0;
+  clip-path: none;
+  -webkit-clip-path: none;
+}
+
+body.is-maximized .app-shell {
+  border-radius: 0;
+}
+
+body.is-maximized::before,
+body.is-maximized::after {
+  border-radius: 0;
+}

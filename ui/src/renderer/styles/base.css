@@ -1,0 +1,1324 @@
+:root {
+  color-scheme: dark;
+  --bg: #101013;
+  --bg-soft: #17171b;
+  --panel: rgba(35, 35, 40, 0.78);
+  --panel-solid: #24242a;
+  --panel-hover: #303038;
+  --text: #f2f2f7;
+  --muted: #aaaab5;
+  --muted-2: #858591;
+  --border: rgba(255, 255, 255, 0.095);
+  --accent: #6c63ff;
+  --accent-2: #4e49c8;
+  --danger: #ff4b6e;
+  --success: #3f9b5f;
+  --shadow: 0 18px 52px rgba(0, 0, 0, 0.38);
+  --radius-xl: 18px;
+  --radius-lg: 12px;
+  --radius-md: 10px;
+  --topbar-height: 42px;
+  --bottom-height: 42px;
+  --ease: cubic-bezier(.2,.8,.2,1);
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+
+  font-synthesis: none;
+  font-kerning: normal;
+  font-optical-sizing: auto;
+}
+
+body.zoom-compact { --card-w: 138px; --grid-gap: 11px; }
+body.zoom-normal { --card-w: 154px; --grid-gap: 12px; }
+body.zoom-large { --card-w: 170px; --grid-gap: 13px; }
+body.zoom-xl { --card-w: 184px; --grid-gap: 14px; }
+body.zoom-xxl { --card-w: 196px; --grid-gap: 14px; }
+
+* { box-sizing: border-box; }
+
+html,
+body {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+  color: var(--text);
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 12% 10%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 24rem),
+    radial-gradient(circle at 84% 92%, rgba(108, 99, 255, .13), transparent 23rem),
+    linear-gradient(145deg, #101013, #17171b 46%, #111116);
+}
+
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+body::before {
+  opacity: .035;
+  background-image:
+    linear-gradient(90deg, #fff 1px, transparent 1px),
+    linear-gradient(#fff 1px, transparent 1px);
+  background-size: 26px 26px;
+  mask-image: radial-gradient(circle at center, black, transparent 76%);
+}
+
+body::after {
+  opacity: .34;
+  background:
+    linear-gradient(90deg, rgba(255,255,255,.035), transparent 22%, transparent 78%, rgba(0,0,0,.16)),
+    radial-gradient(circle at 50% -12%, rgba(255,255,255,.05), transparent 30rem);
+}
+
+button,
+input,
+select { font: inherit; }
+
+body {
+  font-family: inherit;
+  font-synthesis: none;
+  font-kerning: normal;
+  font-optical-sizing: auto;
+  text-rendering: optimizeLegibility;
+}
+
+button {
+  border: 0;
+  cursor: pointer;
+  user-select: none;
+}
+
+input,
+select {
+  width: 100%;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  outline: none;
+  background: rgba(14, 14, 18, 0.72);
+  padding: 0.54rem .68rem;
+  transition: border-color .18s var(--ease), box-shadow .18s var(--ease), background .18s var(--ease);
+}
+
+input:focus,
+select:focus {
+  border-color: color-mix(in srgb, var(--accent) 76%, white 12%);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+select { appearance: none; }
+
+.hidden { display: none !important; }
+
+.primary-button,
+.ghost-button,
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .38rem;
+  min-height: 30px;
+  padding: 0 .75rem;
+  border-radius: 999px;
+  color: var(--text);
+  transition: transform .18s var(--ease), background .18s var(--ease), border-color .18s var(--ease), box-shadow .18s var(--ease), opacity .18s var(--ease);
+}
+
+.primary-button {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 96%, white 4%), var(--accent-2));
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--accent) 24%, transparent);
+  font-weight: 700;
+}
+
+.primary-button:hover,
+.ghost-button:hover,
+.icon-button:hover {
+  transform: translateY(-1px);
+}
+
+.primary-button:active,
+.ghost-button:active,
+.icon-button:active {
+  transform: translateY(0) scale(.99);
+}
+
+.ghost-button {
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.052);
+  color: color-mix(in srgb, var(--text) 84%, var(--muted));
+}
+
+.ghost-button:hover {
+  background: rgba(255, 255, 255, 0.088);
+  border-color: color-mix(in srgb, var(--accent) 44%, var(--border));
+}
+
+.ghost-button.danger:hover {
+  border-color: color-mix(in srgb, var(--danger) 54%, var(--border));
+  color: #fff;
+}
+
+.icon-button {
+  width: 30px;
+  padding: 0;
+  background: rgba(255, 255, 255, 0.075);
+  color: var(--text);
+  font-size: 16px;
+}
+
+.small {
+  min-height: 25px;
+  padding: 0 .55rem;
+  font-size: 12px;
+}
+
+.eyebrow {
+  margin: 0 0 .18rem;
+  color: color-mix(in srgb, var(--accent) 70%, white);
+  text-transform: uppercase;
+  letter-spacing: .14em;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.muted { color: var(--muted); }
+
+.toast {
+  z-index: 2147483647;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 30px;
+  max-width: min(560px, calc(100vw - 1.5rem));
+  padding: 0 .86rem;
+  border: 1px solid rgba(255, 182, 72, .36);
+  border-radius: 999px;
+  background: rgba(48, 33, 14, .82);
+  box-shadow: 0 0 24px rgba(255, 166, 64, .16), inset 0 1px 0 rgba(255,255,255,.07);
+  color: #ffb347;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  backdrop-filter: blur(18px);
+  -webkit-app-region: no-drag;
+}
+
+.toast-titlebar {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: fit-content;
+  max-width: calc(100% - .6rem);
+  transform: translate(-50%, -50%);
+  animation: toast-titlebar-in .20s var(--ease);
+}
+
+.titlebar-drag-space {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+}
+
+.titlebar-drag-space.toast-host-visible {
+  min-width: min(22rem, 100%);
+}
+
+.toast-modal {
+  position: fixed;
+  left: 50%;
+  top: clamp(.35rem, 1.1vh, .8rem);
+  width: fit-content;
+  transform: translateX(-50%);
+  animation: toast-modal-in .20s var(--ease);
+}
+
+.toast-positive {
+  border-color: rgba(126, 217, 87, .40);
+  background: rgba(18, 42, 22, .80);
+  color: #7ED957;
+  box-shadow: 0 0 22px rgba(126, 217, 87, .18), inset 0 1px 0 rgba(255,255,255,.07);
+}
+
+.toast-warning {
+  border-color: rgba(255, 182, 72, .38);
+  background: rgba(48, 33, 14, .82);
+  color: #ffb347;
+  box-shadow: 0 0 24px rgba(255, 166, 64, .18), inset 0 1px 0 rgba(255,255,255,.07);
+}
+
+.toast-negative,
+.toast.error {
+  border-color: rgba(255, 107, 107, .44);
+  background: rgba(52, 18, 24, .82);
+  color: #ff6b6b;
+  box-shadow: 0 0 24px rgba(255, 64, 64, .20), inset 0 1px 0 rgba(255,255,255,.07);
+}
+
+.dev-reset {
+  position: fixed;
+  left: .55rem;
+  top: calc(var(--topbar-height) + .55rem);
+  z-index: 20;
+  opacity: 0;
+  pointer-events: none;
+  min-height: 24px;
+  padding: 0 .55rem;
+  border-radius: 999px;
+  color: var(--muted);
+  background: rgba(255,255,255,.06);
+}
+
+body.show-dev-reset .dev-reset,
+.dev-reset:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@keyframes toast-titlebar-in {
+  from { opacity: 0; transform: translate(-50%, calc(-50% - 4px)) scale(.98); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+@keyframes toast-modal-in {
+  from { opacity: 0; transform: translateX(-50%) translateY(-6px) scale(.98); }
+  to { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* v0.2.18 — zoom libre : Ctrl + molette applique une échelle numérique, sans crans prédéfinis. */
+:root {
+  --topbar-height: clamp(34px, calc(46px * var(--ui-scale)), 86px);
+  --bottom-height: clamp(34px, calc(48px * var(--ui-scale)), 86px);
+}
+
+/* v0.2.17 — menu contextuel Weeegus isolé, proche de l'ancien projet. */
+.weegus-context-menu {
+  position: fixed;
+  z-index: 80;
+  padding: 5px;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--border) 82%, white 10%);
+  background:
+    linear-gradient(180deg, rgba(44,44,50,.98), rgba(32,32,38,.98));
+  box-shadow:
+    0 18px 46px rgba(0,0,0,.46),
+    inset 0 1px 0 rgba(255,255,255,.055);
+  backdrop-filter: blur(18px);
+  opacity: 0;
+  transform: translateY(-4px) scale(.985);
+  transform-origin: top left;
+  pointer-events: auto;
+  transition: opacity .12s var(--ease), transform .12s var(--ease);
+}
+
+.weegus-context-menu.open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.weegus-context-menu.closing {
+  opacity: 0;
+  transform: translateY(-3px) scale(.988);
+  pointer-events: none;
+}
+
+.weegus-context-menu-item {
+  width: 100%;
+  min-height: 30px;
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+  padding: 0 9px 0 7px;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: -.006em;
+  transition: background .14s var(--ease), color .14s var(--ease), transform .14s var(--ease);
+}
+
+.weegus-context-menu-item:hover {
+  background: rgba(255,255,255,.075);
+  transform: translateX(1px);
+}
+
+.weegus-context-menu-item:active {
+  transform: translateX(0) scale(.99);
+}
+
+.weegus-context-menu-item .context-icon {
+  width: 24px;
+  display: inline-flex;
+  justify-content: center;
+  opacity: .96;
+  font-size: 14px;
+}
+
+
+.weegus-context-menu-item .context-icon-steam {
+  width: 24px;
+  height: 24px;
+  opacity: 1;
+  align-items: center;
+}
+
+.weegus-context-menu-item .context-icon-steam svg {
+  width: 15px;
+  height: 15px;
+  display: block;
+  color: currentColor;
+  filter: drop-shadow(0 0 6px rgba(126, 217, 87, .24));
+}
+
+.weegus-context-menu-item .context-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.weegus-context-menu-item .context-hint {
+  color: var(--muted-2);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.weegus-context-menu-item.kind-success {
+  color: #7ED957;
+}
+
+.weegus-context-menu-item.kind-warning {
+  color: #D98C2B;
+}
+
+.weegus-context-menu-item.kind-danger {
+  color: #ff453a;
+}
+
+.weegus-context-menu-item.kind-accent {
+  color: color-mix(in srgb, var(--accent) 78%, white);
+}
+
+.weegus-context-menu-item.is-disabled {
+  opacity: .45;
+  cursor: default;
+  pointer-events: none;
+}
+
+.weegus-context-menu-separator {
+  height: 1px;
+  margin: 4px 8px;
+  background: rgba(255,255,255,.10);
+}
+
+
+/* v0.2.19 — Ctrl + molette ne zoome plus que la bibliothèque de jeux. */
+:root {
+  --game-scale: 1;
+  --ui-scale: 1;
+  --chrome-height: 30px;
+  /* v0.2.24 — base globale plus lisible en 2K sans réactiver le zoom navigateur. */
+  --topbar-height: 52px;
+  --bottom-height: 54px;
+  --card-w: calc(250px * var(--game-scale));
+  --grid-gap: clamp(6px, calc(17px * var(--game-scale)), 40px);
+  font-size: 14px;
+}
+
+
+/* V0.3.39 — Steam : notifications lisibles et attente Weeeeeee pendant l’ajout. */
+.steam-busy-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483600;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(111, 90, 255, .12), transparent 34%),
+    rgba(0, 0, 0, .22);
+  backdrop-filter: blur(3px);
+  animation: steam-busy-overlay-in .18s var(--ease);
+}
+
+.steam-busy-card {
+  min-width: min(360px, calc(100vw - 2rem));
+  max-width: min(460px, calc(100vw - 2rem));
+  padding: 1rem 1.15rem 1.05rem;
+  border: 1px solid rgba(126, 217, 87, .22);
+  border-radius: 24px;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(126, 217, 87, .16), transparent 58%),
+    linear-gradient(135deg, rgba(35, 39, 55, .92), rgba(16, 17, 26, .94));
+  box-shadow:
+    0 28px 90px rgba(0,0,0,.48),
+    0 0 42px rgba(126, 217, 87, .13),
+    inset 0 1px 0 rgba(255,255,255,.08);
+  color: #eef2ff;
+  text-align: center;
+}
+
+.steam-busy-orb {
+  width: 44px;
+  height: 44px;
+  margin: 0 auto .55rem;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 32%, #fff, transparent 18%),
+    conic-gradient(from 120deg, #7ed957, #5f8dff, #735cff, #7ed957);
+  box-shadow: 0 0 24px rgba(126,217,87,.34), inset 0 0 18px rgba(255,255,255,.18);
+  animation: steam-busy-orb-spin 1.6s linear infinite;
+}
+
+.steam-busy-kicker {
+  margin: 0 0 .12rem;
+  color: #7ed957;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+}
+
+.steam-busy-card strong {
+  display: block;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.steam-busy-card > span {
+  display: block;
+  margin-top: .28rem;
+  color: rgba(236,239,255,.76);
+  font-size: 12px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.steam-busy-weeeee {
+  display: inline-flex;
+  gap: .025em;
+  margin: .78rem 0 .42rem;
+  color: #7ed957;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: .035em;
+  text-shadow: 0 0 18px rgba(126, 217, 87, .42);
+}
+
+.steam-busy-weeeee span {
+  display: inline-block;
+  animation: steam-weeeee-letter 1.15s ease-in-out infinite;
+  animation-delay: calc(var(--loader-i, 0) * .07s);
+}
+
+.steam-busy-card small {
+  display: block;
+  color: rgba(236,239,255,.58);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.steam-result-notice {
+  position: fixed;
+  left: 50%;
+  top: calc(var(--topbar-height, 48px) + .75rem);
+  z-index: 2147483647;
+  transform: translateX(-50%);
+  width: min(520px, calc(100vw - 1.4rem));
+  pointer-events: none;
+  animation: steam-result-notice-in .20s var(--ease);
+}
+
+.steam-result-notice-card {
+  display: grid;
+  gap: .18rem;
+  padding: .68rem .88rem .72rem;
+  border-radius: 18px;
+  border: 1px solid rgba(126,217,87,.26);
+  background:
+    linear-gradient(135deg, rgba(28, 44, 31, .94), rgba(13, 22, 17, .90));
+  box-shadow:
+    0 18px 58px rgba(0,0,0,.42),
+    0 0 30px rgba(126,217,87,.14),
+    inset 0 1px 0 rgba(255,255,255,.08);
+  color: #7ed957;
+  text-align: center;
+  backdrop-filter: blur(16px);
+}
+
+.steam-result-notice.is-error .steam-result-notice-card {
+  border-color: rgba(255,107,107,.34);
+  background: linear-gradient(135deg, rgba(54, 20, 26, .94), rgba(26, 13, 17, .90));
+  color: #ff6b6b;
+  box-shadow: 0 18px 58px rgba(0,0,0,.42), 0 0 30px rgba(255,107,107,.14), inset 0 1px 0 rgba(255,255,255,.08);
+}
+
+.steam-result-notice-card p {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .035em;
+  text-transform: uppercase;
+}
+
+.steam-result-notice-card span {
+  display: block;
+  color: rgba(238, 242, 255, .82);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+@keyframes steam-busy-overlay-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes steam-busy-orb-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes steam-weeeee-letter {
+  0%, 100% { transform: translateY(0); opacity: .62; }
+  36% { transform: translateY(-5px) scale(1.08); opacity: 1; }
+  64% { transform: translateY(2px); opacity: .82; }
+}
+
+@keyframes steam-result-notice-in {
+  from { opacity: 0; transform: translate(-50%, -8px) scale(.985); }
+  to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+
+
+/* V0.4.1 — Steam : attente en violet Weeegus, résultats renvoyés aux notifications topbar. */
+.steam-busy-card {
+  border-color: color-mix(in srgb, var(--accent) 36%, rgba(255,255,255,.16)) !important;
+  background:
+    radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--accent) 24%, transparent), transparent 58%),
+    linear-gradient(135deg, rgba(35, 39, 55, .92), rgba(16, 17, 26, .94)) !important;
+  box-shadow:
+    0 28px 90px rgba(0,0,0,.48),
+    0 0 42px color-mix(in srgb, var(--accent) 22%, transparent),
+    inset 0 1px 0 rgba(255,255,255,.08) !important;
+}
+
+.steam-busy-orb {
+  background:
+    radial-gradient(circle at 35% 32%, #fff, transparent 18%),
+    conic-gradient(from 120deg, #b9a8ff, #5f8dff, #735cff, #ff4d7d, #b9a8ff) !important;
+  box-shadow:
+    0 0 24px color-mix(in srgb, var(--accent) 42%, transparent),
+    inset 0 0 18px rgba(255,255,255,.18) !important;
+}
+
+.steam-busy-kicker,
+.steam-busy-weeeee {
+  color: color-mix(in srgb, var(--accent) 74%, white 26%) !important;
+}
+
+.steam-busy-weeeee {
+  text-shadow: 0 0 18px color-mix(in srgb, var(--accent) 56%, transparent) !important;
+}
+
+.steam-result-notice {
+  display: none !important;
+}
+
+
+/* V0.4.112 — confirmations Steam entièrement intégrées à Weeegus. */
+.steam-confirm-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483645;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background:
+    radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 38%),
+    rgba(5, 6, 11, .64);
+  backdrop-filter: blur(10px) saturate(1.08);
+  opacity: 0;
+  transition: opacity .14s var(--ease);
+}
+
+.steam-confirm-overlay.is-visible {
+  opacity: 1;
+}
+
+.steam-confirm-card {
+  width: min(470px, calc(100vw - 2rem));
+  max-height: min(680px, calc(100vh - 2rem));
+  overflow: auto;
+  padding: 1.15rem 1.2rem 1.05rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 38%, rgba(255,255,255,.16));
+  border-radius: 25px;
+  background:
+    radial-gradient(circle at 50% -12%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 52%),
+    linear-gradient(145deg, rgba(35, 37, 53, .97), rgba(14, 15, 23, .98));
+  box-shadow:
+    0 32px 110px rgba(0,0,0,.58),
+    0 0 44px color-mix(in srgb, var(--accent) 18%, transparent),
+    inset 0 1px 0 rgba(255,255,255,.09);
+  color: #f5f6ff;
+  text-align: center;
+  transform: translateY(9px) scale(.985);
+  transition: transform .16s var(--ease);
+}
+
+.steam-confirm-overlay.is-visible .steam-confirm-card {
+  transform: translateY(0) scale(1);
+}
+
+.steam-confirm-overlay.is-danger .steam-confirm-card {
+  border-color: rgba(255, 107, 127, .38);
+  background:
+    radial-gradient(circle at 50% -12%, rgba(255, 77, 125, .18), transparent 52%),
+    linear-gradient(145deg, rgba(43, 31, 42, .97), rgba(17, 14, 22, .98));
+}
+
+.steam-confirm-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin: 0 auto .55rem;
+  border-radius: 16px;
+  color: #fff;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 76%, #566cff), #282d4f);
+  box-shadow: 0 0 26px color-mix(in srgb, var(--accent) 34%, transparent), inset 0 1px 0 rgba(255,255,255,.22);
+}
+
+.steam-confirm-icon svg {
+  width: 27px;
+  height: 27px;
+}
+
+.steam-confirm-kicker {
+  margin: 0 0 .18rem;
+  color: color-mix(in srgb, var(--accent) 70%, white 30%);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .17em;
+  text-transform: uppercase;
+}
+
+.steam-confirm-card h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.steam-confirm-card > strong {
+  display: block;
+  margin-top: .65rem;
+  color: rgba(247,248,255,.94);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.steam-confirm-detail {
+  margin: .4rem auto 0;
+  max-width: 390px;
+  color: rgba(235,238,255,.62);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.steam-confirm-actions {
+  display: flex;
+  justify-content: center;
+  gap: .62rem;
+  margin-top: 1rem;
+}
+
+.steam-dialog-button,
+.steam-account-choice {
+  border: 1px solid rgba(255,255,255,.13);
+  color: #f5f6ff;
+  font: inherit;
+  cursor: pointer;
+  outline: none;
+}
+
+.steam-dialog-button {
+  min-width: 128px;
+  min-height: 39px;
+  padding: .62rem .9rem;
+  border-radius: 13px;
+  background: rgba(255,255,255,.055);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.steam-dialog-button:hover,
+.steam-dialog-button:focus-visible,
+.steam-account-choice:hover,
+.steam-account-choice:focus-visible {
+  border-color: color-mix(in srgb, var(--accent) 62%, white 12%);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent), 0 0 24px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+.steam-dialog-confirm {
+  border-color: color-mix(in srgb, var(--accent) 54%, rgba(255,255,255,.2));
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 82%, #586cff), color-mix(in srgb, var(--accent) 56%, #322b70));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.18);
+}
+
+.steam-confirm-overlay.is-danger .steam-dialog-confirm {
+  border-color: rgba(255, 107, 127, .52);
+  background: linear-gradient(135deg, #ff4d7d, #9b3158);
+}
+
+.steam-account-list {
+  display: grid;
+  gap: .52rem;
+  margin-top: .9rem;
+}
+
+.steam-account-choice {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: .7rem;
+  width: 100%;
+  padding: .72rem .78rem;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(255,255,255,.075), rgba(255,255,255,.035));
+  text-align: left;
+}
+
+.steam-account-choice span {
+  overflow: hidden;
+  color: #f4f5ff;
+  font-size: 12px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.steam-account-choice small {
+  color: rgba(233,236,255,.5);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .steam-confirm-overlay,
+  .steam-confirm-card {
+    transition: none;
+  }
+}
+
+/* V0.4.113 — confirmations sauvegarde et réinitialisation intégrées à Weeegus. */
+.weegus-confirm-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483646;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background:
+    radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 38%),
+    rgba(5, 6, 11, .68);
+  backdrop-filter: blur(11px) saturate(1.08);
+  opacity: 0;
+  transition: opacity .14s var(--ease);
+  -webkit-app-region: no-drag;
+}
+
+.weegus-confirm-overlay.is-visible {
+  opacity: 1;
+}
+
+.weegus-confirm-card {
+  width: min(480px, calc(100vw - 2rem));
+  max-height: min(680px, calc(100vh - 2rem));
+  overflow: auto;
+  padding: 1.18rem 1.24rem 1.08rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 38%, rgba(255,255,255,.16));
+  border-radius: 25px;
+  background:
+    radial-gradient(circle at 50% -12%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 52%),
+    linear-gradient(145deg, rgba(35, 37, 53, .98), rgba(14, 15, 23, .99));
+  box-shadow:
+    0 32px 110px rgba(0,0,0,.6),
+    0 0 44px color-mix(in srgb, var(--accent) 18%, transparent),
+    inset 0 1px 0 rgba(255,255,255,.09);
+  color: #f5f6ff;
+  text-align: center;
+  transform: translateY(9px) scale(.985);
+  transition: transform .16s var(--ease);
+}
+
+.weegus-confirm-overlay.is-visible .weegus-confirm-card {
+  transform: translateY(0) scale(1);
+}
+
+.weegus-confirm-overlay.is-danger .weegus-confirm-card {
+  border-color: rgba(255, 107, 127, .42);
+  background:
+    radial-gradient(circle at 50% -12%, rgba(255, 77, 125, .18), transparent 52%),
+    linear-gradient(145deg, rgba(43, 31, 42, .98), rgba(17, 14, 22, .99));
+}
+
+.weegus-confirm-icon {
+  display: grid;
+  place-items: center;
+  width: 49px;
+  height: 49px;
+  margin: 0 auto .58rem;
+  border-radius: 16px;
+  color: #fff;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 76%, #566cff), #282d4f);
+  box-shadow:
+    0 0 26px color-mix(in srgb, var(--accent) 34%, transparent),
+    inset 0 1px 0 rgba(255,255,255,.22);
+}
+
+.weegus-confirm-overlay.is-danger .weegus-confirm-icon {
+  background: linear-gradient(145deg, #ff5c82, #7e2c51);
+  box-shadow: 0 0 26px rgba(255, 77, 125, .28), inset 0 1px 0 rgba(255,255,255,.22);
+}
+
+.weegus-confirm-icon svg {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.weegus-confirm-kicker {
+  margin: 0 0 .18rem;
+  color: color-mix(in srgb, var(--accent) 70%, white 30%);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .17em;
+  text-transform: uppercase;
+}
+
+.weegus-confirm-overlay.is-danger .weegus-confirm-kicker {
+  color: #ff91ad;
+}
+
+.weegus-confirm-overlay.is-beta-channel-warning .weegus-confirm-kicker,
+.weegus-confirm-overlay.is-beta-channel-warning .weegus-confirm-card h2,
+.weegus-confirm-overlay.is-beta-channel-warning .weegus-confirm-card > strong {
+  color: #ff5f73;
+  font-weight: 700;
+  text-shadow: 0 0 18px rgba(255, 76, 103, .24);
+}
+
+.weegus-confirm-overlay.is-updater-elevation-warning .weegus-confirm-icon,
+.weegus-confirm-overlay.is-updater-elevation-warning .weegus-confirm-kicker,
+.weegus-confirm-overlay.is-updater-elevation-warning .weegus-confirm-card h2 {
+  color: #ffd166;
+}
+
+.weegus-confirm-overlay.is-updater-elevation-warning .weegus-confirm-icon {
+  border-color: color-mix(in srgb, #ffd166 48%, transparent);
+  box-shadow: 0 0 26px color-mix(in srgb, #ffd166 22%, transparent);
+}
+
+.weegus-confirm-card h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.weegus-confirm-card > strong {
+  display: block;
+  margin-top: .68rem;
+  color: rgba(247,248,255,.94);
+  font-size: 13px;
+  line-height: 1.38;
+}
+
+.weegus-confirm-detail {
+  margin: .42rem auto 0;
+  max-width: 405px;
+  color: rgba(235,238,255,.62);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.48;
+}
+
+.weegus-confirm-actions {
+  display: flex;
+  justify-content: center;
+  gap: .62rem;
+  margin-top: 1.05rem;
+}
+
+.weegus-dialog-button {
+  min-width: 132px;
+  min-height: 40px;
+  padding: .62rem .92rem;
+  border: 1px solid rgba(255,255,255,.13);
+  border-radius: 13px;
+  color: #f5f6ff;
+  background: rgba(255,255,255,.055);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  outline: none;
+}
+
+.weegus-dialog-button:hover,
+.weegus-dialog-button:focus-visible {
+  border-color: color-mix(in srgb, var(--accent) 62%, white 12%);
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent),
+    0 0 24px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+.weegus-dialog-confirm {
+  border-color: color-mix(in srgb, var(--accent) 54%, rgba(255,255,255,.2));
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 82%, #586cff), color-mix(in srgb, var(--accent) 56%, #322b70));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.18);
+}
+
+.weegus-confirm-overlay.is-danger .weegus-dialog-confirm {
+  border-color: rgba(255, 107, 127, .56);
+  background: linear-gradient(135deg, #ff4d7d, #9b3158);
+}
+
+body.weegus-confirm-active {
+  overflow: hidden !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .weegus-confirm-overlay,
+  .weegus-confirm-card {
+    transition: none;
+  }
+}
+
+
+/* V0.4.125 — Polices système CJK et coupures de ligne adaptées. */
+html[data-locale="zh-CN"],
+html[data-locale="zh-CN"] body {
+  font-family: "Microsoft YaHei UI", "Microsoft YaHei", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+}
+
+html[data-locale="ja"],
+html[data-locale="ja"] body {
+  font-family: "Yu Gothic UI", "Meiryo UI", "Meiryo", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+}
+
+html[data-locale="ko"],
+html[data-locale="ko"] body {
+  font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+}
+
+html[data-locale="zh-CN"] body,
+html[data-locale="ja"] body,
+html[data-locale="ko"] body {
+  line-break: strict;
+  word-break: normal;
+}
+
+/* Utilitaire d'accessibilité : conserve le libellé pour les lecteurs d'écran sans occuper la mise en page. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* V0.4.241 — célébration globale spectaculaire des Easter Eggs. */
+.toast.toast-easter-egg {
+  border-color: rgba(255, 255, 255, .82);
+  background: linear-gradient(110deg, #ff245f, #ff9f1f, #f4ff3b, #18e88c, #22c8ff, #754cff, #ff38d1, #ff245f);
+  background-size: 360% 100%;
+  box-shadow:
+    0 0 14px rgba(255, 70, 190, .58),
+    0 0 34px rgba(55, 195, 255, .46),
+    0 0 58px rgba(255, 220, 50, .30),
+    inset 0 1px 0 rgba(255, 255, 255, .68),
+    inset 0 -1px 0 rgba(0, 0, 0, .22);
+  color: #fff;
+  text-shadow: 0 2px 3px rgba(0, 0, 0, .78), 0 0 10px rgba(0, 0, 0, .42);
+  animation: toast-titlebar-in .20s var(--ease), easter-egg-rainbow-flow 1.75s linear infinite;
+}
+
+/* V0.4.247 — la réussite Easter Egg utilise le Top Layer Chromium.
+   Contrairement à un simple z-index, un popover manuel reste visible au-dessus
+   des <dialog>, de Weeegus Survival, de Weeegus Game et des vues plein écran. */
+.toast.toast-global-top-layer {
+  position: fixed;
+  inset: auto auto auto 50%;
+  top: clamp(7px, 1.3vh, 14px);
+  left: 50%;
+  z-index: 2147483647;
+  width: fit-content;
+  max-width: min(720px, calc(100vw - 1rem));
+  margin: 0;
+  transform: translateX(-50%);
+  pointer-events: none;
+  overflow: hidden;
+  -webkit-app-region: no-drag;
+}
+
+.toast.toast-global-top-layer.toast-easter-egg,
+.toast.toast-global-top-layer.toast-easter-egg:popover-open {
+  display: inline-flex;
+  animation: toast-global-top-layer-in .20s var(--ease), easter-egg-rainbow-flow 1.75s linear infinite;
+}
+
+@keyframes toast-global-top-layer-in {
+  from { opacity: 0; transform: translateX(-50%) translateY(-7px) scale(.98); }
+  to { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+}
+
+.easter-egg-fireworks {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483646;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+  isolation: isolate;
+  background:
+    radial-gradient(circle at 12% 22%, rgba(255, 40, 145, .12), transparent 26%),
+    radial-gradient(circle at 88% 20%, rgba(255, 210, 45, .12), transparent 26%),
+    radial-gradient(circle at 50% 32%, rgba(50, 205, 255, .13), transparent 31%),
+    radial-gradient(circle at 50% 78%, rgba(130, 70, 255, .12), transparent 30%);
+  animation: easter-egg-fireworks-screen 4s linear both;
+}
+
+.easter-egg-fireworks::before {
+  content: '';
+  position: absolute;
+  inset: -12%;
+  z-index: -1;
+  background:
+    radial-gradient(circle at 18% 30%, rgba(255, 58, 165, .34), transparent 11%),
+    radial-gradient(circle at 82% 26%, rgba(255, 222, 50, .32), transparent 12%),
+    radial-gradient(circle at 50% 38%, rgba(50, 215, 255, .36), transparent 14%),
+    radial-gradient(circle at 25% 74%, rgba(125, 70, 255, .30), transparent 13%),
+    radial-gradient(circle at 75% 72%, rgba(30, 255, 160, .28), transparent 13%);
+  filter: blur(18px) saturate(1.4);
+  opacity: 0;
+  animation: easter-egg-screen-flashes 4s ease-out both;
+}
+
+.easter-egg-firework-rocket {
+  position: absolute;
+  width: 7px;
+  height: 54px;
+  border-radius: 999px;
+  background: linear-gradient(to top, transparent 0 18%, hsl(var(--rocket-hue) 100% 65% / .42) 45%, #fff 100%);
+  box-shadow:
+    0 0 12px 3px hsl(var(--rocket-hue) 100% 62% / .88),
+    0 0 28px 7px hsl(var(--rocket-hue) 100% 58% / .48);
+  opacity: 0;
+  transform: translate(-50%, var(--rocket-travel)) scaleY(1.2);
+  transform-origin: 50% 0;
+  animation: easter-egg-rocket-rise .52s cubic-bezier(.18, .72, .22, 1) var(--rocket-delay) both;
+}
+
+.easter-egg-firework-burst {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  /* Pas de filtre drop-shadow ici : appliqué à un conteneur dont les enfants s'animent,
+     il refait un rendu complet de la zone à chaque image (7 i/s). Les halos des étincelles
+     (box-shadow) suffisent et restent à 60 i/s. */
+  animation: easter-egg-burst-core 1.56s ease-out var(--burst-delay) both;
+}
+
+.easter-egg-firework-burst::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 0 12px 4px #fff,
+    0 0 34px 14px hsl(var(--burst-hue) 100% 68% / .96),
+    0 0 72px 28px hsl(var(--burst-hue) 100% 58% / .58);
+  transform: translate(-50%, -50%) scale(.08);
+  animation: easter-egg-burst-flash .64s cubic-bezier(.12, .7, .2, 1) var(--burst-delay) both;
+}
+
+.easter-egg-firework-burst::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--burst-ring-size);
+  height: var(--burst-ring-size);
+  border: clamp(2px, .32vmin, 5px) solid hsl(var(--burst-hue) 100% 75% / .92);
+  border-radius: 50%;
+  box-shadow:
+    0 0 18px hsl(var(--burst-hue) 100% 70% / .92),
+    inset 0 0 20px hsl(var(--burst-hue) 100% 68% / .42);
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(.04);
+  animation: easter-egg-burst-ring 1.08s ease-out var(--burst-delay) both;
+}
+
+.easter-egg-firework-spark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--firework-width);
+  height: var(--firework-length);
+  border-radius: 999px;
+  background: linear-gradient(to bottom, #fff 0 18%, hsl(var(--firework-hue) 100% 76%) 38%, hsl(var(--firework-hue) 100% 58% / .15) 100%);
+  box-shadow:
+    0 0 9px 2px #fff,
+    0 0 18px 5px hsl(var(--firework-hue) 100% 64% / .90),
+    0 0 34px 9px hsl(var(--firework-hue) 100% 56% / .42);
+  opacity: 0;
+  transform: translate(-50%, -50%) rotate(var(--firework-rotation)) scale(.22);
+  transform-origin: 50% 14%;
+  animation: easter-egg-spark-flight 1.56s cubic-bezier(.08, .7, .18, 1) var(--firework-delay) both;
+}
+
+.easter-egg-firework-glitter {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--glitter-size);
+  height: var(--glitter-size);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 0 10px 3px #fff,
+    0 0 22px 7px hsl(var(--glitter-hue) 100% 64% / .95),
+    0 0 42px 12px hsl(var(--glitter-hue) 100% 58% / .48);
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(.15);
+  animation: easter-egg-glitter-flight 1.72s cubic-bezier(.08, .66, .18, 1) var(--glitter-delay) both;
+}
+
+@keyframes easter-egg-rainbow-flow {
+  from { background-position: 0 50%; }
+  to { background-position: 100% 50%; }
+}
+
+@keyframes easter-egg-fireworks-screen {
+  0% { opacity: 0; }
+  5% { opacity: 1; }
+  94% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes easter-egg-screen-flashes {
+  0%, 8%, 22%, 36%, 51%, 66%, 81%, 100% { opacity: 0; }
+  12%, 27%, 41%, 56%, 71%, 86% { opacity: .78; }
+}
+
+@keyframes easter-egg-rocket-rise {
+  0% { opacity: 0; transform: translate(-50%, var(--rocket-travel)) scaleY(.7); }
+  12% { opacity: 1; }
+  72% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, 0) scaleY(1.45); }
+}
+
+@keyframes easter-egg-burst-core {
+  0% { opacity: 0; }
+  3% { opacity: 1; }
+  78% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes easter-egg-burst-flash {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(.08); }
+  12% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); }
+  38% { opacity: .82; transform: translate(-50%, -50%) scale(1.7); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(3.6); }
+}
+
+@keyframes easter-egg-burst-ring {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(.04); }
+  10% { opacity: .96; }
+  58% { opacity: .48; }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1); }
+}
+
+@keyframes easter-egg-spark-flight {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(var(--firework-rotation)) scale(.18);
+  }
+  5% { opacity: 1; }
+  56% { opacity: 1; }
+  82% { opacity: .78; }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--firework-dx)), calc(-50% + var(--firework-dy))) rotate(var(--firework-rotation)) scale(.06);
+  }
+}
+
+@keyframes easter-egg-glitter-flight {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(.08); }
+  10% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); }
+  34% { opacity: .45; }
+  52% { opacity: 1; }
+  73% { opacity: .35; }
+  86% { opacity: .9; }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--glitter-dx)), calc(-50% + var(--glitter-dy))) scale(.12); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .easter-egg-firework-rocket { display: none; }
+  .easter-egg-fireworks::before { animation: none; opacity: .22; }
+  .easter-egg-firework-burst,
+  .easter-egg-firework-burst::before,
+  .easter-egg-firework-burst::after,
+  .easter-egg-firework-spark,
+  .easter-egg-firework-glitter { animation-duration: .9s !important; }
+}
+
+/* V0.4.276: game removal choices follow the Weeegus confirmation design. */
+.weegus-confirm-actions.has-choices { display: grid; grid-template-columns: 1fr; gap: 10px; width: 100%; }
+.weegus-confirm-actions.has-choices .weegus-dialog-choice { width: 100%; min-height: 42px; }
+.weegus-dialog-choice.tone-primary { border-color: color-mix(in srgb, var(--accent) 54%, rgba(255,255,255,.2)); background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 82%, #586cff), color-mix(in srgb, var(--accent) 56%, #322b70)); box-shadow: inset 0 1px 0 rgba(255,255,255,.18); }
+.weegus-dialog-choice.tone-alternative { color: #ffd9a1; border-color: rgba(255, 179, 71, .40); background: rgba(88, 55, 18, .35); }
+.weegus-dialog-choice.tone-warning { color: #ffd9a1; border-color: rgba(255, 179, 71, .45); background: rgba(88, 55, 18, .42); }
+.weegus-dialog-choice.tone-danger { color: #ffb3a9; border-color: rgba(255, 117, 97, .48); background: rgba(167, 56, 49, .22); }
+.weegus-dialog-choice.tone-danger:hover, .weegus-dialog-choice.tone-danger:focus-visible { border-color: rgba(255, 117, 97, .75); box-shadow: 0 0 0 3px rgba(255, 117, 97, .16), 0 0 22px rgba(255, 80, 80, .18); }
+body.weegus-confirm-active .weegus-confirm-actions.has-choices { margin-top: .9rem; }
+
+.weegus-confirm-actions.has-alternative { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.weegus-confirm-actions.has-alternative .weegus-dialog-confirm { grid-row: 1; }
+.weegus-confirm-actions.has-alternative .weegus-dialog-alternative { grid-row: 2; color: #ffb3a9; border-color: rgba(255, 117, 97, .38); background: rgba(167, 56, 49, .13); }
+.weegus-confirm-actions.has-alternative .weegus-dialog-cancel { grid-row: 3; }
+.weegus-confirm-overlay.is-game-removal .weegus-confirm-detail { white-space: pre-line; overflow-wrap: anywhere; }

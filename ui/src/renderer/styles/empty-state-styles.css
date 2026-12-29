@@ -1,0 +1,109 @@
+/* v0.2.126 — Style états vides : onboarding, aucun résultat, catégories vides. */
+
+body[data-empty-state-style="soft-guide"] .empty-state.compact-empty-state {
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--accent) 28%, rgba(255,255,255,.10));
+  background:
+    radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 54%),
+    radial-gradient(circle at 100% 100%, color-mix(in srgb, var(--accent-2) 12%, transparent), transparent 48%),
+    linear-gradient(180deg, rgba(255,255,255,.060), rgba(255,255,255,.022));
+  box-shadow:
+    0 22px 62px rgba(0,0,0,.26),
+    inset 0 1px 0 rgba(255,255,255,.075),
+    0 0 38px color-mix(in srgb, var(--accent) 7%, transparent);
+}
+
+body[data-empty-state-style="soft-guide"] .empty-orb.subtle,
+body[data-empty-state-style="soft-guide"] .empty-orb {
+  border-radius: 22px;
+  color: #fff;
+  background:
+    radial-gradient(circle at 30% 18%, rgba(255,255,255,.28), transparent 42%),
+    linear-gradient(145deg, color-mix(in srgb, var(--accent) 86%, white 8%), color-mix(in srgb, var(--accent-2) 76%, #101018));
+  box-shadow:
+    0 18px 44px color-mix(in srgb, var(--accent) 24%, transparent),
+    inset 0 1px 0 rgba(255,255,255,.22);
+  transform: translateY(-1px);
+}
+
+body[data-empty-state-style="soft-guide"] .empty-state h2 {
+  color: color-mix(in srgb, var(--text) 94%, white);
+  letter-spacing: -.035em;
+}
+
+body[data-empty-state-style="soft-guide"] .empty-state p {
+  color: color-mix(in srgb, var(--muted) 82%, white 6%);
+}
+
+body[data-empty-state-style="soft-guide"] .empty-state.library-onboarding .onboarding-card {
+  border-color: color-mix(in srgb, var(--accent) 26%, rgba(255,255,255,.10));
+  background:
+    radial-gradient(circle at 50% -6%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 58%),
+    radial-gradient(circle at 105% 105%, color-mix(in srgb, var(--accent-2) 18%, transparent), transparent 48%),
+    linear-gradient(180deg, rgba(255,255,255,.070), rgba(255,255,255,.025)),
+    var(--bg-soft);
+  box-shadow:
+    0 30px 86px rgba(0,0,0,.34),
+    0 0 58px color-mix(in srgb, var(--accent) 9%, transparent),
+    inset 0 1px 0 rgba(255,255,255,.095);
+}
+
+body[data-empty-state-style="soft-guide"] .empty-state.library-onboarding .onboarding-step {
+  border-color: color-mix(in srgb, var(--accent) 18%, rgba(255,255,255,.08));
+  background:
+    radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 48%),
+    linear-gradient(180deg, rgba(255,255,255,.066), rgba(255,255,255,.026));
+}
+
+body[data-empty-state-style="clean-message"] .empty-state.compact-empty-state {
+  min-height: min(40vh, 280px);
+  border: 1px solid rgba(255,255,255,.085);
+  border-radius: 18px;
+  background: rgba(255,255,255,.018);
+  box-shadow: none;
+}
+
+body[data-empty-state-style="clean-message"] .empty-orb.subtle,
+body[data-empty-state-style="clean-message"] .empty-orb {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  color: color-mix(in srgb, var(--accent) 70%, white);
+  background: rgba(255,255,255,.045);
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, rgba(255,255,255,.08));
+  box-shadow: none;
+  font-size: 19px;
+}
+
+body[data-empty-state-style="clean-message"] .empty-state h2 {
+  margin-top: .62rem;
+  font-size: 15px;
+  letter-spacing: -.02em;
+}
+
+body[data-empty-state-style="clean-message"] .empty-state p {
+  color: color-mix(in srgb, var(--muted) 90%, white 4%);
+}
+
+body[data-empty-state-style="clean-message"] .empty-state.library-onboarding .onboarding-card {
+  min-height: 310px;
+  border-radius: 20px;
+  border-color: rgba(255,255,255,.085);
+  background: rgba(255,255,255,.020);
+  box-shadow: none;
+}
+
+body[data-empty-state-style="clean-message"] .empty-state.library-onboarding .onboarding-kicker {
+  color: color-mix(in srgb, var(--accent) 60%, white 12%);
+}
+
+/* V0.4.105 — Les icônes sémantiques de première configuration restent indépendantes
+   du style d’état vide : Paramètres conserve son rendu accentué et Ajouter reste vert. */
+body[data-empty-state-style="clean-message"] .empty-state.library-onboarding .onboarding-step {
+  min-height: 132px;
+  border-color: rgba(255,255,255,.075);
+  background: rgba(255,255,255,.024);
+  box-shadow: none;
+}
+
+

@@ -1,0 +1,164 @@
+/* v0.2.127 — Motion style presets.
+   Ces presets pilotent le rythme général des micro-animations sans changer
+   la logique UI : cartes, boutons, recherche, modales, favoris et menus. */
+
+body[data-motion-style="classic-smooth"] {
+  --motion-ease: var(--ease);
+}
+
+body[data-motion-style="cinematic-soft"] {
+  --ease: cubic-bezier(.16, .86, .22, 1);
+  --motion-ease: cubic-bezier(.16, .86, .22, 1);
+}
+
+body[data-motion-style="snappy-light"] {
+  --ease: cubic-bezier(.22, .72, .18, 1);
+  --motion-ease: cubic-bezier(.22, .72, .18, 1);
+}
+
+body[data-motion-style="cinematic-soft"] :where(
+  .primary-button,
+  .ghost-button,
+  .icon-button,
+  .topbar-round-button,
+  .window-control,
+  .round-action,
+  .search-wrap,
+  .search-toggle,
+  .category-pill,
+  .main-category-pill,
+  .game-card,
+  .card-cover,
+  .card-actions,
+  .fav-button,
+  .game-context-menu,
+  .settings-nav button,
+  input,
+  select
+),
+body[data-motion-style="snappy-light"] :where(
+  .primary-button,
+  .ghost-button,
+  .icon-button,
+  .topbar-round-button,
+  .window-control,
+  .round-action,
+  .search-wrap,
+  .search-toggle,
+  .category-pill,
+  .main-category-pill,
+  .game-card,
+  .card-cover,
+  .card-actions,
+  .fav-button,
+  .game-context-menu,
+  .settings-nav button,
+  input,
+  select
+) {
+  transition-timing-function: var(--motion-ease) !important;
+}
+
+body[data-motion-style="cinematic-soft"] .game-card {
+  transition-duration: .34s !important;
+  animation-duration: .42s !important;
+  animation-delay: calc(min(var(--card-index, 0), 18) * 24ms) !important;
+}
+
+body[data-motion-style="cinematic-soft"] .game-card::before,
+body[data-motion-style="cinematic-soft"] .game-card::after,
+body[data-motion-style="cinematic-soft"] .card-cover,
+body[data-motion-style="cinematic-soft"] .favorite-ring,
+body[data-motion-style="cinematic-soft"] .card-actions,
+body[data-motion-style="cinematic-soft"] .fav-button,
+body[data-motion-style="cinematic-soft"] .play-button {
+  transition-duration: .36s !important;
+}
+body[data-motion-style="cinematic-soft"] .game-card:hover > .game-card-visual {
+  transform: translateY(-4px);
+}
+
+
+body[data-motion-style="cinematic-soft"] .game-card:hover .card-cover {
+  transform: scale(1.028);
+}
+
+body[data-motion-style="cinematic-soft"] .game-card.favorite-feedback,
+body[data-motion-style="cinematic-soft"] .game-card.favorite-feedback .fav-button {
+  animation-duration: .48s !important;
+}
+
+body[data-motion-style="cinematic-soft"] .modal[open]::backdrop {
+  animation-duration: .62s !important;
+  animation-timing-function: cubic-bezier(.16, .86, .22, 1) !important;
+}
+
+body[data-motion-style="cinematic-soft"] .modal[open] .modal-card {
+  animation-duration: .66s !important;
+  animation-timing-function: cubic-bezier(.16, .86, .22, 1) !important;
+}
+
+body[data-motion-style="cinematic-soft"] .modal.modal-closing::backdrop,
+body[data-motion-style="cinematic-soft"] .modal.modal-closing .modal-card {
+  animation-duration: .54s !important;
+}
+
+body[data-motion-style="snappy-light"] .game-card {
+  transition-duration: .12s !important;
+  animation-duration: .14s !important;
+  animation-delay: calc(min(var(--card-index, 0), 18) * 8ms) !important;
+}
+
+body[data-motion-style="snappy-light"] .game-card::before,
+body[data-motion-style="snappy-light"] .game-card::after,
+body[data-motion-style="snappy-light"] .card-cover,
+body[data-motion-style="snappy-light"] .favorite-ring,
+body[data-motion-style="snappy-light"] .card-actions,
+body[data-motion-style="snappy-light"] .fav-button,
+body[data-motion-style="snappy-light"] .play-button {
+  transition-duration: .12s !important;
+}
+body[data-motion-style="snappy-light"] .game-card:hover > .game-card-visual {
+  transform: translateY(-2px);
+}
+
+
+body[data-motion-style="snappy-light"] .game-card:hover .card-cover {
+  transform: scale(1.012);
+}
+
+body[data-motion-style="snappy-light"] .game-card.favorite-feedback,
+body[data-motion-style="snappy-light"] .game-card.favorite-feedback .fav-button {
+  animation-duration: .18s !important;
+}
+
+body[data-motion-style="snappy-light"] .modal[open]::backdrop {
+  animation-duration: .18s !important;
+  animation-timing-function: cubic-bezier(.22, .72, .18, 1) !important;
+}
+
+body[data-motion-style="snappy-light"] .modal[open] .modal-card {
+  animation-duration: .20s !important;
+  animation-timing-function: cubic-bezier(.22, .72, .18, 1) !important;
+}
+
+body[data-motion-style="snappy-light"] .modal.modal-closing::backdrop,
+body[data-motion-style="snappy-light"] .modal.modal-closing .modal-card {
+  animation-duration: .16s !important;
+}
+
+body[data-motion-style="cinematic-soft"] .primary-button:hover,
+body[data-motion-style="cinematic-soft"] .ghost-button:hover,
+body[data-motion-style="cinematic-soft"] .icon-button:hover,
+body[data-motion-style="cinematic-soft"] .topbar-round-button:hover,
+body[data-motion-style="cinematic-soft"] .round-action:hover {
+  transform: translateY(-2px);
+}
+
+body[data-motion-style="snappy-light"] .primary-button:hover,
+body[data-motion-style="snappy-light"] .ghost-button:hover,
+body[data-motion-style="snappy-light"] .icon-button:hover,
+body[data-motion-style="snappy-light"] .topbar-round-button:hover,
+body[data-motion-style="snappy-light"] .round-action:hover {
+  transform: translateY(-1px) scale(1.005);
+}

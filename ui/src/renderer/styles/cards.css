@@ -1,0 +1,2343 @@
+.game-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--card-w), var(--card-w)));
+  gap: var(--grid-gap);
+  align-items: start;
+  justify-content: start;
+  padding-bottom: .3rem;
+}
+
+.game-card {
+  --weegus-card-hover-y: 0px;
+  --weegus-cover-hover-scale: 1.022;
+  --weegus-favorite-feedback-duration: .34s;
+  --art-glow-dominant: var(--game-hover-color, var(--accent));
+  --art-glow-top: var(--art-glow-dominant);
+  --art-glow-bottom: var(--art-glow-dominant);
+  --art-glow-left: var(--art-glow-dominant);
+  --art-glow-right: var(--art-glow-dominant);
+  --art-glow-top-left: var(--art-glow-top);
+  --art-glow-top-center: var(--art-glow-top);
+  --art-glow-top-right: var(--art-glow-top);
+  --art-glow-middle-left: var(--art-glow-left);
+  --art-glow-center: var(--art-glow-dominant);
+  --art-glow-middle-right: var(--art-glow-right);
+  --art-glow-left-upper: var(--art-glow-left);
+  --art-glow-right-upper: var(--art-glow-right);
+  --art-glow-left-lower: var(--art-glow-left);
+  --art-glow-right-lower: var(--art-glow-right);
+  --art-glow-bottom-left: var(--art-glow-bottom);
+  --art-glow-bottom-center: var(--art-glow-bottom);
+  --art-glow-bottom-right: var(--art-glow-bottom);
+  position: relative;
+  min-width: 0;
+  isolation: isolate;
+  border-radius: var(--radius-lg);
+  background: transparent;
+  overflow: visible;
+  transform: none;
+  transition: transform .22s var(--ease), filter .22s var(--ease);
+  animation: card-in .24s var(--ease) both;
+  animation-delay: calc(min(var(--card-index, 0), 18) * 18ms);
+}
+
+
+.game-card.no-intro {
+  animation: none;
+  animation-delay: 0ms;
+}
+
+.game-card.favorite-feedback {
+  animation: favorite-card-feedback var(--weegus-favorite-feedback-duration) var(--ease) both;
+  animation-delay: 0ms;
+}
+
+.game-card.favorite-feedback .fav-button {
+  animation: favorite-heart-feedback var(--weegus-favorite-feedback-duration) var(--ease) both;
+}
+
+.game-card::before {
+  content: "";
+  position: absolute;
+  inset: -12px -10px 20px;
+  z-index: -2;
+  border-radius: 18px;
+  opacity: 0;
+  background:
+    radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--danger) 24%, transparent), transparent 48%),
+    radial-gradient(circle at 50% 80%, color-mix(in srgb, var(--accent) 32%, transparent), transparent 64%);
+  filter: blur(15px);
+  transform: translateY(2px) scale(.98);
+  transition: opacity .24s var(--ease), transform .24s var(--ease), filter .24s var(--ease);
+}
+
+.game-card::after {
+  content: "";
+  position: absolute;
+  inset: -2px -2px auto;
+  height: calc(var(--card-w) * 1.5 + 4px);
+  z-index: -1;
+  border-radius: 12px;
+  pointer-events: none;
+  background: linear-gradient(135deg,
+    color-mix(in srgb, var(--danger) 42%, transparent),
+    color-mix(in srgb, var(--accent) 38%, transparent) 42%,
+    transparent 72%);
+  filter: blur(1px);
+  transition: opacity .22s var(--ease), transform .22s var(--ease);
+}
+
+.game-card:hover {
+  z-index: 4;
+}
+.game-card:hover > .game-card-visual {
+  transform: none;
+}
+
+
+.game-card:hover::before {
+  opacity: .90;
+  transform: translateY(-2px) scale(1.035);
+  filter: blur(17px);
+}
+
+.card-cover {
+  --weegus-cover-radius: 10px;
+  position: relative;
+  aspect-ratio: 2 / 3;
+  min-height: 0;
+  border: 1px solid rgba(255,255,255,.09);
+  border-radius: var(--weegus-cover-radius);
+  background:
+    radial-gradient(circle at 50% 20%, color-mix(in srgb, var(--accent) 36%, transparent), transparent 50%),
+    linear-gradient(145deg, #282831, #15151a);
+  background-position: center;
+  background-size: cover;
+  background-clip: padding-box;
+  overflow: hidden;
+  contain: paint;
+  box-shadow: 0 9px 22px rgba(0,0,0,.28);
+  transform: none;
+  transition:
+    transform .24s var(--ease),
+    border-color .24s var(--ease),
+    box-shadow .24s var(--ease),
+    filter .24s var(--ease);
+}
+
+.game-card:hover .card-cover {
+  transform: scale(var(--weegus-cover-hover-scale));
+  border-color: color-mix(in srgb, var(--accent) 50%, rgba(255,255,255,.18));
+  box-shadow:
+    0 18px 38px rgba(0,0,0,.40),
+    0 0 0 1px color-mix(in srgb, var(--accent) 18%, transparent),
+    0 0 26px color-mix(in srgb, var(--accent) 14%, transparent);
+  filter: saturate(1.055) contrast(1.025);
+}
+
+.card-cover.has-cover .cover-fallback { opacity: 0; }
+
+
+.card-cover.has-cover {
+  background-image: none !important;
+  background-color: #0b0c12;
+}
+
+.cover-media-viewport {
+  position: absolute;
+  inset: 1px;
+  z-index: 0;
+  border-radius: calc(var(--weegus-cover-radius, 10px) - 1px);
+  /* clip-path force l'arrondi même sous transformation 3D / rendu GPU (WebKitGTK). */
+  clip-path: inset(0 round calc(var(--weegus-cover-radius, 10px) - 1px));
+  background: #090a10;
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,.42);
+  isolation: isolate;
+  transform: none;
+  overflow: hidden;
+}
+
+.cover-image {
+  position: absolute;
+  inset: -2px;
+  z-index: 0;
+  width: calc(100% + 4px);
+  height: calc(100% + 4px);
+  max-width: none;
+  display: block;
+  object-fit: cover;
+  object-position: center;
+  /* Arrondi appliqué aussi à l'image elle-même (le clip du parent peut être ignoré
+     par le compositeur GPU WebKitGTK pendant les transformations 3D). */
+  border-radius: inherit;
+  background: #0b0c12;
+  pointer-events: none;
+  transform: none;
+}
+
+
+.card-cover::before,
+.card-cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+.card-cover::before {
+  z-index: 1;
+  background:
+    linear-gradient(125deg, rgba(255,255,255,.18), transparent 24%, transparent 72%, rgba(0,0,0,.18)),
+    radial-gradient(circle at 45% 0%, rgba(255,255,255,.10), transparent 34%);
+  opacity: .60;
+  transition: opacity .24s var(--ease);
+}
+
+.card-cover::after {
+  z-index: 2;
+  background:
+    radial-gradient(circle at 50% 90%, rgba(0,0,0,.44), transparent 42%),
+    linear-gradient(180deg, rgba(0,0,0,.00), rgba(0,0,0,.18));
+  opacity: .52;
+  transition: opacity .24s var(--ease);
+}
+
+.game-card:hover .card-cover::before { opacity: .72; }
+.game-card:hover .card-cover::after { opacity: .72; }
+
+.cover-gradient-band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  height: 58%;
+  pointer-events: none;
+  border-radius: 0 0 calc(var(--weegus-cover-radius, 10px) - 1px) calc(var(--weegus-cover-radius, 10px) - 1px);
+  opacity: .72;
+  transform: translateY(36%);
+  background:
+    linear-gradient(180deg, transparent 0%, rgba(0,0,0,.34) 34%, rgba(0,0,0,.74) 76%, rgba(0,0,0,.91) 100%);
+  transition:
+    transform .24s var(--ease),
+    opacity .24s var(--ease),
+    height .24s var(--ease);
+}
+
+.game-card:hover .cover-gradient-band,
+.game-card:focus-within .cover-gradient-band {
+  height: 70%;
+  opacity: .96;
+  transform: translateY(0);
+}
+
+.favorite-ring {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 0;
+  background:
+    linear-gradient(180deg, transparent 52%, color-mix(in srgb, var(--danger) 14%, transparent)),
+    radial-gradient(circle at 50% 88%, color-mix(in srgb, var(--danger) 28%, transparent), transparent 34%);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--danger) 52%, var(--accent) 20%),
+    inset 0 0 18px color-mix(in srgb, var(--accent) 13%, transparent);
+  transition: opacity .22s var(--ease), box-shadow .22s var(--ease);
+}
+
+.cover-fallback {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: grid;
+  place-items: center;
+  color: color-mix(in srgb, var(--accent) 72%, white);
+  text-shadow: 0 10px 26px rgba(0,0,0,.38);
+}
+
+.cover-fallback span {
+  width: 42%;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 18px;
+  background: rgba(255,255,255,.055);
+  border: 1px solid rgba(255,255,255,.08);
+  font-size: clamp(26px, 4.2vw, 40px);
+  font-weight: 700;
+}
+
+.card-shine {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 0;
+  background: linear-gradient(115deg, transparent 18%, rgba(255,255,255,.18) 43%, transparent 60%);
+  transform: translateX(-94%);
+  transition: opacity .18s var(--ease), transform .48s var(--ease);
+}
+
+.game-card:hover .card-shine {
+  opacity: 1;
+  transform: translateX(94%);
+}
+
+.fav-button {
+  position: absolute;
+  cursor: pointer;
+  touch-action: manipulation;
+  z-index: 6;
+  left: 50%;
+  bottom: .44rem;
+  transform: translateX(-50%) translateY(2px);
+  width: 25px;
+  height: 25px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.16);
+  background: rgba(0,0,0,.30);
+  color: rgba(255,255,255,.72);
+  backdrop-filter: blur(10px);
+  font-size: 13px;
+  line-height: 1;
+  transition:
+    color .18s var(--ease),
+    background .18s var(--ease),
+    transform .18s var(--ease),
+    box-shadow .18s var(--ease),
+    border-color .18s var(--ease),
+    opacity .18s var(--ease);
+}
+
+.game-card:hover .fav-button {
+  transform: translateX(-50%) translateY(0);
+}
+
+.fav-button:hover {
+  transform: translateX(-50%) translateY(0) scale(1.09);
+  color: white;
+  border-color: rgba(255,255,255,.25);
+}
+
+/* V0.4.230 — zones de clic confortables sans agrandir le dessin des contrôles. */
+.fav-button::before,
+.kebab::before {
+  content: "";
+  position: absolute;
+  display: block;
+  background: transparent;
+  pointer-events: auto;
+}
+
+/* Le favori est en bas au centre : la zone s'étend surtout vers le haut. */
+.fav-button::before {
+  top: -19px;
+  right: -10px;
+  bottom: 0;
+  left: -10px;
+}
+
+/* Le menu est en bas à droite : la zone s'étend vers le haut et vers la gauche. */
+.kebab::before {
+  top: -16px;
+  right: 0;
+  bottom: 0;
+  left: -18px;
+}
+
+.fav-button.on {
+  color: #fff;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--danger) 86%, white 5%), color-mix(in srgb, var(--accent) 54%, var(--danger)));
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--danger) 30%, transparent);
+}
+
+.kebab {
+  position: absolute;
+  cursor: pointer;
+  touch-action: manipulation;
+  z-index: 6;
+  right: .20rem;
+  bottom: .31rem;
+  width: 26px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 0;
+  color: rgba(255,255,255,.78);
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  opacity: .86;
+  font-size: 23px;
+  line-height: .72;
+  font-weight: 700;
+  letter-spacing: -.04em;
+  text-shadow: 0 2px 8px rgba(0,0,0,.72);
+  transform: translateY(2px);
+  transition: opacity .18s var(--ease), color .18s var(--ease), transform .18s var(--ease), text-shadow .18s var(--ease);
+}
+
+.game-card:hover .kebab {
+  opacity: .82;
+  transform: translateY(0);
+}
+
+.kebab:hover {
+  opacity: 1;
+  color: white;
+  background: transparent;
+  transform: translateY(-1px) scale(1.12);
+  text-shadow:
+    0 2px 8px rgba(0,0,0,.75),
+    0 0 12px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+.card-body {
+  display: grid;
+  gap: .12rem;
+  align-items: start;
+  padding: .38rem .08rem 0;
+  min-height: 2.1rem;
+  transition: transform .20s var(--ease), opacity .20s var(--ease);
+}
+
+.game-card:hover .card-body {
+  transform: translateY(1px);
+}
+
+.card-body h3 {
+  margin: 0;
+  color: color-mix(in srgb, var(--text) 91%, var(--muted));
+
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -.01em;
+  text-align: center;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  transition: color .18s var(--ease), text-shadow .18s var(--ease);
+}
+
+.game-card:hover .card-body h3 {
+  color: white;
+  text-shadow: 0 0 16px rgba(255,255,255,.10);
+}
+
+.card-body p {
+  display: block;
+  margin: 0;
+  color: var(--muted-2);
+  font-size: 12px;
+  line-height: 1.1;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: .78;
+}
+
+.card-actions {
+  position: absolute;
+  z-index: 7;
+  left: 50%;
+  right: auto;
+  width: min(calc(100% - 1.1rem), 10.5rem);
+  display: grid;
+  padding: 0;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 12px) scale(.965);
+  filter: saturate(.96);
+  transition:
+    opacity .22s var(--ease),
+    transform .22s var(--ease),
+    filter .22s var(--ease);
+}
+
+.game-card:hover .card-actions,
+.game-card:focus-within .card-actions {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, 0) scale(1);
+  filter: saturate(1.06);
+}
+
+.play-action {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  min-height: 2.25rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .46rem;
+  overflow: hidden;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--accent) 48%, rgba(255,255,255,.22));
+  color: white;
+  background:
+    linear-gradient(135deg,
+      color-mix(in srgb, var(--accent) 34%, rgba(255,255,255,.10)),
+      color-mix(in srgb, var(--accent-2) 42%, rgba(0,0,0,.34)) 56%,
+      rgba(10,10,14,.54));
+  box-shadow:
+    0 13px 30px rgba(0,0,0,.36),
+    0 0 0 1px color-mix(in srgb, var(--accent) 14%, transparent),
+    inset 0 1px 0 rgba(255,255,255,.18),
+    inset 0 -1px 0 rgba(0,0,0,.28);
+  backdrop-filter: blur(16px) saturate(1.22);
+  -webkit-backdrop-filter: blur(16px) saturate(1.22);
+  text-shadow: 0 1px 10px rgba(0,0,0,.55);
+
+  font-weight: 700;
+  letter-spacing: .10em;
+  text-transform: uppercase;
+  transition:
+    transform .18s var(--ease),
+    border-color .18s var(--ease),
+    box-shadow .18s var(--ease),
+    background .18s var(--ease),
+    filter .18s var(--ease);
+}
+
+.play-action::before {
+  content: "";
+  position: absolute;
+  inset: -45% -70%;
+  z-index: -1;
+  opacity: .62;
+  background:
+    radial-gradient(circle at 25% 50%, rgba(255,255,255,.32), transparent 17%),
+    linear-gradient(115deg, transparent 34%, rgba(255,255,255,.30) 46%, transparent 58%);
+  transform: translateX(-54%) rotate(5deg);
+  transition: transform .56s var(--ease), opacity .22s var(--ease);
+}
+
+.play-action::after {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  z-index: -2;
+  border-radius: inherit;
+  background:
+    radial-gradient(circle at 48% 0%, color-mix(in srgb, var(--accent) 34%, transparent), transparent 52%),
+    linear-gradient(180deg, rgba(255,255,255,.09), transparent 48%, rgba(0,0,0,.14));
+  opacity: .86;
+}
+
+.play-action-glow {
+  position: absolute;
+  inset: -60% -20%;
+  z-index: -3;
+  opacity: .72;
+  background:
+    radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--accent) 62%, transparent), transparent 34%),
+    radial-gradient(circle at 74% 62%, color-mix(in srgb, var(--danger) 24%, transparent), transparent 42%);
+  filter: blur(12px);
+  transform: scale(.94);
+  transition: opacity .20s var(--ease), transform .20s var(--ease);
+}
+
+.play-action-icon {
+  width: 1.32rem;
+  height: 1.32rem;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: color-mix(in srgb, white 16%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.20),
+    0 0 14px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+.play-action-icon svg {
+  width: .74rem;
+  height: .74rem;
+  display: block;
+  fill: currentColor;
+  transform: translateX(.04rem);
+}
+
+.play-action-label {
+  position: relative;
+  line-height: 1;
+}
+
+.play-action:hover {
+  transform: translateY(-1px) scale(1.02);
+  border-color: color-mix(in srgb, var(--accent) 72%, white 10%);
+  box-shadow:
+    0 16px 34px rgba(0,0,0,.42),
+    0 0 0 1px color-mix(in srgb, var(--accent) 24%, transparent),
+    0 0 24px color-mix(in srgb, var(--accent) 22%, transparent),
+    inset 0 1px 0 rgba(255,255,255,.24),
+    inset 0 -1px 0 rgba(0,0,0,.26);
+  filter: brightness(1.06);
+}
+
+.play-action:hover::before {
+  opacity: .86;
+  transform: translateX(46%) rotate(5deg);
+}
+
+.play-action:hover .play-action-glow {
+  opacity: .92;
+  transform: scale(1.06);
+}
+
+.play-action:active {
+  transform: translateY(0) scale(.99);
+}
+
+.card-actions .ghost-button { display: none; }
+.target-line { display: none; }
+
+
+@keyframes favorite-card-feedback {
+  0% { transform: translateZ(0) scale(1); }
+  28% { transform: translateZ(0) scale(1.018) rotate(-.45deg); }
+  56% { transform: translateZ(0) scale(1.012) rotate(.35deg); }
+  100% { transform: translateZ(0) scale(1); }
+}
+
+@keyframes favorite-heart-feedback {
+  0% { transform: translateX(-50%) translateY(0) scale(1); }
+  42% { transform: translateX(-50%) translateY(-1px) scale(1.18); }
+  100% { transform: translateX(-50%) translateY(0) scale(1); }
+}
+
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(8px) scale(.982); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (min-width: 2200px) {
+  body.zoom-normal { --card-w: 146px; }
+  body.zoom-large { --card-w: 164px; }
+  body.zoom-xl { --card-w: 182px; }
+}
+
+@media (max-width: 640px) {
+  body.zoom-compact { --card-w: 112px; }
+  body.zoom-normal { --card-w: 124px; }
+  body.zoom-large { --card-w: 136px; }
+  body.zoom-xl { --card-w: 148px; }
+  .card-body h3 { font-size: 12px; }
+}
+
+/* v0.2.4 — l'échelle default grossit vraiment les cartes, même après les media queries. */
+body.zoom-giant { --card-w: 236px; --grid-gap: 16px; }
+
+@media (max-width: 980px) {
+  body.zoom-large { --card-w: 184px; }
+  body.zoom-xl { --card-w: 202px; }
+  body.zoom-xxl { --card-w: 214px; }
+  body.zoom-giant { --card-w: 224px; }
+}
+
+@media (max-width: 720px) {
+  body.zoom-large { --card-w: 144px; }
+  body.zoom-xl { --card-w: 158px; }
+  body.zoom-xxl { --card-w: 170px; }
+  body.zoom-giant { --card-w: 182px; }
+}
+
+
+/* v0.2.18 — priorité au zoom libre numérique. */
+:root {
+  --card-w: calc(236px * var(--ui-scale));
+  --grid-gap: clamp(6px, calc(16px * var(--ui-scale)), 32px);
+}
+
+
+/* v0.2.24 — cartes un peu plus lisibles par défaut, Ctrl + molette reste réservé aux cartes. */
+:root {
+  --card-w: calc(250px * var(--game-scale, 1));
+  --grid-gap: clamp(6px, calc(17px * var(--game-scale, 1)), 40px);
+}
+
+
+/* v0.2.86 — Grille jeux centrée.
+   La grille utilise auto-fit pour éviter les colonnes vides d'auto-fill,
+   puis centre les cartes restantes dans l'espace disponible. */
+.game-grid {
+  width: 100%;
+  grid-template-columns: repeat(auto-fit, minmax(var(--card-w), var(--card-w))) !important;
+  justify-items: center;
+}
+
+
+/* v0.2.87 — Grille jeux centrée sans colonne fantôme.
+   La tentative auto-fit de v0.2.86 pouvait créer une piste verticale visible derrière une carte seule.
+   On centre les cartes avec un flex-wrap simple, plus sûr pour des cartes à largeur fixe. */
+.game-grid {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: flex-start !important;
+  align-content: flex-start !important;
+  justify-content: center !important;
+  justify-items: initial !important;
+  grid-template-columns: none !important;
+  width: 100% !important;
+  gap: var(--grid-gap) !important;
+}
+
+.game-grid .game-card {
+  flex: 0 0 var(--card-w) !important;
+  width: var(--card-w) !important;
+}
+
+/* V0.2.108 — styles de cartes pilotés par les presets de thème.
+   Le style classic-glass correspond au rendu existant et reste le défaut. */
+body[data-game-card-style="soft-cover"] .game-card::before {
+  inset: -14px -12px 18px;
+  opacity: 0;
+  filter: blur(18px);
+  background:
+    radial-gradient(circle at 50% 44%, color-mix(in srgb, var(--accent) 28%, transparent), transparent 52%),
+    radial-gradient(circle at 52% 84%, color-mix(in srgb, var(--danger) 18%, transparent), transparent 64%);
+}
+
+body[data-game-card-style="soft-cover"] .game-card:hover::before {
+  opacity: .78;
+  transform: translateY(-1px) scale(1.02);
+}
+
+body[data-game-card-style="soft-cover"] .card-cover {
+  --weegus-cover-radius: calc(16px * var(--app-scale));
+  border-radius: var(--weegus-cover-radius);
+  border-color: color-mix(in srgb, var(--accent) 18%, rgba(255,255,255,.12));
+  box-shadow:
+    0 16px 34px rgba(0,0,0,.34),
+    inset 0 1px 0 rgba(255,255,255,.10);
+}
+
+body[data-game-card-style="soft-cover"] .game-card:hover .card-cover {
+  transform: translateY(-1px) scale(1.018);
+  box-shadow:
+    0 22px 46px rgba(0,0,0,.42),
+    0 0 28px color-mix(in srgb, var(--accent) 12%, transparent),
+    inset 0 1px 0 rgba(255,255,255,.14);
+}
+
+body[data-game-card-style="soft-cover"] .card-cover::before {
+  opacity: .48;
+  background:
+    linear-gradient(135deg, rgba(255,255,255,.16), transparent 28%, transparent 78%, rgba(0,0,0,.16)),
+    radial-gradient(circle at 45% 0%, rgba(255,255,255,.08), transparent 38%);
+}
+
+body[data-game-card-style="soft-cover"] .card-cover::after {
+  opacity: .46;
+}
+
+body[data-game-card-style="soft-cover"] .cover-gradient-band {
+  opacity: .62;
+}
+
+body[data-game-card-style="soft-cover"] .game-card:hover .cover-gradient-band,
+body[data-game-card-style="soft-cover"] .game-card:focus-within .cover-gradient-band {
+  opacity: .94;
+}
+
+body[data-game-card-style="soft-cover"] .card-body h3 {
+  font-weight: 700;
+  color: color-mix(in srgb, var(--text) 94%, var(--accent) 6%);
+}
+
+body[data-game-card-style="clean-poster"] .game-card::before,
+body[data-game-card-style="clean-poster"] .game-card::after {
+  display: none;
+}
+body[data-game-card-style="clean-poster"] .game-card:hover > .game-card-visual {
+  transform: translateY(-2px);
+}
+
+
+body[data-game-card-style="clean-poster"] .card-cover {
+  border-radius: calc(7px * var(--app-scale));
+  border-color: rgba(255,255,255,.13);
+  box-shadow:
+    0 10px 22px rgba(0,0,0,.34),
+    0 0 0 1px rgba(0,0,0,.16);
+}
+
+body[data-game-card-style="clean-poster"] .game-card:hover .card-cover {
+  transform: scale(1.012);
+  border-color: color-mix(in srgb, var(--accent) 36%, rgba(255,255,255,.18));
+  box-shadow:
+    0 16px 32px rgba(0,0,0,.42),
+    0 0 0 1px color-mix(in srgb, var(--accent) 16%, transparent);
+  filter: saturate(1.035) contrast(1.02);
+}
+
+body[data-game-card-style="clean-poster"] .card-cover::before {
+  opacity: .20;
+  background: linear-gradient(145deg, rgba(255,255,255,.12), transparent 22%, transparent 78%, rgba(0,0,0,.18));
+}
+
+body[data-game-card-style="clean-poster"] .card-cover::after {
+  opacity: .38;
+  background: linear-gradient(180deg, rgba(0,0,0,.00) 44%, rgba(0,0,0,.54) 100%);
+}
+
+body[data-game-card-style="clean-poster"] .cover-gradient-band {
+  opacity: .44;
+  height: 48%;
+}
+
+body[data-game-card-style="clean-poster"] .game-card:hover .cover-gradient-band,
+body[data-game-card-style="clean-poster"] .game-card:focus-within .cover-gradient-band {
+  height: 58%;
+  opacity: .72;
+}
+
+body[data-game-card-style="clean-poster"] .card-shine {
+  display: none;
+}
+
+body[data-game-card-style="clean-poster"] .card-body h3 {
+  font-weight: 700;
+  letter-spacing: 0;
+  text-shadow: none;
+}
+
+body[data-game-card-style="clean-poster"] .fav-button {
+  background: rgba(0,0,0,.42);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+/* V0.2.109 — styles de survol des cartes pilotés par les presets de thème.
+   Classic glow reste le rendu existant. Les variantes ci-dessous ne changent que
+   la micro-interaction hover/focus des cartes. */
+body[data-game-hover-style="soft-lift"] .game-card:hover > .game-card-visual {
+  transform: translateY(-2px);
+}
+
+
+body[data-game-hover-style="soft-lift"] .game-card:hover::before {
+  opacity: .58;
+  transform: translateY(-1px) scale(1.018);
+  filter: blur(14px);
+}
+
+body[data-game-hover-style="soft-lift"] .game-card:hover .card-cover {
+  transform: translateY(-1px) scale(1.014);
+  box-shadow:
+    0 16px 34px rgba(0,0,0,.38),
+    0 0 0 1px color-mix(in srgb, var(--accent) 14%, transparent),
+    0 0 20px color-mix(in srgb, var(--accent) 9%, transparent);
+  filter: saturate(1.035) contrast(1.014);
+}
+
+body[data-game-hover-style="soft-lift"] .game-card:hover .card-cover::before {
+  opacity: .66;
+}
+
+body[data-game-hover-style="soft-lift"] .game-card:hover .card-cover::after {
+  opacity: .64;
+}
+
+body[data-game-hover-style="soft-lift"] .game-card:hover .cover-gradient-band,
+body[data-game-hover-style="soft-lift"] .game-card:focus-within .cover-gradient-band {
+  height: 64%;
+  opacity: .86;
+  transform: translateY(8%);
+}
+body[data-game-hover-style="minimal-focus"] .game-card:hover > .game-card-visual {
+  transform: translateY(-1px);
+}
+
+
+body[data-game-hover-style="minimal-focus"] .game-card:hover::before,
+body[data-game-hover-style="minimal-focus"] .game-card:hover::after {
+  opacity: 0;
+}
+
+body[data-game-hover-style="minimal-focus"] .game-card:hover .card-cover {
+  transform: scale(1.006);
+  border-color: color-mix(in srgb, var(--accent) 34%, rgba(255,255,255,.16));
+  box-shadow:
+    0 12px 26px rgba(0,0,0,.36),
+    0 0 0 1px color-mix(in srgb, var(--accent) 14%, transparent);
+  filter: saturate(1.015) contrast(1.01);
+}
+
+body[data-game-hover-style="minimal-focus"] .game-card:hover .card-cover::before {
+  opacity: .50;
+}
+
+body[data-game-hover-style="minimal-focus"] .game-card:hover .card-cover::after {
+  opacity: .58;
+}
+
+body[data-game-hover-style="minimal-focus"] .game-card:hover .cover-gradient-band,
+body[data-game-hover-style="minimal-focus"] .game-card:focus-within .cover-gradient-band {
+  height: 60%;
+  opacity: .76;
+  transform: translateY(18%);
+}
+
+/* Covers animées (.webm) — V0.4.63 survol sans redémarrage du décodeur.
+   La vidéo reste pré-décodée derrière un poster unique ; le survol ne change
+   que l'opacité et la vitesse de lecture, jamais sa géométrie ni sa source. */
+.cover-video-poster,
+.cover-video {
+  position: absolute;
+  inset: -2px;
+  z-index: 0;
+  width: calc(100% + 4px);
+  height: calc(100% + 4px);
+  display: block;
+  box-sizing: border-box;
+  object-fit: cover;
+  background: #111116;
+  pointer-events: none;
+  transform: none;
+  transform-origin: center;
+  backface-visibility: hidden;
+  transition: opacity .12s linear, filter .18s ease, transform .22s var(--ease);
+}
+
+/* Promotion GPU uniquement lorsque la cover est réellement active/visible. */
+.card-cover[data-video-hover="true"] .cover-video,
+.card-cover[data-video-hover="true"] .cover-video-poster,
+.card-cover[data-cover-animation="always"][data-cover-visible="true"] .cover-video,
+.card-cover[data-cover-animation="always"][data-cover-visible="true"] .cover-video-poster {
+  will-change: transform, opacity;
+}
+
+.cover-video-poster,
+.cover-video {
+  opacity: 0;
+}
+
+.card-cover.has-video-cover {
+  background-image: none;
+}
+
+.card-cover.has-video-cover .cover-fallback {
+  opacity: .86;
+}
+
+.card-cover.has-video-cover[data-video-poster-ready="true"] .cover-video-poster {
+  opacity: 1;
+}
+
+.card-cover.has-video-cover[data-video-ready="true"][data-video-frame-ready="true"][data-cover-animation="always"] .cover-video,
+.card-cover.has-video-cover[data-video-ready="true"][data-video-frame-ready="true"][data-cover-animation="hover"][data-video-hover="true"] .cover-video {
+  opacity: 1;
+}
+
+.card-cover.has-video-cover[data-video-frame-ready="true"][data-cover-animation="always"] .cover-video-poster,
+.card-cover.has-video-cover[data-video-frame-ready="true"][data-cover-animation="hover"][data-video-hover="true"] .cover-video-poster {
+  opacity: 0;
+}
+
+.card-cover.has-video-cover[data-video-poster-ready="true"] .cover-fallback,
+.card-cover.has-video-cover[data-video-ready="true"][data-video-frame-ready="true"][data-cover-animation="always"] .cover-fallback,
+.card-cover.has-video-cover[data-video-ready="true"][data-video-frame-ready="true"][data-cover-animation="hover"][data-video-hover="true"] .cover-fallback {
+  opacity: 0;
+}
+
+.card-cover.has-video-cover[data-video-error="true"] .cover-video {
+  display: none;
+}
+
+.card-cover.has-video-cover[data-video-error="true"] .cover-fallback {
+  opacity: .9;
+}
+
+.card-cover.has-video-cover[data-cover-animation="hover"] .cover-video,
+.card-cover.has-video-cover[data-cover-animation="disabled"] .cover-video,
+.card-cover.has-video-cover[data-cover-animation="disabled"] .cover-video-poster {
+  filter: saturate(.94) contrast(.98);
+}
+
+.card-cover.has-video-cover[data-cover-animation="hover"][data-video-hover="true"] .cover-video,
+.card-cover.has-video-cover[data-cover-animation="always"] .cover-video {
+  filter: saturate(1.04) contrast(1.02);
+}
+
+/* V0.2.174 — Covers SGDB animées image : poster au repos, animation au survol. */
+.card-cover.has-animated-image-cover {
+  background-image: none;
+}
+
+.cover-animated-poster,
+.cover-animated-image {
+  position: absolute;
+  inset: -2px;
+  z-index: 0;
+  width: calc(100% + 4px);
+  height: calc(100% + 4px);
+  display: block;
+  object-fit: cover;
+  pointer-events: none;
+  transform: none;
+  backface-visibility: hidden;
+  transition: opacity .18s ease, filter .18s ease;
+}
+
+.cover-animated-poster {
+  opacity: 1;
+}
+
+.cover-animated-image {
+  opacity: 0;
+}
+
+.cover-animated-image:not([src]) {
+  display: none;
+}
+
+.card-cover.has-animated-image-cover[data-image-ready="true"] .cover-animated-image {
+  opacity: 1;
+}
+
+.card-cover.has-animated-image-cover[data-image-ready="true"] .cover-animated-poster {
+  opacity: 0;
+}
+
+.card-cover.has-animated-image-cover[data-image-error="true"] .cover-animated-image {
+  display: none;
+}
+
+.card-cover.has-animated-image-cover[data-image-error="true"] .cover-fallback {
+  opacity: .9;
+}
+
+.card-cover.has-animated-image-cover[data-cover-animation="disabled"] .cover-animated-image,
+.card-cover.has-animated-image-cover[data-cover-animation="hover"][data-image-hover="false"] .cover-animated-image {
+  opacity: 0;
+}
+
+.card-cover.has-animated-image-cover[data-cover-animation="disabled"] .cover-animated-poster,
+.card-cover.has-animated-image-cover[data-cover-animation="hover"][data-image-hover="false"] .cover-animated-poster {
+  opacity: 1;
+}
+
+.game-card:hover .card-cover.has-animated-image-cover[data-cover-animation="hover"] .cover-animated-image,
+.card-cover.has-animated-image-cover[data-cover-animation="always"] .cover-animated-image {
+  filter: saturate(1.04) contrast(1.02);
+}
+
+/* V0.3.37 — lancement par clic carte + animation 8s. */
+:root {
+  --weegus-game-launch-duration: 8s;
+}
+
+.game-card {
+  cursor: pointer;
+}
+
+.game-card .launch-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  pointer-events: none;
+  color: #ffffff;
+  font-size: clamp(12px, 1.2vw, 14px);
+  font-weight: 700;
+  letter-spacing: .20em;
+  text-transform: uppercase;
+  text-shadow: 0 0 16px color-mix(in srgb, var(--game-hover-color, var(--accent)) 72%, transparent), 0 2px 8px rgba(0,0,0,.72);
+  background:
+    radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--game-hover-color, var(--accent)) 24%, transparent), transparent 44%),
+    linear-gradient(180deg, rgba(3, 5, 14, .04), rgba(3, 5, 14, .48));
+  transform: none;
+}
+
+.game-card .launch-overlay span {
+  padding: .52rem .82rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--game-hover-color, var(--accent)) 34%, rgba(255,255,255,.22));
+  background: rgba(8, 10, 18, .54);
+  box-shadow:
+    0 0 28px color-mix(in srgb, var(--game-hover-color, var(--accent)) 24%, transparent),
+    inset 0 1px 0 rgba(255,255,255,.14);
+  backdrop-filter: blur(10px);
+}
+
+.game-card.is-launching {
+  z-index: 8;
+  animation: weegus-card-launch-body var(--weegus-game-launch-duration, 8s) ease-in-out both !important;
+}
+
+.game-card.is-launching::before {
+  opacity: 1 !important;
+  animation: weegus-card-launch-glow var(--weegus-game-launch-duration, 8s) ease-in-out both;
+}
+
+.game-card.is-launching .card-cover {
+  animation: weegus-card-launch-cover var(--weegus-game-launch-duration, 8s) ease-in-out both;
+}
+
+.game-card.is-launching .cover-media-viewport::after {
+  content: "";
+  position: absolute;
+  inset: -30% -90%;
+  z-index: 7;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(115deg, transparent 38%, rgba(255,255,255,.54) 48%, color-mix(in srgb, var(--game-hover-color, var(--accent)) 52%, transparent) 54%, transparent 64%);
+  mix-blend-mode: screen;
+  animation: weegus-card-launch-sweep var(--weegus-game-launch-duration, 8s) ease-in-out both;
+}
+
+.game-card.is-launching .launch-overlay {
+  animation: weegus-card-launch-overlay var(--weegus-game-launch-duration, 8s) ease-in-out both;
+}
+
+@keyframes weegus-card-launch-body {
+  0%, 100% { transform: translateY(0) scale(1); filter: none; }
+  6% { transform: translateY(-5px) scale(1.018); filter: saturate(1.12); }
+  18% { transform: translateY(-2px) scale(1.006); }
+  42% { filter: saturate(1.10) brightness(1.05); }
+  72% { transform: translateY(-1px) scale(1.004); filter: saturate(1.04); }
+}
+
+@keyframes weegus-card-launch-glow {
+  0% { opacity: .10; filter: blur(14px); transform: translateY(2px) scale(.98); }
+  10% { opacity: 1; filter: blur(22px); transform: translateY(-2px) scale(1.10); }
+  38% { opacity: .82; filter: blur(18px); transform: translateY(0) scale(1.04); }
+  74% { opacity: .48; filter: blur(16px); transform: translateY(1px) scale(1.01); }
+  100% { opacity: 0; filter: blur(15px); transform: translateY(2px) scale(.98); }
+}
+
+@keyframes weegus-card-launch-cover {
+  0%, 100% { transform: translateZ(0) scale(1); }
+  8% { transform: translateZ(0) scale(1.028); box-shadow: 0 20px 52px rgba(0,0,0,.48), 0 0 0 1px color-mix(in srgb, var(--game-hover-color, var(--accent)) 34%, transparent), 0 0 38px color-mix(in srgb, var(--game-hover-color, var(--accent)) 24%, transparent); }
+  26% { transform: translateZ(0) scale(1.014); }
+  62% { transform: translateZ(0) scale(1.010); }
+}
+
+@keyframes weegus-card-launch-sweep {
+  0%, 5% { opacity: 0; transform: translateX(-58%) rotate(0.001deg); }
+  12% { opacity: .62; }
+  28% { opacity: 0; transform: translateX(58%) rotate(0.001deg); }
+  38%, 100% { opacity: 0; transform: translateX(58%) rotate(0.001deg); }
+}
+
+@keyframes weegus-card-launch-overlay {
+  0%, 100% { opacity: 0; }
+  4%, 62% { opacity: 1; }
+  82% { opacity: .18; }
+}
+/* V0.3.37 — 10 nouveaux styles de survol pour les cartes de jeux. */
+body[data-game-hover-style="neon-border"] .game-card:hover > .game-card-visual {
+  transform: none;
+}
+
+body[data-game-hover-style="neon-border"] .game-card:hover .card-cover {
+  border-color: color-mix(in srgb, var(--game-hover-color, var(--accent)) 72%, white 4%);
+  box-shadow:
+    0 18px 42px rgba(0,0,0,.45),
+    0 0 0 2px color-mix(in srgb, var(--game-hover-color, var(--accent)) 30%, transparent),
+    0 0 34px color-mix(in srgb, var(--game-hover-color, var(--accent)) 22%, transparent);
+}
+body[data-game-hover-style="neon-border"] .game-card:hover::before { opacity: .86; filter: blur(20px); }
+body[data-game-hover-style="tilt-parallax"] .game-card:hover > .game-card-visual {
+  transform: perspective(900px) rotateX(1.8deg) rotateY(-1.4deg);
+}
+
+body[data-game-hover-style="tilt-parallax"] .game-card:hover .card-cover {
+  transform: scale(1.018) translateY(-1px);
+  filter: saturate(1.08) contrast(1.03);
+  box-shadow: 0 24px 48px rgba(0,0,0,.48), 0 0 24px color-mix(in srgb, var(--game-hover-color, var(--accent)) 14%, transparent);
+}
+
+body[data-game-hover-style="spotlight-sweep"] .game-card:hover .card-cover::before {
+  opacity: .92;
+  background:
+    radial-gradient(circle at 28% 18%, rgba(255,255,255,.30), transparent 24%),
+    linear-gradient(125deg, rgba(255,255,255,.20), transparent 26%, transparent 68%, color-mix(in srgb, var(--game-hover-color, var(--accent)) 14%, transparent));
+}
+body[data-game-hover-style="spotlight-sweep"] .game-card:hover .card-cover {
+  transform: scale(1.018);
+  box-shadow: 0 18px 42px rgba(0,0,0,.42), 0 0 32px color-mix(in srgb, var(--game-hover-color, var(--accent)) 18%, transparent);
+}
+
+body[data-game-hover-style="red-alert-pulse"] .game-card:hover {
+  animation: weegus-card-red-alert .95s ease-in-out infinite alternate;
+}
+body[data-game-hover-style="red-alert-pulse"] .game-card:hover > .game-card-visual {
+  transform: translateY(-2px);
+}
+
+body[data-game-hover-style="red-alert-pulse"] .game-card:hover .card-cover {
+  border-color: color-mix(in srgb, var(--danger) 62%, white 8%);
+  box-shadow: 0 18px 42px rgba(0,0,0,.44), 0 0 0 1px color-mix(in srgb, var(--danger) 42%, transparent), 0 0 30px color-mix(in srgb, var(--danger) 30%, transparent);
+}
+@keyframes weegus-card-red-alert { from { filter: saturate(1.03); } to { filter: saturate(1.22) brightness(1.04); } }
+
+body[data-game-hover-style="blue-energy-ring"] .game-card:hover .card-cover {
+  transform: scale(1.016);
+  border-color: rgba(105,184,255,.62);
+  box-shadow:
+    0 18px 42px rgba(0,0,0,.42),
+    0 0 0 1px rgba(105,184,255,.45),
+    0 0 0 6px rgba(105,184,255,.055),
+    0 0 38px rgba(74,156,255,.24);
+}
+body[data-game-hover-style="blue-energy-ring"] .game-card:hover::after { opacity: .60; }
+body[data-game-hover-style="glass-depth"] .game-card:hover > .game-card-visual {
+  transform: translateY(-5px);
+}
+
+body[data-game-hover-style="glass-depth"] .game-card:hover .card-cover {
+  transform: scale(1.012);
+  filter: saturate(1.02) brightness(1.04);
+  box-shadow: 0 28px 58px rgba(0,0,0,.52), inset 0 1px 0 rgba(255,255,255,.18), 0 0 24px color-mix(in srgb, var(--game-hover-color, var(--accent)) 12%, transparent);
+}
+body[data-game-hover-style="glass-depth"] .game-card:hover .card-cover::before { opacity: .88; }
+
+body[data-game-hover-style="arcade-scanline"] .game-card:hover .card-cover::before {
+  opacity: .84;
+  background:
+    repeating-linear-gradient(180deg, rgba(255,255,255,.055) 0 1px, transparent 1px 5px),
+    linear-gradient(125deg, color-mix(in srgb, var(--game-hover-color, var(--accent)) 16%, transparent), transparent 42%);
+}
+body[data-game-hover-style="arcade-scanline"] .game-card:hover .card-cover {
+  transform: scale(1.012);
+  image-rendering: auto;
+  filter: saturate(1.14) contrast(1.05);
+}
+body[data-game-hover-style="shadow-pop"] .game-card:hover > .game-card-visual {
+  transform: translateY(-6px) scale(1.006);
+}
+
+body[data-game-hover-style="shadow-pop"] .game-card:hover .card-cover {
+  transform: scale(1.010);
+  box-shadow: 0 34px 62px rgba(0,0,0,.58), 0 0 0 1px rgba(255,255,255,.11);
+  filter: contrast(1.018);
+}
+body[data-game-hover-style="shadow-pop"] .game-card:hover::before { opacity: .38; }
+
+body[data-game-hover-style="chroma-flicker"] .game-card:hover {
+  animation: weegus-card-chroma .22s steps(2, end) infinite;
+}
+body[data-game-hover-style="chroma-flicker"] .game-card:hover > .game-card-visual {
+  transform: translateY(-2px);
+}
+
+body[data-game-hover-style="chroma-flicker"] .game-card:hover .card-cover {
+  transform: scale(1.014);
+  box-shadow: -3px 0 0 rgba(255,64,90,.18), 3px 0 0 rgba(64,160,255,.16), 0 18px 42px rgba(0,0,0,.42);
+}
+@keyframes weegus-card-chroma { 0%, 100% { filter: none; } 50% { filter: hue-rotate(8deg) saturate(1.14); } }
+body[data-game-hover-style="silent-dim"] .game-card:hover > .game-card-visual {
+  transform: translateY(-1px);
+}
+
+body[data-game-hover-style="silent-dim"] .game-card:hover .card-cover {
+  transform: scale(1.004);
+  filter: saturate(.92) brightness(.92) contrast(1.04);
+  border-color: rgba(255,255,255,.18);
+  box-shadow: 0 16px 36px rgba(0,0,0,.52), inset 0 0 0 1px rgba(255,255,255,.045);
+}
+
+/* V0.4.12 — survol Steam avec glow spatial dérivé des couleurs de la cover. */
+body[data-game-hover-style="steam-art-glow"] .game-card {
+  transition: transform .30s cubic-bezier(.2,.78,.22,1), filter .24s var(--ease);
+}
+
+body[data-game-hover-style="steam-art-glow"] .game-card::before {
+  inset: -24px -22px 8px;
+  border-radius: 22px;
+  opacity: 0;
+  background:
+    radial-gradient(ellipse 84% 34% at 50% 2%, color-mix(in srgb, var(--art-glow-top) 68%, transparent), transparent 74%),
+    radial-gradient(ellipse 88% 38% at 50% 98%, color-mix(in srgb, var(--art-glow-bottom) 72%, transparent), transparent 72%),
+    radial-gradient(ellipse 42% 82% at 0% 48%, color-mix(in srgb, var(--art-glow-left) 66%, transparent), transparent 74%),
+    radial-gradient(ellipse 42% 82% at 100% 48%, color-mix(in srgb, var(--art-glow-right) 66%, transparent), transparent 74%),
+    radial-gradient(circle at 50% 52%, color-mix(in srgb, var(--art-glow-dominant) 26%, transparent), transparent 68%);
+  filter: blur(18px) saturate(1.24);
+  transform: translateY(4px) scale(.97);
+  transition: opacity .28s var(--ease), transform .34s cubic-bezier(.2,.78,.22,1), filter .28s var(--ease);
+}
+
+body[data-game-hover-style="steam-art-glow"] .game-card::after {
+  inset: -2px -2px auto;
+  height: calc(var(--card-w) * 1.5 + 4px);
+  border-radius: 12px;
+  opacity: 0;
+  background: conic-gradient(
+    from 315deg at 50% 50%,
+    var(--art-glow-top),
+    var(--art-glow-right) 25%,
+    var(--art-glow-bottom) 50%,
+    var(--art-glow-left) 75%,
+    var(--art-glow-top)
+  );
+  filter: saturate(1.18) blur(.45px);
+  transform: scale(.992);
+  transition: opacity .26s var(--ease), transform .30s cubic-bezier(.2,.78,.22,1);
+}
+
+body[data-game-hover-style="steam-art-glow"] .game-card:hover {
+  z-index: 6;
+  filter: saturate(1.025);
+}
+body[data-game-hover-style="steam-art-glow"] .game-card:hover > .game-card-visual {
+  transform: translateY(-6px);
+}
+
+
+body[data-game-hover-style="steam-art-glow"] .game-card:hover::before {
+  opacity: .94;
+  transform: translateY(-1px) scale(1.055);
+  filter: blur(20px) saturate(1.30);
+}
+
+body[data-game-hover-style="steam-art-glow"] .game-card:hover::after {
+  opacity: .82;
+  transform: scale(1.012);
+}
+
+body[data-game-hover-style="steam-art-glow"] .card-cover {
+  transform: none;
+  transition: border-color .28s var(--ease), box-shadow .30s var(--ease), filter .28s var(--ease);
+}
+
+body[data-game-hover-style="steam-art-glow"] .game-card:hover .card-cover {
+  transform: none;
+  border-color: color-mix(in srgb, var(--art-glow-top) 44%, rgba(255,255,255,.30));
+  box-shadow:
+    0 24px 48px rgba(0,0,0,.54),
+    0 -12px 30px color-mix(in srgb, var(--art-glow-top) 32%, transparent),
+    0 16px 34px color-mix(in srgb, var(--art-glow-bottom) 34%, transparent),
+    -14px 0 30px color-mix(in srgb, var(--art-glow-left) 29%, transparent),
+    14px 0 30px color-mix(in srgb, var(--art-glow-right) 29%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--art-glow-dominant) 34%, transparent);
+  filter: saturate(1.10) contrast(1.035) brightness(1.025);
+}
+
+body[data-game-hover-style="steam-art-glow"] .game-card:hover .card-cover::before {
+  opacity: .78;
+  background:
+    linear-gradient(118deg, rgba(255,255,255,.20), transparent 22%, transparent 74%, rgba(255,255,255,.06)),
+    radial-gradient(circle at 42% 0%, color-mix(in srgb, var(--art-glow-top) 18%, rgba(255,255,255,.12)), transparent 38%);
+}
+
+body[data-game-hover-style="steam-art-glow"] .game-card:hover .card-cover::after {
+  opacity: .62;
+  background:
+    linear-gradient(180deg, transparent 48%, color-mix(in srgb, var(--art-glow-bottom) 11%, rgba(0,0,0,.58)) 100%),
+    radial-gradient(circle at 50% 92%, rgba(0,0,0,.38), transparent 48%);
+}
+
+body[data-game-hover-style="steam-art-glow"] .game-card:hover .card-shine {
+  opacity: .72;
+  background: linear-gradient(112deg, transparent 20%, rgba(255,255,255,.20) 45%, color-mix(in srgb, var(--art-glow-top) 18%, rgba(255,255,255,.10)) 51%, transparent 64%);
+  transform: translateX(98%);
+}
+
+body[data-game-hover-style="steam-art-glow"] .game-card:hover .cover-gradient-band,
+body[data-game-hover-style="steam-art-glow"] .game-card:focus-within .cover-gradient-band {
+  height: 62%;
+  opacity: .82;
+  transform: translateY(12%);
+}
+
+body.reduce-motion[data-game-hover-style="steam-art-glow"] .game-card,
+body.reduce-motion[data-game-hover-style="steam-art-glow"] .cover-media-viewport {
+  transition-duration: .01ms;
+}
+
+
+/* V0.4.17 — variante 15 : analyse spatiale plus fine et cadence dynamique 200 ms.
+   Le titre et les favoris restent hors de cette famille de style. */
+body[data-game-hover-style="steam-art-glow-precision"] .game-card {
+  transition: transform .26s cubic-bezier(.2,.78,.22,1), filter .22s var(--ease);
+}
+
+body[data-game-hover-style="steam-art-glow-precision"] .game-card::before {
+  inset: -26px -24px 6px;
+  border-radius: 23px;
+  opacity: 0;
+  background:
+    radial-gradient(ellipse 50% 32% at 10% 3%, color-mix(in srgb, var(--art-glow-top-left) 72%, transparent), transparent 72%),
+    radial-gradient(ellipse 58% 30% at 50% 1%, color-mix(in srgb, var(--art-glow-top-center) 76%, transparent), transparent 72%),
+    radial-gradient(ellipse 50% 32% at 90% 3%, color-mix(in srgb, var(--art-glow-top-right) 72%, transparent), transparent 72%),
+    radial-gradient(ellipse 36% 72% at 0% 50%, color-mix(in srgb, var(--art-glow-middle-left) 70%, transparent), transparent 74%),
+    radial-gradient(ellipse 36% 72% at 100% 50%, color-mix(in srgb, var(--art-glow-middle-right) 70%, transparent), transparent 74%),
+    radial-gradient(ellipse 50% 34% at 10% 98%, color-mix(in srgb, var(--art-glow-bottom-left) 74%, transparent), transparent 72%),
+    radial-gradient(ellipse 58% 32% at 50% 100%, color-mix(in srgb, var(--art-glow-bottom-center) 78%, transparent), transparent 72%),
+    radial-gradient(ellipse 50% 34% at 90% 98%, color-mix(in srgb, var(--art-glow-bottom-right) 74%, transparent), transparent 72%),
+    radial-gradient(circle at 50% 52%, color-mix(in srgb, var(--art-glow-center) 24%, transparent), transparent 66%);
+  filter: blur(16px) saturate(1.30);
+  transform: translateY(3px) scale(.972);
+  transition: opacity .20s var(--ease), transform .27s cubic-bezier(.2,.78,.22,1), filter .20s var(--ease);
+}
+
+body[data-game-hover-style="steam-art-glow-precision"] .game-card::after {
+  inset: -2px -2px auto;
+  height: calc(var(--card-w) * 1.5 + 4px);
+  border-radius: 12px;
+  opacity: 0;
+  background: conic-gradient(
+    from 315deg at 50% 50%,
+    var(--art-glow-top-left),
+    var(--art-glow-top-center) 12.5%,
+    var(--art-glow-top-right) 25%,
+    var(--art-glow-middle-right) 37.5%,
+    var(--art-glow-bottom-right) 50%,
+    var(--art-glow-bottom-center) 62.5%,
+    var(--art-glow-bottom-left) 75%,
+    var(--art-glow-middle-left) 87.5%,
+    var(--art-glow-top-left)
+  );
+  filter: saturate(1.24) blur(.35px);
+  transform: scale(.994);
+  transition: opacity .18s var(--ease), transform .24s cubic-bezier(.2,.78,.22,1);
+}
+
+body[data-game-hover-style="steam-art-glow-precision"] .game-card:hover {
+  z-index: 6;
+  filter: saturate(1.035);
+}
+body[data-game-hover-style="steam-art-glow-precision"] .game-card:hover > .game-card-visual {
+  transform: translateY(-6px);
+}
+
+
+body[data-game-hover-style="steam-art-glow-precision"] .game-card:hover::before {
+  opacity: .96;
+  transform: translateY(-1px) scale(1.06);
+  filter: blur(18px) saturate(1.36);
+}
+
+body[data-game-hover-style="steam-art-glow-precision"] .game-card:hover::after {
+  opacity: .88;
+  transform: scale(1.014);
+}
+
+body[data-game-hover-style="steam-art-glow-precision"] .card-cover {
+  transform: none;
+  transition: border-color .18s var(--ease), box-shadow .20s var(--ease), filter .18s var(--ease);
+}
+
+body[data-game-hover-style="steam-art-glow-precision"] .game-card:hover .card-cover,
+body[data-game-hover-style="steam-art-glow-precision"] .game-card:hover .card-cover.has-cover,
+body[data-game-hover-style="steam-art-glow-precision"] .game-card:hover .card-cover.has-video-cover,
+body[data-game-hover-style="steam-art-glow-precision"] .game-card:hover .card-cover.has-animated-image-cover {
+  filter: saturate(1.09) contrast(1.03) brightness(1.02) !important;
+}
+
+body[data-game-hover-style="steam-art-glow-precision"] .game-card:hover .card-cover::before {
+  opacity: .70;
+  background:
+    linear-gradient(118deg, rgba(255,255,255,.18), transparent 22%, transparent 74%, rgba(255,255,255,.05)),
+    radial-gradient(circle at 38% 0%, color-mix(in srgb, var(--art-glow-top-center) 17%, rgba(255,255,255,.10)), transparent 38%);
+}
+
+body[data-game-hover-style="steam-art-glow-precision"] .game-card:hover .card-cover::after {
+  opacity: .58;
+  background:
+    linear-gradient(180deg, transparent 50%, color-mix(in srgb, var(--art-glow-bottom-center) 10%, rgba(0,0,0,.58)) 100%),
+    radial-gradient(circle at 50% 92%, rgba(0,0,0,.36), transparent 48%);
+}
+
+body[data-game-hover-style="steam-art-glow-precision"] .game-card:hover .card-shine {
+  opacity: .68;
+  background: linear-gradient(112deg, transparent 20%, rgba(255,255,255,.18) 45%, color-mix(in srgb, var(--art-glow-top-center) 17%, rgba(255,255,255,.09)) 51%, transparent 64%);
+  transform: translateX(98%);
+}
+
+body[data-game-hover-style="steam-art-glow-precision"] .game-card:hover .cover-gradient-band,
+body[data-game-hover-style="steam-art-glow-precision"] .game-card:focus-within .cover-gradient-band {
+  height: 62%;
+  opacity: .82;
+  transform: translateY(12%);
+}
+
+body.reduce-motion[data-game-hover-style="steam-art-glow-precision"] .game-card,
+body.reduce-motion[data-game-hover-style="steam-art-glow-precision"] .cover-media-viewport {
+  transition-duration: .01ms;
+}
+
+
+
+
+/* V0.4.18 — variante 16 : glow quasi temps réel, cadence adaptative 72–240 ms.
+   Le titre et les favoris restent hors de cette famille de style. */
+body[data-game-hover-style="steam-art-glow-realtime"] .game-card {
+  transition: transform .26s cubic-bezier(.2,.78,.22,1), filter .22s var(--ease);
+}
+
+body[data-game-hover-style="steam-art-glow-realtime"] .game-card::before {
+  inset: -26px -24px 6px;
+  border-radius: 23px;
+  opacity: 0;
+  background:
+    radial-gradient(ellipse 50% 32% at 10% 3%, color-mix(in srgb, var(--art-glow-top-left) 72%, transparent), transparent 72%),
+    radial-gradient(ellipse 58% 30% at 50% 1%, color-mix(in srgb, var(--art-glow-top-center) 76%, transparent), transparent 72%),
+    radial-gradient(ellipse 50% 32% at 90% 3%, color-mix(in srgb, var(--art-glow-top-right) 72%, transparent), transparent 72%),
+    radial-gradient(ellipse 36% 72% at 0% 50%, color-mix(in srgb, var(--art-glow-middle-left) 70%, transparent), transparent 74%),
+    radial-gradient(ellipse 36% 72% at 100% 50%, color-mix(in srgb, var(--art-glow-middle-right) 70%, transparent), transparent 74%),
+    radial-gradient(ellipse 50% 34% at 10% 98%, color-mix(in srgb, var(--art-glow-bottom-left) 74%, transparent), transparent 72%),
+    radial-gradient(ellipse 58% 32% at 50% 100%, color-mix(in srgb, var(--art-glow-bottom-center) 78%, transparent), transparent 72%),
+    radial-gradient(ellipse 50% 34% at 90% 98%, color-mix(in srgb, var(--art-glow-bottom-right) 74%, transparent), transparent 72%),
+    radial-gradient(circle at 50% 52%, color-mix(in srgb, var(--art-glow-center) 24%, transparent), transparent 66%);
+  filter: blur(14px) saturate(1.34);
+  transform: translateY(3px) scale(.972);
+  transition: opacity .14s var(--ease), transform .22s cubic-bezier(.2,.78,.22,1), filter .12s linear;
+}
+
+body[data-game-hover-style="steam-art-glow-realtime"] .game-card::after {
+  inset: -2px -2px auto;
+  height: calc(var(--card-w) * 1.5 + 4px);
+  border-radius: 12px;
+  opacity: 0;
+  background: conic-gradient(
+    from 315deg at 50% 50%,
+    var(--art-glow-top-left),
+    var(--art-glow-top-center) 12.5%,
+    var(--art-glow-top-right) 25%,
+    var(--art-glow-middle-right) 37.5%,
+    var(--art-glow-bottom-right) 50%,
+    var(--art-glow-bottom-center) 62.5%,
+    var(--art-glow-bottom-left) 75%,
+    var(--art-glow-middle-left) 87.5%,
+    var(--art-glow-top-left)
+  );
+  filter: saturate(1.30) blur(.2px);
+  transform: scale(.994);
+  transition: opacity .12s var(--ease), transform .20s cubic-bezier(.2,.78,.22,1), background .08s linear;
+}
+
+body[data-game-hover-style="steam-art-glow-realtime"] .game-card:hover {
+  z-index: 6;
+  filter: saturate(1.035);
+}
+body[data-game-hover-style="steam-art-glow-realtime"] .game-card:hover > .game-card-visual {
+  transform: translateY(-6px);
+}
+
+
+body[data-game-hover-style="steam-art-glow-realtime"] .game-card:hover::before {
+  opacity: .96;
+  transform: translateY(-1px) scale(1.06);
+  filter: blur(16px) saturate(1.42);
+}
+
+body[data-game-hover-style="steam-art-glow-realtime"] .game-card:hover::after {
+  opacity: .88;
+  transform: scale(1.014);
+}
+
+body[data-game-hover-style="steam-art-glow-realtime"] .card-cover {
+  transform: none;
+  transition: border-color .08s linear, box-shadow .09s linear, filter .14s var(--ease);
+}
+
+body[data-game-hover-style="steam-art-glow-realtime"] .game-card:hover .card-cover,
+body[data-game-hover-style="steam-art-glow-realtime"] .game-card:hover .card-cover.has-cover,
+body[data-game-hover-style="steam-art-glow-realtime"] .game-card:hover .card-cover.has-video-cover,
+body[data-game-hover-style="steam-art-glow-realtime"] .game-card:hover .card-cover.has-animated-image-cover {
+  border-color: color-mix(in srgb, var(--art-glow-top-center) 54%, rgba(255,255,255,.34)) !important;
+  filter: saturate(1.09) contrast(1.03) brightness(1.02) !important;
+}
+
+body[data-game-hover-style="steam-art-glow-realtime"] .game-card:hover .card-cover::before {
+  opacity: .70;
+  background:
+    linear-gradient(118deg, rgba(255,255,255,.18), transparent 22%, transparent 74%, rgba(255,255,255,.05)),
+    radial-gradient(circle at 38% 0%, color-mix(in srgb, var(--art-glow-top-center) 17%, rgba(255,255,255,.10)), transparent 38%);
+}
+
+body[data-game-hover-style="steam-art-glow-realtime"] .game-card:hover .card-cover::after {
+  opacity: .58;
+  background:
+    linear-gradient(180deg, transparent 50%, color-mix(in srgb, var(--art-glow-bottom-center) 10%, rgba(0,0,0,.58)) 100%),
+    radial-gradient(circle at 50% 92%, rgba(0,0,0,.36), transparent 48%);
+}
+
+body[data-game-hover-style="steam-art-glow-realtime"] .game-card:hover .card-shine {
+  opacity: .68;
+  background: linear-gradient(112deg, transparent 20%, rgba(255,255,255,.18) 45%, color-mix(in srgb, var(--art-glow-top-center) 17%, rgba(255,255,255,.09)) 51%, transparent 64%);
+  transform: translateX(98%);
+}
+
+body[data-game-hover-style="steam-art-glow-realtime"] .game-card:hover .cover-gradient-band,
+body[data-game-hover-style="steam-art-glow-realtime"] .game-card:focus-within .cover-gradient-band {
+  height: 62%;
+  opacity: .82;
+  transform: translateY(12%);
+}
+
+body.reduce-motion[data-game-hover-style="steam-art-glow-realtime"] .game-card,
+body.reduce-motion[data-game-hover-style="steam-art-glow-realtime"] .cover-media-viewport {
+  transition-duration: .01ms !important;
+}
+
+
+/* Les couches holo avec mix-blend-mode ne sont matérialisées que pour les
+   trois thèmes qui les utilisent. Le GIF Collector reste absent au repos. */
+.card-holo-gradient,
+.card-holo-sparkles {
+  display: none;
+}
+
+body[data-game-hover-style="holo-prism"] .card-holo-gradient,
+body[data-game-hover-style="holo-prism"] .card-holo-sparkles,
+body[data-game-hover-style="holo-collector"] .card-holo-gradient,
+body[data-game-hover-style="holo-collector"] .card-holo-sparkles,
+body[data-game-hover-style="holo-collector-adaptive"] .card-holo-gradient,
+body[data-game-hover-style="holo-collector-adaptive"] .card-holo-sparkles {
+  display: block;
+}
+
+/* V0.4.67 — style 17 : Simple Holo Card.
+   L'effet conserve le tilt dynamique mais remplace les points étoilés et le
+   spectre agressif par un foil pastel, une glare localisée et une micro-trame
+   satinée. Tout reste procédural, local et coalescé par requestAnimationFrame. */
+.card-holo-gradient,
+.card-holo-sparkles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 0;
+}
+
+.card-holo-gradient {
+  z-index: 4;
+  background:
+    radial-gradient(
+      farthest-corner circle at var(--holo-pointer-x, 50%) var(--holo-pointer-y, 50%),
+      rgba(255,255,255,.34) 0%,
+      rgba(255,255,255,.13) 17%,
+      rgba(255,255,255,0) 46%
+    ),
+    linear-gradient(
+      124deg,
+      transparent 8%,
+      rgba(255,132,154,.14) 23%,
+      rgba(255,211,143,.18) 33%,
+      rgba(221,247,174,.15) 42%,
+      rgba(137,235,194,.17) 51%,
+      rgba(111,205,244,.20) 60%,
+      rgba(150,163,249,.18) 69%,
+      rgba(209,151,239,.16) 77%,
+      transparent 92%
+    );
+  background-size: 150% 150%, 260% 260%;
+  background-position:
+    var(--holo-pointer-x, 50%) var(--holo-pointer-y, 50%),
+    var(--holo-spectrum-x, 50%) var(--holo-spectrum-y, 50%);
+  background-blend-mode: screen, soft-light;
+  mix-blend-mode: color-dodge;
+  filter: brightness(.96) contrast(1.05) saturate(.90);
+  transition: opacity .16s var(--ease), filter .16s var(--ease);
+}
+
+/* Le nom de classe historique est conservé pour la compatibilité, mais cette
+   couche n'affiche plus d'étoiles : elle simule une fine trame de foil brossé. */
+.card-holo-sparkles {
+  z-index: 5;
+  background:
+    repeating-linear-gradient(
+      112deg,
+      rgba(255,255,255,0) 0 4px,
+      rgba(255,255,255,.052) 4px 5px,
+      rgba(255,255,255,0) 5px 10px
+    ),
+    repeating-linear-gradient(
+      24deg,
+      rgba(255,255,255,.018) 0 1px,
+      rgba(255,255,255,0) 1px 4px
+    ),
+    radial-gradient(
+      farthest-side circle at var(--holo-pointer-x, 50%) var(--holo-pointer-y, 50%),
+      rgba(255,255,255,.16),
+      rgba(255,255,255,0) 40%
+    );
+  background-size: 170% 170%, 100% 100%, 145% 145%;
+  background-position:
+    var(--holo-foil-x, 50%) var(--holo-foil-y, 50%),
+    center,
+    var(--holo-pointer-x, 50%) var(--holo-pointer-y, 50%);
+  background-blend-mode: soft-light, overlay, screen;
+  mix-blend-mode: soft-light;
+  filter: brightness(1.02) contrast(1.04);
+  transition: opacity .16s var(--ease);
+}
+
+body[data-game-hover-style="holo-prism"] .game-card {
+  --holo-pointer-x: 50%;
+  --holo-pointer-y: 50%;
+  --holo-spectrum-x: 50%;
+  --holo-spectrum-y: 50%;
+  --holo-foil-x: 50%;
+  --holo-foil-y: 50%;
+  --holo-rotate-x: 0deg;
+  --holo-rotate-y: 0deg;
+  --holo-intensity: .44;
+  transform-style: flat;
+  perspective: none;
+}
+
+body[data-game-hover-style="holo-prism"] .game-card[data-holo-active="true"] > .game-card-visual {
+  will-change: transform;
+}
+
+body[data-game-hover-style="holo-prism"] .game-card:hover,
+body[data-game-hover-style="holo-prism"] .game-card:focus-within {
+  z-index: 8;
+  filter: saturate(1.018);
+  transition: transform .10s linear, filter .16s var(--ease);
+}
+body[data-game-hover-style="holo-prism"] .game-card:hover > .game-card-visual, body[data-game-hover-style="holo-prism"] .game-card:focus-within > .game-card-visual {
+  transform:
+    perspective(820px)
+    translateY(-5px)
+    rotateX(var(--holo-rotate-x))
+    rotateY(var(--holo-rotate-y)) !important;
+}
+
+
+body[data-game-hover-style="holo-prism"] .game-card:hover::before,
+body[data-game-hover-style="holo-prism"] .game-card:focus-within::before {
+  opacity: .68;
+  transform: translateY(-2px) scale(1.035);
+  background:
+    radial-gradient(circle at var(--holo-pointer-x) var(--holo-pointer-y), rgba(239,249,255,.20), transparent 34%),
+    radial-gradient(circle at 18% 18%, rgba(126,219,255,.15), transparent 47%),
+    radial-gradient(circle at 82% 82%, rgba(220,158,255,.13), transparent 49%);
+  filter: blur(17px) saturate(1.08);
+}
+
+body[data-game-hover-style="holo-prism"] .game-card:hover::after,
+body[data-game-hover-style="holo-prism"] .game-card:focus-within::after {
+  opacity: .24;
+  transform: scale(1.008);
+  background: linear-gradient(
+    135deg,
+    rgba(239,251,255,.42),
+    rgba(132,220,255,.14) 28%,
+    transparent 52%,
+    rgba(219,160,255,.12) 76%,
+    rgba(255,255,255,.24)
+  );
+}
+
+body[data-game-hover-style="holo-prism"] .game-card:hover .card-cover,
+body[data-game-hover-style="holo-prism"] .game-card:focus-within .card-cover {
+  border-color: rgba(255,255,255,.27) !important;
+  box-shadow:
+    0 23px 46px rgba(0,0,0,.50),
+    -10px -9px 24px rgba(126,219,255,.12),
+    10px 10px 25px rgba(220,158,255,.11),
+    0 0 0 1px rgba(255,255,255,.16) !important;
+  filter: saturate(1.035) contrast(1.012) brightness(1.01) !important;
+}
+
+body[data-game-hover-style="holo-prism"] .game-card:hover .card-holo-gradient,
+body[data-game-hover-style="holo-prism"] .game-card:focus-within .card-holo-gradient {
+  opacity: var(--holo-intensity);
+  filter: brightness(.98) contrast(1.06) saturate(.92);
+}
+
+body[data-game-hover-style="holo-prism"] .game-card:hover .card-holo-sparkles,
+body[data-game-hover-style="holo-prism"] .game-card:focus-within .card-holo-sparkles {
+  opacity: calc(var(--holo-intensity) - .24);
+}
+
+body[data-game-hover-style="holo-prism"] .game-card:hover .card-shine,
+body[data-game-hover-style="holo-prism"] .game-card:focus-within .card-shine {
+  opacity: 0;
+  transform: translateX(-94%);
+}
+
+body.reduce-motion[data-game-hover-style="holo-prism"] .game-card:hover,
+body.reduce-motion[data-game-hover-style="holo-prism"] .game-card:focus-within {
+  transition-duration: .01ms !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-game-hover-style="holo-prism"] .game-card:hover,
+  body[data-game-hover-style="holo-prism"] .game-card:focus-within {
+    transition-duration: .01ms;
+  }
+}
+/* V0.4.100 — Animation lancement jeu ramenée aux trois styles historiques conservés. */
+.game-card .launch-overlay::before,
+.game-card .launch-overlay::after,
+.game-card.is-launching .cover-media-viewport::before,
+.game-card.is-launching .cover-media-viewport::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  opacity: 0;
+}
+
+body[data-launch-animation-style="dual-track-progress"] .game-card.is-launching .launch-overlay::before {
+  left: 10%; right: 10%; bottom: 12%; height: 12px;
+  border-radius: 999px;
+  opacity: 1;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.10) 0 2px, transparent 2px 6px, rgba(255,255,255,.10) 6px 8px, transparent 8px 12px),
+    rgba(6,9,18,.58);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), 0 0 14px color-mix(in srgb, var(--accent) 24%, transparent);
+}
+body[data-launch-animation-style="dual-track-progress"] .game-card.is-launching .launch-overlay::after {
+  left: 10%; bottom: 12%; height: 12px; width: 80%;
+  border-radius: 999px;
+  opacity: 1;
+  transform-origin: left center;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--accent) 94%, white 6%) 0 2px, transparent 2px 6px, color-mix(in srgb, var(--accent-2) 84%, white 10%) 6px 8px, transparent 8px 12px),
+    linear-gradient(90deg, var(--accent), var(--accent-2), #fff);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 28%, transparent);
+  animation: weegus-launch-progress-fill var(--weegus-game-launch-duration, 8s) cubic-bezier(.18,.82,.18,1) both;
+}
+body[data-launch-animation-style="dual-track-progress"] .game-card.is-launching .card-cover { animation-name: weegus-launch-progress-cover; }
+
+body[data-launch-animation-style="progress-core"] .game-card.is-launching .launch-overlay::before {
+  left: 10%; right: 10%; bottom: 14%; height: 5px;
+  border-radius: 999px; opacity: 1; overflow: hidden;
+  background: rgba(255,255,255,.10);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 30%, transparent), inset 0 0 0 1px rgba(255,255,255,.10);
+}
+body[data-launch-animation-style="progress-core"] .game-card.is-launching .launch-overlay::after {
+  left: 10%; bottom: 14%; height: 5px; width: 80%;
+  border-radius: 999px; opacity: 1; transform-origin: left center;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2), #ffffff);
+  box-shadow: 0 0 20px color-mix(in srgb, var(--accent) 52%, transparent);
+  animation: weegus-launch-progress-fill var(--weegus-game-launch-duration, 8s) cubic-bezier(.18,.82,.18,1) both;
+}
+body[data-launch-animation-style="progress-core"] .game-card.is-launching .launch-overlay span { transform: translateY(-10px); }
+body[data-launch-animation-style="progress-core"] .game-card.is-launching .card-cover { animation-name: weegus-launch-progress-cover; }
+body[data-launch-animation-style="progress-core"] .game-card.is-launching::before { animation-name: weegus-launch-progress-glow; }
+
+body[data-launch-animation-style="segmented-steps"] .game-card.is-launching .launch-overlay::before {
+  left: 10%; right: 10%; bottom: 12%; height: 10px;
+  border-radius: 999px; opacity: 1;
+  background:
+    repeating-linear-gradient(90deg, rgba(255,255,255,.12) 0 8%, transparent 8% 10%),
+    rgba(7,10,18,.56);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.09), 0 0 16px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+body[data-launch-animation-style="segmented-steps"] .game-card.is-launching .launch-overlay::after {
+  left: 10%; bottom: 12%; height: 10px; width: 80%; border-radius: 999px;
+  opacity: 1; transform-origin: left center;
+  background:
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--accent) 80%, white 8%) 0 8%, color-mix(in srgb, var(--accent-2) 72%, white 8%) 8% 10%),
+    linear-gradient(90deg, var(--accent), var(--accent-2), #fff);
+  animation: weegus-launch-progress-fill var(--weegus-game-launch-duration, 8s) steps(10, end) both;
+}
+body[data-launch-animation-style="segmented-steps"] .game-card.is-launching .card-cover { animation-name: weegus-launch-pixel-cover; }
+
+@keyframes weegus-launch-progress-fill {
+  0% { transform: scaleX(.02); filter: brightness(.95); }
+  28% { transform: scaleX(.40); }
+  58% { transform: scaleX(.72); }
+  86% { transform: scaleX(.96); }
+  100% { transform: scaleX(1); filter: brightness(1.18); }
+}
+@keyframes weegus-launch-progress-cover { 0%,100% { transform: scale(1); } 12% { transform: scale(1.018); } 70% { transform: scale(1.008); } }
+@keyframes weegus-launch-progress-glow { 0% { opacity:.18; } 18% { opacity:.86; } 80% { opacity:.58; } 100% { opacity:0; } }
+@keyframes weegus-launch-pixel-cover { 0%,100% { transform:scale(1); filter:none; } 12% { transform:scale(1.014); filter:contrast(1.12); } 36% { transform:scale(1.006); filter:contrast(1.05); } }
+
+
+/* Holo collector local assets registry for validation parity.
+   body[data-game-hover-style="holo-collector"]
+   uses local asset url("../assets/holo-overlay.webp") with mix-blend-mode: color-dodge;
+   the former animated GIF was removed (WebKitGTK layer-drop flicker), keeping the
+   original subtle bokeh look without extra star layers. */
+
+/* V0.4.77 — style 18 : Collector Rainbow Holo.
+   Variante plus brillante et plus profonde, façon carte collector : tilt 3D
+   renforcé, bande rainbow plus marquée, glare mobile et constellation
+   d'étoiles/foil uniquement sur la carte active. */
+body[data-game-hover-style="holo-collector"] .game-card {
+  --holo-pointer-x: 50%;
+  --holo-pointer-y: 50%;
+  --holo-spectrum-x: 50%;
+  --holo-spectrum-y: 50%;
+  --holo-foil-x: 50%;
+  --holo-foil-y: 50%;
+  --holo-rotate-x: 0deg;
+  --holo-rotate-y: 0deg;
+  --holo-intensity: .72;
+  transform-style: flat;
+  perspective: none;
+}
+
+body[data-game-hover-style="holo-collector"] .game-card[data-holo-active="true"] > .game-card-visual {
+  will-change: transform;
+}
+
+body[data-game-hover-style="holo-collector"] .game-card .card-holo-gradient {
+  z-index: 4;
+  background-image: linear-gradient(
+    110deg,
+    transparent 20%,
+    rgb(255, 123, 198) 32%,
+    rgb(255, 176, 83) 40%,
+    rgb(255, 235, 110) 46%,
+    rgb(135, 244, 148) 52%,
+    rgb(95, 226, 255) 58%,
+    rgb(114, 159, 255) 64%,
+    rgb(205, 128, 255) 71%,
+    rgb(255, 206, 120) 77%,
+    transparent 86%
+  );
+  background-position: var(--holo-spectrum-x, 50%) var(--holo-spectrum-y, 50%);
+  background-size: 250% 250%;
+  background-repeat: no-repeat;
+  background-blend-mode: normal;
+  mix-blend-mode: color-dodge;
+  filter: brightness(.70) contrast(1.28) saturate(1.02);
+  transition: none;
+}
+
+body[data-game-hover-style="holo-collector"] .game-card .card-holo-sparkles {
+  z-index: 5;
+  /* V0.5.11 — rendu d'origine conservé (bokeh holo-overlay + dégradé) sans le GIF
+     animé : sous WebKitGTK/Skia, ce GIF dans le calque blendé/filtré faisait
+     disparaître toute la couche étoilée par intermittence. Aucun calque d'étoiles
+     supplémentaire n'est ajouté : l'effet reste aussi discret qu'à l'origine. */
+  background-image:
+    url("../assets/holo-overlay.webp"),
+    linear-gradient(
+      125deg,
+      rgba(255, 120, 196, .26) 10%,
+      rgba(255, 172, 84, .24) 20%,
+      rgba(255, 228, 104, .24) 30%,
+      rgba(130, 240, 148, .18) 41%,
+      rgba(95, 224, 255, .22) 52%,
+      rgba(110, 156, 255, .18) 62%,
+      rgba(198, 121, 255, .22) 73%,
+      rgba(255, 215, 126, .22) 84%,
+      rgba(255, 243, 210, .22) 92%
+    );
+  background-position: var(--holo-foil-x, 50%) var(--holo-foil-y, 50%);
+  background-size: 160% 160%;
+  background-repeat: no-repeat;
+  background-blend-mode: overlay;
+  mix-blend-mode: color-dodge;
+  filter: brightness(1.03) contrast(1.03) saturate(1.01);
+  transition: none;
+}
+
+body[data-game-hover-style="holo-collector"] .game-card:hover,
+body[data-game-hover-style="holo-collector"] .game-card:focus-within {
+  z-index: 9;
+  filter: none;
+  transition: box-shadow .10s ease-out;
+}
+body[data-game-hover-style="holo-collector"] .game-card:hover > .game-card-visual, body[data-game-hover-style="holo-collector"] .game-card:focus-within > .game-card-visual {
+  transform:
+    perspective(750px)
+    translateY(-8px)
+    rotateX(var(--holo-rotate-x))
+    rotateY(var(--holo-rotate-y)) !important;
+}
+
+
+body[data-game-hover-style="holo-collector"] .game-card:hover::before,
+body[data-game-hover-style="holo-collector"] .game-card:focus-within::before {
+  opacity: .92;
+  transform: translateY(-2px) scale(1.032);
+  background:
+    radial-gradient(circle at 12% 16%, rgba(255, 183, 96, .20), transparent 44%),
+    radial-gradient(circle at 88% 84%, rgba(199, 124, 255, .20), transparent 46%),
+    radial-gradient(circle at 28% 72%, rgba(89, 222, 255, .18), transparent 42%),
+    radial-gradient(circle at 68% 28%, rgba(135, 242, 148, .14), transparent 40%),
+    radial-gradient(circle at 52% 54%, rgba(255, 242, 198, .15), transparent 54%);
+  filter: blur(18px);
+}
+
+body[data-game-hover-style="holo-collector"] .game-card:hover::after,
+body[data-game-hover-style="holo-collector"] .game-card:focus-within::after {
+  opacity: .30;
+  transform: scale(1.008);
+  background: rgba(255,255,255,.12);
+}
+
+body[data-game-hover-style="holo-collector"] .game-card:hover .card-cover,
+body[data-game-hover-style="holo-collector"] .game-card:focus-within .card-cover {
+  border-color: rgba(255,255,255,.30);
+  box-shadow:
+    0 55px 35px -20px rgba(0,0,0,.50),
+    -12px -14px 22px -22px color-mix(in srgb, var(--art-glow-top-left) 28%, transparent),
+    0 -16px 24px -22px color-mix(in srgb, var(--art-glow-top-center) 26%, transparent),
+    12px -14px 22px -22px color-mix(in srgb, var(--art-glow-top-right) 28%, transparent),
+    -15px -2px 24px -23px color-mix(in srgb, var(--art-glow-left-upper) 24%, transparent),
+    15px -2px 24px -23px color-mix(in srgb, var(--art-glow-right-upper) 24%, transparent),
+    -16px 0 24px -23px color-mix(in srgb, var(--art-glow-middle-left) 24%, transparent),
+    16px 0 24px -23px color-mix(in srgb, var(--art-glow-middle-right) 24%, transparent),
+    -15px 12px 24px -23px color-mix(in srgb, var(--art-glow-left-lower) 24%, transparent),
+    15px 12px 24px -23px color-mix(in srgb, var(--art-glow-right-lower) 24%, transparent),
+    -12px 16px 22px -22px color-mix(in srgb, var(--art-glow-bottom-left) 28%, transparent),
+    0 18px 26px -22px color-mix(in srgb, var(--art-glow-bottom-center) 28%, transparent),
+    12px 16px 22px -22px color-mix(in srgb, var(--art-glow-bottom-right) 28%, transparent),
+    0 0 10px 2px color-mix(in srgb, var(--art-glow-center) 20%, rgba(255,255,255,.10)),
+    0 0 0 1px color-mix(in srgb, var(--art-glow-dominant) 18%, transparent) !important;
+  filter: none;
+}
+
+body[data-game-hover-style="holo-collector"] .game-card:hover .card-holo-gradient,
+body[data-game-hover-style="holo-collector"] .game-card:focus-within .card-holo-gradient {
+  opacity: .88;
+}
+
+body[data-game-hover-style="holo-collector"] .game-card:hover .card-holo-sparkles,
+body[data-game-hover-style="holo-collector"] .game-card:focus-within .card-holo-sparkles {
+  opacity: var(--holo-intensity);
+}
+
+body[data-game-hover-style="holo-collector"] .game-card:hover .card-shine,
+body[data-game-hover-style="holo-collector"] .game-card:focus-within .card-shine {
+  opacity: 0;
+  transform: translateX(-96%);
+}
+
+body.reduce-motion[data-game-hover-style="holo-collector"] .game-card:hover,
+body.reduce-motion[data-game-hover-style="holo-collector"] .game-card:focus-within {
+  transition-duration: .01ms !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-game-hover-style="holo-collector"] .game-card:hover,
+  body[data-game-hover-style="holo-collector"] .game-card:focus-within {
+  transition-duration: .01ms;
+}
+body[data-game-hover-style="holo-collector"] .game-card:hover > .game-card-visual, body[data-game-hover-style="holo-collector"] .game-card:focus-within > .game-card-visual {
+  transform: translateY(-4px) scale(1.005) !important;
+}
+
+}
+
+
+/* V0.4.141 — style 19 : Adaptive Rainbow Holo.
+   Repart exactement du style 18 pour conserver toute sa présence visuelle.
+   Seule la couche arc-en-ciel est atténuée afin d’éviter de brûler les covers claires. */
+body[data-game-hover-style="holo-collector-adaptive"] .game-card {
+  --holo-pointer-x: 50%;
+  --holo-pointer-y: 50%;
+  --holo-spectrum-x: 50%;
+  --holo-spectrum-y: 50%;
+  --holo-foil-x: 50%;
+  --holo-foil-y: 50%;
+  --holo-rotate-x: 0deg;
+  --holo-rotate-y: 0deg;
+  --holo-intensity: .72;
+  transform-style: flat;
+  perspective: none;
+}
+
+body[data-game-hover-style="holo-collector-adaptive"] .game-card[data-holo-active="true"] > .game-card-visual {
+  will-change: transform;
+}
+
+body[data-game-hover-style="holo-collector-adaptive"] .game-card .card-holo-gradient {
+  z-index: 4;
+  background-image: linear-gradient(
+    110deg,
+    transparent 20%,
+    rgb(255, 123, 198) 32%,
+    rgb(255, 176, 83) 40%,
+    rgb(255, 235, 110) 46%,
+    rgb(135, 244, 148) 52%,
+    rgb(95, 226, 255) 58%,
+    rgb(114, 159, 255) 64%,
+    rgb(205, 128, 255) 71%,
+    rgb(255, 206, 120) 77%,
+    transparent 86%
+  );
+  background-position: var(--holo-spectrum-x, 50%) var(--holo-spectrum-y, 50%);
+  background-size: 250% 250%;
+  background-repeat: no-repeat;
+  background-blend-mode: normal;
+  mix-blend-mode: color-dodge;
+  filter: brightness(.66) contrast(1.22) saturate(.98);
+  transition: none;
+}
+
+body[data-game-hover-style="holo-collector-adaptive"] .game-card .card-holo-sparkles {
+  z-index: 5;
+  /* V0.5.11 — même rendu d'origine que holo-collector, sans GIF animé ni surcouche d'étoiles. */
+  background-image:
+    url("../assets/holo-overlay.webp"),
+    linear-gradient(
+      125deg,
+      rgba(255, 120, 196, .22) 10%,
+      rgba(255, 172, 84, .20) 20%,
+      rgba(255, 228, 104, .20) 30%,
+      rgba(130, 240, 148, .15) 41%,
+      rgba(95, 224, 255, .18) 52%,
+      rgba(110, 156, 255, .15) 62%,
+      rgba(198, 121, 255, .18) 73%,
+      rgba(255, 215, 126, .18) 84%,
+      rgba(255, 243, 210, .18) 92%
+    );
+  background-position: var(--holo-foil-x, 50%) var(--holo-foil-y, 50%);
+  background-size: 160% 160%;
+  background-repeat: no-repeat;
+  background-blend-mode: overlay;
+  mix-blend-mode: color-dodge;
+  filter: brightness(1.02) contrast(1.02) saturate(1.00);
+  transition: none;
+}
+
+body[data-game-hover-style="holo-collector-adaptive"] .game-card:hover,
+body[data-game-hover-style="holo-collector-adaptive"] .game-card:focus-within {
+  z-index: 9;
+  filter: none;
+  transition: box-shadow .10s ease-out;
+}
+body[data-game-hover-style="holo-collector-adaptive"] .game-card:hover > .game-card-visual, body[data-game-hover-style="holo-collector-adaptive"] .game-card:focus-within > .game-card-visual {
+  transform:
+    perspective(750px)
+    translateY(-8px)
+    rotateX(var(--holo-rotate-x))
+    rotateY(var(--holo-rotate-y)) !important;
+}
+
+
+body[data-game-hover-style="holo-collector-adaptive"] .game-card:hover::before,
+body[data-game-hover-style="holo-collector-adaptive"] .game-card:focus-within::before {
+  opacity: .92;
+  transform: translateY(-2px) scale(1.032);
+  background:
+    radial-gradient(circle at 12% 16%, rgba(255, 183, 96, .20), transparent 44%),
+    radial-gradient(circle at 88% 84%, rgba(199, 124, 255, .20), transparent 46%),
+    radial-gradient(circle at 28% 72%, rgba(89, 222, 255, .18), transparent 42%),
+    radial-gradient(circle at 68% 28%, rgba(135, 242, 148, .14), transparent 40%),
+    radial-gradient(circle at 52% 54%, rgba(255, 242, 198, .15), transparent 54%);
+  filter: blur(18px);
+}
+
+body[data-game-hover-style="holo-collector-adaptive"] .game-card:hover::after,
+body[data-game-hover-style="holo-collector-adaptive"] .game-card:focus-within::after {
+  opacity: .30;
+  transform: scale(1.008);
+  background: rgba(255,255,255,.12);
+}
+
+body[data-game-hover-style="holo-collector-adaptive"] .game-card:hover .card-cover,
+body[data-game-hover-style="holo-collector-adaptive"] .game-card:focus-within .card-cover {
+  border-color: rgba(255,255,255,.30) !important;
+  box-shadow:
+    0 55px 35px -20px rgba(0,0,0,.50),
+    -12px -14px 22px -22px color-mix(in srgb, var(--art-glow-top-left) 28%, transparent),
+    0 -16px 24px -22px color-mix(in srgb, var(--art-glow-top-center) 26%, transparent),
+    12px -14px 22px -22px color-mix(in srgb, var(--art-glow-top-right) 28%, transparent),
+    -15px -2px 24px -23px color-mix(in srgb, var(--art-glow-left-upper) 24%, transparent),
+    15px -2px 24px -23px color-mix(in srgb, var(--art-glow-right-upper) 24%, transparent),
+    -16px 0 24px -23px color-mix(in srgb, var(--art-glow-middle-left) 24%, transparent),
+    16px 0 24px -23px color-mix(in srgb, var(--art-glow-middle-right) 24%, transparent),
+    -15px 12px 24px -23px color-mix(in srgb, var(--art-glow-left-lower) 24%, transparent),
+    15px 12px 24px -23px color-mix(in srgb, var(--art-glow-right-lower) 24%, transparent),
+    -12px 16px 22px -22px color-mix(in srgb, var(--art-glow-bottom-left) 28%, transparent),
+    0 18px 26px -22px color-mix(in srgb, var(--art-glow-bottom-center) 28%, transparent),
+    12px 16px 22px -22px color-mix(in srgb, var(--art-glow-bottom-right) 28%, transparent),
+    0 0 10px 2px color-mix(in srgb, var(--art-glow-center) 20%, rgba(255,255,255,.10)),
+    0 0 0 1px color-mix(in srgb, var(--art-glow-dominant) 18%, transparent) !important;
+  filter: none !important;
+}
+
+body[data-game-hover-style="holo-collector-adaptive"] .game-card:hover .card-holo-gradient,
+body[data-game-hover-style="holo-collector-adaptive"] .game-card:focus-within .card-holo-gradient {
+  opacity: .58;
+}
+
+body[data-game-hover-style="holo-collector-adaptive"] .game-card:hover .card-holo-sparkles,
+body[data-game-hover-style="holo-collector-adaptive"] .game-card:focus-within .card-holo-sparkles {
+  opacity: calc(var(--holo-intensity) * .82);
+}
+
+body[data-game-hover-style="holo-collector-adaptive"] .game-card:hover .card-shine,
+body[data-game-hover-style="holo-collector-adaptive"] .game-card:focus-within .card-shine {
+  opacity: 0;
+  transform: translateX(-96%);
+}
+
+body.reduce-motion[data-game-hover-style="holo-collector-adaptive"] .game-card:hover,
+body.reduce-motion[data-game-hover-style="holo-collector-adaptive"] .game-card:focus-within {
+  transition-duration: .01ms !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-game-hover-style="holo-collector-adaptive"] .game-card:hover,
+  body[data-game-hover-style="holo-collector-adaptive"] .game-card:focus-within {
+  transition-duration: .01ms !important;
+}
+body[data-game-hover-style="holo-collector-adaptive"] .game-card:hover > .game-card-visual, body[data-game-hover-style="holo-collector-adaptive"] .game-card:focus-within > .game-card-visual {
+  transform: translateY(-4px) scale(1.005) !important;
+}
+
+}
+
+/* V0.4.95 — poster immédiat + cache des covers animées.
+   Le placeholder reste visible pendant l'amorçage du média et évite les cartes noires. */
+.cover-media-placeholder {
+  position: absolute;
+  inset: -2px;
+  z-index: 0;
+  width: calc(100% + 4px);
+  height: calc(100% + 4px);
+  display: block;
+  box-sizing: border-box;
+  object-fit: cover;
+  pointer-events: none;
+  opacity: 1;
+  background: #111116;
+  transform: none;
+  transform-origin: center;
+  backface-visibility: hidden;
+  transition: opacity .12s linear, transform .22s var(--ease);
+}
+
+.game-card:hover .card-cover.has-video-cover .cover-media-placeholder,
+.game-card:hover .card-cover.has-animated-image-cover .cover-media-placeholder {
+  transform: none;
+}
+
+.card-cover.has-video-cover[data-video-poster-ready="true"] .cover-media-placeholder,
+.card-cover.has-video-cover[data-video-ready="true"][data-video-frame-ready="true"][data-cover-animation="always"] .cover-media-placeholder,
+.card-cover.has-video-cover[data-video-ready="true"][data-video-frame-ready="true"][data-cover-animation="hover"][data-video-hover="true"] .cover-media-placeholder,
+.card-cover.has-animated-image-cover[data-image-poster-ready="true"] .cover-media-placeholder,
+.card-cover.has-animated-image-cover[data-image-ready="true"][data-cover-animation="always"] .cover-media-placeholder,
+.card-cover.has-animated-image-cover[data-image-ready="true"][data-cover-animation="hover"][data-image-hover="true"] .cover-media-placeholder {
+  opacity: 0;
+}
+
+.card-cover[data-cover-placeholder-ready="true"] .cover-fallback {
+  opacity: 0;
+}
+
+/* V0.4.140 — transition qualitative entre sections.
+   Tant que le vrai poster issu du fichier animé n'est pas prêt, la carte
+   affiche une surface Weeegus neutre et non une ancienne jaquette Steam. */
+.card-cover.has-video-cover[data-cover-placeholder-ready="false"] .cover-fallback,
+.card-cover.has-animated-image-cover[data-cover-placeholder-ready="false"] .cover-fallback {
+  opacity: 1;
+  background:
+    radial-gradient(circle at 50% 24%, color-mix(in srgb, var(--accent) 30%, transparent), transparent 48%),
+    linear-gradient(145deg, rgba(34,34,44,.98), rgba(15,15,21,.99));
+}
+
+.card-cover.has-animated-image-cover[data-image-poster-ready="false"] .cover-animated-poster,
+.card-cover.has-video-cover[data-video-poster-ready="false"] .cover-video-poster {
+  opacity: 0;
+}
+
+
+/* V0.4.107 — le voile d'actions reste limité à la hauteur des boutons Favori/Menu.
+   Cette règle finale protège toutes les variantes de cartes et de survol. */
+.game-card .cover-gradient-band {
+  height: calc(44px * var(--app-scale, 1)) !important;
+  opacity: .68 !important;
+  transform: translateY(18%) !important;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(0,0,0,.14) 22%,
+    rgba(0,0,0,.54) 66%,
+    rgba(0,0,0,.84) 100%
+  ) !important;
+}
+
+.game-card:hover .cover-gradient-band,
+.game-card:focus-within .cover-gradient-band {
+  height: calc(44px * var(--app-scale, 1)) !important;
+  opacity: .90 !important;
+  transform: translateY(0) !important;
+}
+
+
+/* V0.4.140 — pilotage strict final des covers animées.
+   Désactivé = poster seul ; Survol = animation uniquement sous le pointeur ;
+   Toujours = animation seulement pour les cartes actives/visibles. */
+.card-cover.has-video-cover[data-cover-animation="disabled"] .cover-video,
+.card-cover.has-animated-image-cover[data-cover-animation="disabled"] .cover-animated-image {
+  display: none !important;
+  opacity: 0 !important;
+}
+.card-cover.has-video-cover[data-cover-animation="disabled"] :is(.cover-video-poster, .cover-media-placeholder),
+.card-cover.has-animated-image-cover[data-cover-animation="disabled"] :is(.cover-animated-poster, .cover-media-placeholder) {
+  opacity: 1;
+}
+.card-cover.has-video-cover[data-cover-animation="hover"][data-video-hover="false"] .cover-video,
+.card-cover.has-animated-image-cover[data-cover-animation="hover"][data-image-hover="false"] .cover-animated-image {
+  opacity: 0 !important;
+  visibility: hidden;
+}
+.card-cover.has-video-cover[data-cover-animation="hover"][data-video-hover="true"][data-video-ready="true"][data-video-frame-ready="true"] .cover-video,
+.card-cover.has-animated-image-cover[data-cover-animation="hover"][data-image-hover="true"][data-image-ready="true"] .cover-animated-image,
+.card-cover.has-video-cover[data-cover-animation="always"][data-video-ready="true"][data-video-frame-ready="true"] .cover-video,
+.card-cover.has-animated-image-cover[data-cover-animation="always"][data-image-ready="true"] .cover-animated-image {
+  display: block !important;
+  opacity: 1 !important;
+  visibility: visible;
+}
+
+
+/* V0.5.5/V0.5.6 — blur d'arrière-plan retiré des petits boutons favoris sous Linux, coins arrondis garantis.
+   Les couches Holo (gradient + étoiles GIF) restent montées en permanence comme avant V0.5.5 :
+   les masquer hors survol provoquait un clignotement de l'effet étoilé sous WebKitGTK. */
+.cover-media-placeholder,
+.cover-video,
+.cover-video-poster,
+.cover-animated-poster,
+.cover-animated-image {
+  border-radius: inherit;
+}
+html.platform-linux .fav-button {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+/* Ne s'applique qu'au favori non actif : le bouton .on garde son dégradé rose/accent. */
+html.platform-linux .fav-button:not(.on) {
+  background: rgba(0, 0, 0, .44);
+}
+
+
+/* V0.5.8 — stabilité du survol : la carte (.game-card) reste immobile et sert de zone
+   de survol fiable ; tout le mouvement 3D (lift + tilt) est porté par .game-card-visual.
+   Ainsi la carte qui se soulève près d'un bord ne sort plus de sous le curseur, ce qui
+   supprimait les clignotements en boucle de l'effet étoilé (survol ↔ non-survol). */
+.game-card > .game-card-visual {
+  position: relative;
+  width: 100%;
+  transform: none;
+  transition: transform .22s var(--ease), filter .22s var(--ease);
+}
+body .game-card:not(:hover) > .game-card-visual {
+  transition:
+    transform var(--weegus-hover-return-card, .48s) cubic-bezier(.22, .82, .25, 1),
+    filter .24s ease-out !important;
+}
+body[data-game-hover-style="holo-collector"] .game-card:hover > .game-card-visual,
+body[data-game-hover-style="holo-collector"] .game-card:focus-within > .game-card-visual,
+body[data-game-hover-style="holo-collector-adaptive"] .game-card:hover > .game-card-visual,
+body[data-game-hover-style="holo-collector-adaptive"] .game-card:focus-within > .game-card-visual {
+  transition: none;
+}
+body[data-game-hover-style="holo-prism"] .game-card:hover > .game-card-visual,
+body[data-game-hover-style="holo-prism"] .game-card:focus-within > .game-card-visual {
+  transition: transform .10s linear, filter .16s var(--ease);
+}
+body.reduce-motion .game-card > .game-card-visual {
+  transition-duration: .01ms !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .game-card > .game-card-visual { transition-duration: .01ms !important; }
+}

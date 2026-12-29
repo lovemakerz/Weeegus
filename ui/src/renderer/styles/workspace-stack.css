@@ -1,0 +1,1685 @@
+/* V0.4.24 — Weeegus Workspace Stack.
+   Les grands outils sont des pages plein cadre. La fenêtre Windows ne change jamais de taille. */
+
+.workspace-app-shell {
+  grid-template-rows: var(--topbar-height) minmax(0, 1fr) !important;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.workspace-viewport {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(circle at 88% 8%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 34%),
+    rgba(10, 10, 14, .32);
+}
+
+.workspace-screen {
+  position: absolute !important;
+  inset: 0 !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  box-sizing: border-box !important;
+  transform: translate3d(102%, 0, 0);
+  opacity: .72;
+  visibility: hidden;
+  pointer-events: none;
+  will-change: auto;
+  transition:
+    transform 320ms cubic-bezier(.22, .78, .22, 1),
+    opacity 230ms ease,
+    visibility 0s linear 320ms;
+}
+
+.workspace-screen.is-workspace-active {
+  z-index: 3;
+  transform: none;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+
+.workspace-screen.is-workspace-before {
+  z-index: 1;
+  transform: translate3d(-102%, 0, 0);
+  opacity: .72;
+  visibility: visible;
+  pointer-events: none;
+  transition-delay: 0s;
+}
+
+.workspace-screen.is-workspace-after {
+  z-index: 2;
+  transform: translate3d(102%, 0, 0);
+}
+
+.workspace-library-screen {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) var(--bottom-height);
+  overflow: hidden;
+}
+
+.workspace-library-screen > .content,
+.workspace-library-screen > .bottom-bar {
+  min-width: 0;
+  min-height: 0;
+}
+
+/* Topbar persistante et navigation. */
+.workspace-back-button {
+  flex: 0 0 auto;
+  min-width: 88px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .38rem;
+  margin: 0;
+  padding: 0 .72rem 0 .58rem;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--accent) 62%, rgba(255,255,255,.18));
+  color: color-mix(in srgb, var(--accent) 25%, white);
+  background:
+    linear-gradient(135deg,
+      color-mix(in srgb, var(--accent) 62%, rgba(34,24,70,.96)),
+      color-mix(in srgb, var(--accent) 30%, rgba(15,12,28,.96)));
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--accent) 14%, transparent),
+    0 6px 20px color-mix(in srgb, var(--accent) 18%, transparent),
+    inset 0 1px 0 rgba(255,255,255,.16);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: .015em;
+  cursor: pointer;
+  -webkit-app-region: no-drag;
+  transition:
+    transform .18s var(--ease),
+    border-color .18s var(--ease),
+    filter .18s var(--ease),
+    box-shadow .18s var(--ease);
+}
+
+.workspace-back-button[hidden] { display: none !important; }
+
+.workspace-back-button:hover,
+.workspace-back-button:focus-visible {
+  transform: translateX(-2px) translateY(-1px);
+  border-color: color-mix(in srgb, var(--accent) 82%, white 18%);
+  filter: brightness(1.12);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--accent) 26%, transparent),
+    0 0 24px color-mix(in srgb, var(--accent) 48%, transparent),
+    0 9px 26px rgba(0,0,0,.30),
+    inset 0 1px 0 rgba(255,255,255,.22);
+  outline: none;
+}
+
+.workspace-back-button:active {
+  transform: translateX(-1px) translateY(0) scale(.98);
+}
+
+.workspace-back-icon {
+  display: inline-grid;
+  place-items: center;
+  transform: translateY(-1px);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.workspace-back-label {
+  transform: none;
+  white-space: nowrap;
+}
+
+.workspace-current-title {
+  max-width: min(44vw, 520px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: color-mix(in srgb, var(--text) 90%, var(--accent) 10%);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .025em;
+  text-align: center;
+  pointer-events: none;
+  user-select: none;
+}
+.workspace-current-title[hidden] { display: none !important; }
+
+body.workspace-detail-active:not(.settings-live-preview) .topbar > .search-wrap,
+body.workspace-detail-active:not(.settings-live-preview) .topbar > .topbar-actions {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+body.workspace-detail-active .topbar > .search-wrap,
+body.workspace-detail-active .topbar > .topbar-actions {
+  transition: opacity .18s ease, visibility .18s ease;
+}
+
+/* Les anciens dialogs deviennent des pages Workspace non modales. */
+dialog.modal.workspace-dialog-screen,
+dialog.modal.workspace-dialog-screen[open] {
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: clamp(.54rem, 1vw, .82rem) !important;
+  border: 0 !important;
+  color: var(--text) !important;
+  background: transparent !important;
+  overflow: hidden !important;
+  place-items: stretch !important;
+  -webkit-app-region: no-drag !important;
+}
+
+dialog.modal.workspace-dialog-screen:not([open]) { display: none !important; }
+dialog.modal.workspace-dialog-screen[open] { display: grid !important; }
+dialog.modal.workspace-dialog-screen::backdrop { display: none !important; background: transparent !important; backdrop-filter: none !important; }
+
+dialog.modal.workspace-dialog-screen[open] > .modal-card {
+  justify-self: stretch !important;
+  align-self: stretch !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+  border-radius: clamp(15px, 1.4vw, 22px) !important;
+  overflow: hidden !important;
+  transform: none;
+  opacity: 1;
+  transition: transform 320ms cubic-bezier(.22, .78, .22, 1), opacity 220ms ease !important;
+  animation: none !important;
+}
+
+#gameDialog.workspace-dialog-screen[open] > .modal-card,
+#settingsDialog.workspace-dialog-screen[open] > .modal-card,
+#updateDialog.workspace-dialog-screen[open] > .modal-card {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+#gameDialog.workspace-dialog-screen[open] .game-editor-layout {
+  min-height: 0;
+  height: 100%;
+  grid-template-columns: minmax(300px, .72fr) minmax(560px, 1.28fr);
+}
+
+#gameDialog.workspace-dialog-screen[open] .game-editor-main,
+#gameDialog.workspace-dialog-screen[open] .artwork-manager {
+  min-height: 0;
+}
+
+/* À propos reste élégamment centré, mais dans une vraie page plein cadre. */
+#aboutDialog.workspace-dialog-screen[open] {
+  place-items: center !important;
+}
+
+
+#updateDialog.workspace-dialog-screen[open] > .modal-card {
+  max-width: 1080px !important;
+  justify-self: center !important;
+}
+
+/* Niveau 2 : Artwork Browser. Le formulaire sort à gauche, le navigateur arrive à droite. */
+#gameDialog.workspace-has-nested > .modal-card {
+  transform: translate3d(-102%, 0, 0) !important;
+  opacity: .76 !important;
+  pointer-events: none !important;
+}
+
+#gameDialog .artwork-browser.workspace-nested-panel {
+  position: absolute !important;
+  
+  z-index: 120 !important;
+  width: auto !important;
+  height: auto !important;
+  padding: 0 !important;
+  display: grid !important;
+  place-items: stretch !important;
+  
+  transform: translate3d(102%, 0, 0);
+  opacity: .72;
+  visibility: hidden;
+  pointer-events: none;
+  will-change: auto;
+  transition:
+    transform 320ms cubic-bezier(.22, .78, .22, 1),
+    opacity 230ms ease,
+    visibility 0s linear 320ms;
+}
+
+#gameDialog .artwork-browser.workspace-nested-panel.is-workspace-nested-active {
+  transform: none;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+
+#gameDialog .artwork-browser.workspace-nested-panel.workspace-nested-closing {
+  transform: translate3d(102%, 0, 0);
+  opacity: .72;
+}
+
+#gameDialog .artwork-browser.workspace-nested-panel.hidden { display: none !important; }
+
+#gameDialog .artwork-browser.workspace-nested-panel .artwork-browser-card {
+  
+  box-sizing: border-box !important;
+}
+
+
+
+/* Les petits choix restent des overlays au-dessus du niveau actif. */
+#gameDialog > .sgdb-candidate-picker,
+#gameDialog > .game-category-picker {
+  z-index: 180 !important;
+}
+
+/* Aperçu live : partage interne de l'espace, jamais de redimensionnement Windows. */
+body.workspace-settings-preview #workspaceLibrary.workspace-screen {
+  z-index: 4 !important;
+  left: 0 !important;
+  right: auto !important;
+  width: calc(100% - var(--workspace-settings-width, clamp(470px, 43vw, 650px))) !important;
+  border-right: 1px solid color-mix(in srgb, var(--accent) 28%, rgba(255,255,255,.08));
+}
+
+body.workspace-settings-preview #settingsDialog.workspace-dialog-screen[open] {
+  z-index: 5 !important;
+  left: auto !important;
+  right: 0 !important;
+  width: var(--workspace-settings-width, clamp(470px, 43vw, 650px)) !important;
+  transform: none !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+  padding-left: .54rem !important;
+}
+
+body.workspace-settings-preview #settingsDialog.workspace-dialog-screen[open] > .modal-card {
+  width: 100% !important;
+  max-width: none !important;
+  height: 100% !important;
+}
+
+body.workspace-settings-preview .topbar > .search-wrap,
+body.workspace-settings-preview .topbar > .topbar-actions {
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+}
+
+/* Petites largeurs : chaque page réorganise son contenu sans compresser la fenêtre. */
+@media (max-width: 1500px) {
+  #gameDialog .artwork-browser.workspace-nested-panel .artwork-browser-results {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1080px) {
+  #gameDialog .artwork-browser.workspace-nested-panel .artwork-browser-results {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #gameDialog.workspace-dialog-screen[open] .game-editor-layout {
+    grid-template-columns: minmax(270px, .66fr) minmax(430px, 1.34fr);
+  }
+  body.workspace-settings-preview {
+    --workspace-settings-width: clamp(440px, 50vw, 560px);
+  }
+}
+
+@media (max-width: 820px) {
+  #gameDialog.workspace-dialog-screen[open] > .modal-card {
+    overflow: hidden auto !important;
+  }
+  #gameDialog.workspace-dialog-screen[open] .game-editor-layout {
+    height: auto;
+    grid-template-columns: 1fr;
+    overflow: visible;
+  }
+  #gameDialog.workspace-dialog-screen[open] .game-editor-main,
+  #gameDialog.workspace-dialog-screen[open] .artwork-manager,
+  #gameDialog.workspace-dialog-screen[open] .artwork-slot-list {
+    overflow: visible;
+  }
+  #gameDialog .artwork-browser.workspace-nested-panel .artwork-browser-results {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  body.workspace-settings-preview {
+    --workspace-settings-width: min(560px, 58vw);
+  }
+}
+
+@media (max-width: 680px) {
+  .workspace-current-title { max-width: 34vw; }
+  #gameDialog .artwork-browser.workspace-nested-panel .artwork-browser-toolbar { flex-wrap: wrap; }
+  #gameDialog .artwork-browser.workspace-nested-panel .artwork-browser-results { grid-template-columns: 1fr; }
+  body.workspace-settings-preview #workspaceLibrary.workspace-screen {
+    width: 42% !important;
+  }
+  body.workspace-settings-preview #settingsDialog.workspace-dialog-screen[open] {
+    width: 58% !important;
+  }
+}
+
+body.reduce-motion .workspace-screen,
+body.reduce-motion dialog.modal.workspace-dialog-screen[open] > .modal-card,
+body.reduce-motion #gameDialog .artwork-browser.workspace-nested-panel {
+  transition-duration: 1ms !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workspace-screen,
+  dialog.modal.workspace-dialog-screen[open] > .modal-card,
+  #gameDialog .artwork-browser.workspace-nested-panel {
+    transition-duration: 1ms !important;
+  }
+}
+
+/* Neutralisation explicite de l'ancien redimensionnement live hérité. */
+body.settings-live-preview .app-shell.workspace-app-shell,
+body.workspace-settings-preview .app-shell.workspace-app-shell {
+  width: 100vw !important;
+  min-width: 0 !important;
+  height: 100dvh !important;
+  pointer-events: auto !important;
+  filter: none !important;
+  overflow: hidden !important;
+  transition: none !important;
+}
+
+body.workspace-settings-preview #settingsDialog.workspace-dialog-screen[open] {
+  top: 0 !important;
+  bottom: 0 !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+}
+
+body.workspace-detail-active .titlebar-drag-space {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+/* Verrou final contre les anciennes règles de centrage <dialog> (V0.3.30/V0.3.31). */
+dialog.modal.workspace-dialog-screen,
+dialog.modal.workspace-dialog-screen[open] {
+  position: absolute !important;
+  inset: 0 !important;
+  left: 0 !important;
+  top: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+}
+
+#gameDialog.modal.workspace-dialog-screen[open] > .modal-card,
+#settingsDialog.modal.workspace-dialog-screen[open] > .modal-card,
+#aboutDialog.modal.workspace-dialog-screen[open] > .modal-card,
+#updateDialog.modal.workspace-dialog-screen[open] > .modal-card {
+  position: relative !important;
+  inset: auto !important;
+  left: auto !important;
+  top: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  margin: 0 !important;
+  transform: none !important;
+}
+
+body.workspace-settings-preview #settingsDialog.modal.workspace-dialog-screen[open] > .modal-card.legacy-settings-card {
+  position: relative !important;
+  inset: auto !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  transform: none !important;
+}
+
+
+/* V0.4.24 — contrat de taille minimale du premier écran.
+   Le minimum natif (900 px) reste nettement au-dessus du breakpoint compact (700 px),
+   afin d'éviter le basculement complet de la composition pour un écart de quelques pixels. */
+.workspace-library-screen .empty-state.library-onboarding .onboarding-card {
+  width: min(820px, calc(100% - clamp(2rem, 6vw, 7rem))) !important;
+  max-width: 820px;
+}
+
+@media (min-width: 701px) and (max-width: 920px) {
+  .workspace-library-screen .empty-state.library-onboarding {
+    padding-inline: clamp(.8rem, 2.4vw, 1.4rem);
+  }
+
+  .workspace-library-screen .empty-state.library-onboarding .onboarding-card {
+    width: min(100%, 820px) !important;
+    padding-inline: clamp(1.2rem, 3vw, 2rem);
+  }
+
+  .workspace-library-screen .onboarding-steps {
+    gap: clamp(.58rem, 1.2vw, .9rem);
+  }
+
+  .workspace-library-screen .onboarding-step {
+    min-width: 0;
+    padding-inline: clamp(.55rem, 1.2vw, .85rem);
+  }
+
+  .workspace-library-screen .onboarding-copy strong {
+    font-size: clamp(12px, 1.45vw, 14px);
+  }
+
+  .workspace-library-screen .onboarding-copy small {
+    font-size: clamp(12px, 1.12vw, 12px);
+  }
+}
+
+
+/* V0.4.25 — écran principal : centrage vertical sûr.
+   Quand le panneau d’accueil est plus haut que la zone disponible, il commence sous la topbar
+   au lieu de déborder vers le haut. En grande hauteur, le centrage validé reste identique. */
+.workspace-library-screen .empty-state.library-onboarding {
+  height: auto !important;
+  min-height: 100% !important;
+  align-items: safe center !important;
+}
+
+/* V0.4.26 — écran principal : densité verticale adaptée à la taille d'ouverture.
+   À 960 × 650, l'intégralité du panneau tient entre la topbar et la barre basse sans scroll.
+   Le plein écran conserve les dimensions aérées historiques ; le vrai minimum reste défilable. */
+@media (min-width: 701px) and (max-height: 700px) {
+  .workspace-library-screen .empty-state.library-onboarding {
+    padding-top: clamp(.68rem, 1.8vh, 1rem) !important;
+    padding-bottom: clamp(.68rem, 1.8vh, 1rem) !important;
+  }
+
+  .workspace-library-screen .empty-state.library-onboarding .onboarding-card {
+    min-height: 0 !important;
+    padding-top: 1.8rem !important;
+    padding-bottom: 1.8rem !important;
+  }
+
+  .workspace-library-screen .empty-state.library-onboarding .onboarding-kicker {
+    margin-bottom: .8rem !important;
+  }
+
+  .workspace-library-screen .empty-state.library-onboarding .onboarding-card h2 {
+    margin-bottom: .75rem !important;
+  }
+
+  .workspace-library-screen .empty-state.library-onboarding .onboarding-subtitle {
+    margin-bottom: 1.6rem !important;
+  }
+
+  .workspace-library-screen .empty-state.library-onboarding .onboarding-step {
+    min-height: 138px !important;
+    padding-top: 1rem !important;
+    padding-bottom: .82rem !important;
+    gap: .55rem !important;
+  }
+
+  .workspace-library-screen .empty-state.library-onboarding .onboarding-tips {
+    margin-top: 1.15rem !important;
+    padding-top: .85rem !important;
+    gap: .65rem !important;
+  }
+
+  .workspace-library-screen .empty-state.library-onboarding .onboarding-tips-head {
+    gap: .12rem !important;
+  }
+
+  .workspace-library-screen .empty-state.library-onboarding .onboarding-tip {
+    min-height: 80px !important;
+    padding: .72rem .85rem !important;
+  }
+}
+
+@media (max-height: 600px) {
+  .workspace-library-screen .empty-state.library-onboarding {
+    align-items: flex-start !important;
+    padding-top: clamp(.72rem, 2vh, 1rem) !important;
+    padding-bottom: clamp(.72rem, 2vh, 1rem) !important;
+  }
+
+  .workspace-library-screen .empty-state.library-onboarding .onboarding-card {
+    flex: 0 0 auto;
+  }
+}
+
+/* V0.4.29 — écran À propos : contenu centré et Retour autonome lié au bloc. */
+#aboutDialog.modal.about-dialog.workspace-dialog-screen[open] {
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-width: none !important;
+  max-height: none !important;
+  padding: 0 !important;
+  place-items: stretch !important;
+  overflow: hidden !important;
+}
+
+#aboutDialog.workspace-dialog-screen[open] > .modal-card.about-card {
+  justify-self: stretch !important;
+  align-self: stretch !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-width: none !important;
+  max-height: none !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: hidden auto !important;
+  display: grid !important;
+  place-items: safe center !important;
+  text-align: center !important;
+}
+
+#aboutDialog .about-workspace-layout {
+  width: min(868px, calc(100% - clamp(1.25rem, 3vw, 2.5rem)));
+  min-width: 0;
+  max-height: 100%;
+  justify-self: center;
+  align-self: safe center;
+  margin: 0;
+  display: grid;
+  grid-template-columns: 88px minmax(0, 660px) 88px;
+  column-gap: 16px;
+  align-items: start;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+#aboutDialog .about-workspace-back {
+  grid-column: 1;
+  justify-self: end;
+  align-self: start;
+  margin: clamp(.85rem, 2.2vh, 1.4rem) 0 0;
+  z-index: 2;
+}
+
+#aboutDialog .about-workspace-content {
+  grid-column: 2;
+  width: 100%;
+  min-width: 0;
+  max-height: 100%;
+  margin: 0;
+  padding: clamp(.85rem, 2.2vh, 1.4rem) 0;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: clamp(.52rem, 1.25vh, .78rem);
+  box-sizing: border-box;
+}
+
+#aboutDialog .about-survival-logo {
+  margin: 0 auto !important;
+}
+
+#aboutDialog .about-free-copy {
+  margin: 0 !important;
+}
+
+#aboutDialog .about-support-row {
+  margin: 0 auto !important;
+}
+
+#aboutDialog .about-meta-row {
+  width: min(620px, 100%) !important;
+  justify-content: space-between !important;
+  gap: clamp(1rem, 4vw, 2.4rem) !important;
+  margin: .06rem auto 0;
+}
+
+#aboutDialog .about-update-card {
+  width: min(620px, 100%) !important;
+  margin: .18rem auto 0 !important;
+}
+
+#aboutDialog .about-update-actions {
+  justify-content: center;
+}
+
+@media (max-height: 650px) {
+  #aboutDialog .about-workspace-content {
+    align-content: start;
+    gap: .42rem;
+    padding-top: .55rem;
+    padding-bottom: .65rem;
+  }
+
+  #aboutDialog .about-survival-logo {
+    width: 190px !important;
+    height: 142px !important;
+  }
+
+  #aboutDialog .about-survival-logo img {
+    width: 142px !important;
+    max-height: 142px !important;
+  }
+
+  #aboutDialog .about-free-copy {
+    font-size: 14px;
+    line-height: 1.35;
+  }
+
+  #aboutDialog .about-update-card {
+    padding: .72rem .9rem !important;
+  }
+
+  #aboutDialog .about-update-card h3 {
+    margin-bottom: .28rem;
+  }
+
+  #aboutDialog .about-update-card p {
+    margin: .15rem 0;
+  }
+}
+
+@media (max-width: 820px) {
+  #aboutDialog .about-workspace-layout {
+    width: min(660px, calc(100% - 1.25rem));
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: .45rem;
+  }
+
+  #aboutDialog .about-workspace-back {
+    grid-column: 1;
+    justify-self: start;
+    margin: .55rem 0 0;
+  }
+
+  #aboutDialog .about-workspace-content {
+    grid-column: 1;
+    padding-top: .2rem;
+  }
+}
+
+@media (max-width: 700px) {
+  .workspace-back-button {
+    min-width: 38px;
+    width: 38px;
+    padding: 0;
+  }
+
+  .workspace-back-label {
+    display: none;
+  }
+
+  #aboutDialog .about-workspace-content {
+    width: min(100%, calc(100% - 1.25rem));
+  }
+
+  #aboutDialog .about-meta-row {
+    flex-wrap: wrap;
+    gap: .55rem 1.2rem !important;
+  }
+}
+
+
+
+/* V0.4.31 — écran Mise à jour : vraie page Workspace responsive.
+   Le contenu reste compact à 960 × 650, centré sur les grands écrans et
+   seul le changelog défile lorsque son contenu devient réellement long. */
+#updateDialog.modal.update-dialog.workspace-dialog-screen[open] {
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-width: none !important;
+  max-height: none !important;
+  padding: clamp(.52rem, 1.15vw, .9rem) !important;
+  place-items: safe center !important;
+  overflow: hidden !important;
+}
+
+#updateDialog.workspace-dialog-screen[open] > .modal-card.update-card {
+  justify-self: center !important;
+  align-self: safe center !important;
+  width: min(1180px, 100%) !important;
+  min-width: 0 !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-width: 1180px !important;
+  max-height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: hidden !important;
+  display: grid !important;
+  
+  
+}
+
+/* La topbar Workspace porte déjà le titre de l’écran. */
+#updateDialog .update-header {
+  display: none !important;
+}
+
+
+
+
+
+#updateDialog .update-changelog-section {
+  min-height: 0 !important;
+  
+  padding: clamp(.62rem, 1.15vh, .82rem);
+  gap: .46rem;
+  border-radius: 17px;
+}
+
+#updateDialog .update-changelog {
+  min-height: 0 !important;
+  max-height: 100%;
+  align-content: start;
+  grid-auto-rows: max-content;
+  gap: .42rem;
+  padding: .1rem .18rem .15rem;
+  overscroll-behavior: contain;
+}
+
+#updateDialog .update-changelog li {
+  min-height: 0;
+  align-self: start;
+  padding: .56rem .64rem;
+}
+
+#updateDialog .update-progress-section {
+  min-height: 62px;
+  padding: .66rem .78rem;
+  gap: .34rem;
+  border-radius: 15px;
+}
+
+
+
+@media (min-width: 1500px) and (min-height: 820px) {
+  #updateDialog.workspace-dialog-screen[open] > .modal-card.update-card {
+    width: min(1240px, 78vw) !important;
+    max-width: 1240px !important;
+  }
+}
+
+@media (max-height: 650px) {
+  #updateDialog.modal.update-dialog.workspace-dialog-screen[open] {
+    padding: .48rem !important;
+  }
+
+  #updateDialog.workspace-dialog-screen[open] > .modal-card.update-card {
+    align-self: stretch !important;
+    
+  }
+
+  
+
+  #updateDialog .update-changelog-section {
+    
+    padding: .56rem;
+    gap: .36rem;
+  }
+
+  #updateDialog .update-changelog {
+    gap: .34rem;
+  }
+
+  #updateDialog .update-changelog li {
+    padding: .46rem .54rem;
+  }
+
+  #updateDialog .update-changelog li p {
+    line-height: 1.3;
+    font-size: 12px;
+  }
+
+  #updateDialog .update-progress-section {
+    
+    
+    gap: .28rem;
+  }
+}
+
+@media (max-width: 760px) {
+  
+
+  #updateDialog .update-action-spacer {
+    display: none;
+  }
+}
+
+/* V0.4.32 — Mise à jour : résumé compact et action unique.
+   Le bouton vert enchaîne téléchargement, vérification et installation externe.
+   Annuler quitte tout le flux Mise à jour et revient à la bibliothèque. */
+#updateDialog.workspace-dialog-screen[open] > .modal-card.update-card {
+  grid-template-rows: auto minmax(0, auto) auto auto !important;
+  gap: clamp(.26rem, .58vh, .44rem) !important;
+}
+
+#updateDialog .update-summary {
+  display: grid;
+  gap: .14rem;
+  min-width: 0;
+}
+
+#updateDialog .update-version-box {
+  min-height: 46px;
+  padding: .4rem .68rem;
+  border-radius: 14px;
+  gap: .62rem;
+}
+
+#updateDialog .update-version-box div {
+  gap: .08rem;
+}
+
+#updateDialog .update-version-box small,
+#updateDialog .update-date {
+  font-size: 12px;
+}
+
+#updateDialog .update-version-box strong {
+  font-size: 15px;
+}
+
+#updateDialog .update-version-arrow {
+  font-size: 17px;
+}
+
+#updateDialog .update-badge {
+  min-height: 25px;
+  padding: .12rem .56rem;
+  font-size: 12px;
+}
+
+#updateDialog .update-date {
+  margin: 0 .18rem !important;
+  line-height: 1.08;
+}
+
+#updateDialog .update-changelog-section {
+  max-height: min(390px, 46vh);
+}
+
+#updateDialog .update-actions {
+  min-height: 40px;
+  justify-content: flex-end;
+  gap: .85rem;
+  padding: .08rem .1rem 0;
+  flex-wrap: nowrap;
+}
+
+#updateDialog .update-cancel-button,
+#updateDialog .update-apply-button {
+  min-height: 38px;
+  border-radius: 13px;
+  padding: .54rem 1rem;
+  border: 1px solid transparent;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 150ms ease, box-shadow 180ms ease, filter 180ms ease, opacity 180ms ease;
+}
+
+#updateDialog .update-cancel-button {
+  color: #ff8b96;
+  background: linear-gradient(180deg, rgba(112, 28, 43, .68), rgba(66, 18, 30, .72));
+  border-color: rgba(255, 91, 111, .42);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.025), 0 7px 20px rgba(113, 24, 42, .16);
+}
+
+#updateDialog .update-cancel-button:hover,
+#updateDialog .update-cancel-button:focus-visible {
+  filter: brightness(1.1);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.04), 0 0 20px rgba(255, 76, 100, .24);
+  outline: none;
+}
+
+#updateDialog .update-apply-button {
+  color: #effff4;
+  background: linear-gradient(180deg, #35bd72, #218e55);
+  border-color: rgba(116, 255, 174, .58);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), 0 8px 22px rgba(37, 178, 103, .24);
+}
+
+#updateDialog .update-apply-button:hover:not(:disabled),
+#updateDialog .update-apply-button:focus-visible:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.12), 0 0 24px rgba(65, 224, 135, .34);
+  outline: none;
+}
+
+#updateDialog .update-cancel-button:active,
+#updateDialog .update-apply-button:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+#updateDialog .update-apply-button:disabled {
+  cursor: default;
+  opacity: .48;
+  filter: saturate(.65);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.04);
+}
+
+@media (max-height: 650px) {
+  #updateDialog.workspace-dialog-screen[open] > .modal-card.update-card {
+    gap: .24rem !important;
+  }
+
+  #updateDialog .update-version-box {
+    min-height: 43px;
+    padding: .34rem .58rem;
+  }
+
+  #updateDialog .update-changelog-section {
+    max-height: min(285px, 41vh);
+  }
+
+  #updateDialog .update-progress-section {
+    min-height: 52px;
+    padding: .48rem .62rem;
+  }
+}
+
+@media (max-width: 760px) {
+  #updateDialog .update-actions {
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: .55rem;
+  }
+}
+
+
+/* V0.4.33 — Paramètres : vraie page Workspace responsive.
+   Le titre n'est plus dupliqué, l'en-tête reste sur une ligne à la taille d'ouverture,
+   et le contenu se centre dans une largeur premium sans rester collé à gauche en UltraWide. */
+#settingsDialog.modal.settings-modal.workspace-dialog-screen[open] {
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  place-items: safe center !important;
+  padding: clamp(.46rem, .9vw, .78rem) !important;
+}
+
+#settingsDialog.workspace-dialog-screen[open] > .modal-card.legacy-settings-card {
+  container-name: settings-workspace;
+  container-type: inline-size;
+  justify-self: center !important;
+  align-self: stretch !important;
+  width: min(1480px, 100%) !important;
+  max-width: 1480px !important;
+  height: 100% !important;
+  max-height: none !important;
+  grid-template-rows: auto minmax(0, 1fr) !important;
+  gap: 0 !important;
+  overflow: hidden !important;
+}
+
+#settingsDialog .settings-main-header {
+  min-height: 58px;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) !important;
+  align-items: center !important;
+  gap: clamp(.7rem, 1.2vw, 1.1rem) !important;
+  padding: clamp(.62rem, 1.05vh, .82rem) clamp(.78rem, 1.25vw, 1.1rem) !important;
+  border-bottom: 1px solid rgba(255,255,255,.065);
+}
+
+#settingsDialog .settings-title-block {
+  min-width: 0;
+  justify-self: start;
+}
+
+#settingsDialog .settings-workspace-title {
+  margin: 0 !important;
+  color: color-mix(in srgb, var(--accent) 72%, white 28%) !important;
+  font-size: clamp(12px, .76vw, 13px) !important;
+  font-weight: 700 !important;
+  line-height: 1.15 !important;
+  letter-spacing: .085em !important;
+  text-transform: uppercase !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#settingsDialog .settings-global-preview-toggle {
+  justify-self: center !important;
+  min-height: 36px;
+  padding: .28rem .56rem !important;
+}
+
+#settingsDialog .settings-header-actions {
+  justify-self: end !important;
+  display: inline-flex !important;
+  align-items: center;
+  gap: .55rem !important;
+  white-space: nowrap;
+}
+
+#settingsDialog .settings-shell {
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  display: grid !important;
+  grid-template-columns: clamp(210px, 19vw, 260px) minmax(0, 1fr) !important;
+  gap: clamp(.62rem, 1vw, .95rem) !important;
+  margin: 0 !important;
+  padding: clamp(.62rem, 1.05vh, .86rem) clamp(.68rem, 1.05vw, .95rem) clamp(.68rem, 1.1vh, .92rem) !important;
+  overflow: hidden !important;
+}
+
+#settingsDialog .settings-sidebar {
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  align-content: start;
+  overflow: hidden auto;
+  padding: clamp(.58rem, .85vw, .76rem) !important;
+  scrollbar-gutter: stable;
+}
+
+#settingsDialog .settings-nav-button {
+  min-height: 40px;
+  align-items: center;
+}
+
+#settingsDialog .settings-nav-button span {
+  white-space: normal;
+  line-height: 1.14;
+  text-overflow: clip;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+#settingsDialog .settings-content {
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden auto !important;
+  padding: 0 clamp(.18rem, .45vw, .36rem) .35rem 0 !important;
+  scrollbar-gutter: stable;
+}
+
+#settingsDialog .settings-page.active {
+  width: min(1120px, 100%);
+  margin-inline: auto;
+  padding-bottom: .45rem;
+}
+
+#settingsDialog .settings-page-header {
+  padding-top: .08rem !important;
+}
+
+@media (min-width: 1600px) {
+  #settingsDialog.workspace-dialog-screen[open] > .modal-card.legacy-settings-card {
+    width: min(1520px, calc(100% - 2rem)) !important;
+    max-width: 1520px !important;
+  }
+
+  #settingsDialog .settings-shell {
+    grid-template-columns: 230px minmax(0, 1fr) !important;
+  }
+}
+
+@media (max-height: 650px) {
+  #settingsDialog .settings-main-header {
+    min-height: 50px;
+    padding-block: .48rem !important;
+  }
+
+  #settingsDialog .settings-global-preview-toggle {
+    min-height: 32px;
+    padding-block: .2rem !important;
+  }
+
+  #settingsDialog .settings-shell {
+    padding-block: .52rem .58rem !important;
+  }
+
+  #settingsDialog .settings-sidebar {
+    padding-block: .52rem !important;
+  }
+}
+
+/* Le panneau live peut être beaucoup plus étroit que le viewport : on répond donc
+   à sa largeur réelle avec des container queries plutôt qu'au seul écran Windows. */
+@container settings-workspace (max-width: 720px) {
+  #settingsDialog .settings-main-header {
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    grid-template-rows: auto auto;
+    gap: .42rem .58rem !important;
+  }
+
+  #settingsDialog .settings-title-block {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  #settingsDialog .settings-global-preview-toggle {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: start !important;
+  }
+
+  #settingsDialog .settings-header-actions {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    align-self: center;
+  }
+
+  #settingsDialog .settings-shell {
+    grid-template-columns: 148px minmax(0, 1fr) !important;
+    gap: .5rem !important;
+    padding-inline: .54rem !important;
+  }
+
+  #settingsDialog .settings-sidebar {
+    padding-inline: .45rem !important;
+  }
+
+  #settingsDialog .settings-nav-button {
+    padding-inline: .45rem !important;
+    font-size: 12px;
+  }
+}
+
+@container settings-workspace (max-width: 560px) {
+  #settingsDialog .settings-main-header {
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    grid-template-rows: auto auto;
+  }
+
+  #settingsDialog .settings-title-block {
+    grid-column: 1 / -1;
+  }
+
+  #settingsDialog .settings-global-preview-toggle {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  #settingsDialog .settings-header-actions {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  #settingsDialog .settings-shell {
+    grid-template-columns: 1fr !important;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  #settingsDialog .settings-sidebar {
+    height: auto;
+    display: flex;
+    align-items: center;
+    gap: .32rem;
+    overflow: auto hidden;
+    padding: .42rem !important;
+  }
+
+  #settingsDialog .settings-sidebar-kicker {
+    display: none;
+  }
+
+  #settingsDialog .settings-nav-button {
+    width: auto;
+    min-width: max-content;
+    grid-template-columns: auto auto;
+  }
+}
+
+/* V0.4.34 — Mode LIVE Paramètres : duo centré, Paramètres à gauche et bibliothèque à droite.
+   La fenêtre Windows ne change jamais de taille. L'ensemble des deux surfaces reste
+   centré sur l'axe du Workspace, avec une largeur maximale premium en 4K/UltraWide. */
+body.workspace-settings-preview .workspace-viewport {
+  --workspace-live-edge: clamp(.44rem, .85vw, .82rem);
+  --workspace-live-gap: clamp(.5rem, .82vw, .88rem);
+  --workspace-live-stage-width: min(calc(100% - (var(--workspace-live-edge) * 2)), 1840px);
+  --workspace-live-settings-width: clamp(500px, 56vw, 980px);
+  --workspace-live-preview-width: calc(var(--workspace-live-stage-width) - var(--workspace-live-settings-width) - var(--workspace-live-gap));
+  --workspace-live-stage-left: calc((100% - var(--workspace-live-stage-width)) / 2);
+}
+
+body.workspace-settings-preview #settingsDialog.modal.settings-modal.workspace-dialog-screen[open] {
+  position: absolute !important;
+  
+  height: auto !important;
+  
+  
+  padding: 0 !important;
+  place-items: stretch !important;
+  transform: none !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+}
+
+body.workspace-settings-preview #settingsDialog.workspace-dialog-screen[open] > .modal-card.legacy-settings-card {
+  justify-self: stretch !important;
+  align-self: stretch !important;
+  width: 100% !important;
+  max-width: none !important;
+  height: 100% !important;
+  max-height: none !important;
+  border-color: color-mix(in srgb, var(--accent) 28%, rgba(255,255,255,.08)) !important;
+  box-shadow:
+    0 20px 58px rgba(0,0,0,.34),
+    0 0 0 1px color-mix(in srgb, var(--accent) 9%, transparent),
+    inset 0 1px 0 rgba(255,255,255,.055) !important;
+}
+
+body.workspace-settings-preview #workspaceLibrary.workspace-screen {
+  position: absolute !important;
+  inset:
+    var(--workspace-live-edge)
+    auto
+    var(--workspace-live-edge)
+    calc(var(--workspace-live-stage-left) + var(--workspace-live-settings-width) + var(--workspace-live-gap)) !important;
+  width: max(0px, var(--workspace-live-preview-width)) !important;
+  height: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  transform: none !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, rgba(255,255,255,.08));
+  border-radius: clamp(14px, 1.05vw, 19px);
+  overflow: hidden !important;
+  background: color-mix(in srgb, var(--panel) 84%, rgba(8,8,14,.9));
+  box-shadow:
+    0 20px 58px rgba(0,0,0,.34),
+    0 0 0 1px color-mix(in srgb, var(--accent) 8%, transparent),
+    inset 0 1px 0 rgba(255,255,255,.05);
+}
+
+#workspaceLibrary .workspace-live-preview-badge {
+  position: absolute;
+  z-index: 20;
+  top: .5rem;
+  right: .58rem;
+  display: none;
+  align-items: center;
+  gap: .42rem;
+  padding: .25rem .52rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 38%, rgba(255,255,255,.08));
+  border-radius: 999px;
+  color: color-mix(in srgb, var(--accent) 42%, white 58%);
+  background: color-mix(in srgb, var(--panel) 84%, rgba(12,10,22,.84));
+  box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 16%, transparent);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+#workspaceLibrary .workspace-live-preview-badge-dot {
+  width: .52rem;
+  height: .52rem;
+  border-radius: 999px;
+  flex: 0 0 auto;
+  background:
+    radial-gradient(circle at 36% 32%, rgba(255,255,255,.92) 0 18%, rgba(255,255,255,0) 19%),
+    radial-gradient(circle at 50% 50%, #ff6a6a 0 34%, #ff2f45 35% 68%, #a40018 69% 100%);
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,.10),
+    0 0 10px rgba(255, 47, 69, .55),
+    0 0 18px rgba(255, 47, 69, .36);
+}
+
+#workspaceLibrary .workspace-live-preview-badge-text {
+  display: block;
+  line-height: 1;
+}
+
+body.workspace-settings-preview #workspaceLibrary .workspace-live-preview-badge {
+  display: inline-flex;
+}
+
+body.workspace-settings-preview #workspaceLibrary .content {
+  min-width: 0 !important;
+  min-height: 0 !important;
+}
+
+body.workspace-settings-preview #workspaceLibrary .bottom-bar {
+  min-width: 0 !important;
+}
+
+/* Le mode LIVE est une extension interne : la surface normale Paramètres reste intacte
+   lorsque l'option est désactivée, et aucun breakpoint ne réempile les deux pages. */
+@media (max-width: 1120px) {
+  body.workspace-settings-preview .workspace-viewport {
+    --workspace-live-settings-width: clamp(500px, 58vw, 640px);
+    --workspace-live-gap: .48rem;
+    --workspace-live-edge: .42rem;
+  }
+
+  body.workspace-settings-preview #workspaceLibrary.workspace-screen::before {
+    top: .38rem;
+    right: .4rem;
+    padding: .22rem .4rem;
+    font-size: 12px;
+  }
+}
+
+@media (min-width: 2000px) {
+  body.workspace-settings-preview .workspace-viewport {
+    --workspace-live-stage-width: min(calc(100% - (var(--workspace-live-edge) * 2)), 1960px);
+    --workspace-live-settings-width: 1040px;
+  }
+}
+
+
+/* V0.4.36 — LIVE réellement étendu : bibliothèque complète à gauche,
+   Centre de contrôle complet à droite. Les largeurs sont fournies par BrowserWindow
+   après extension native et restent symétriques. */
+body.workspace-settings-preview .workspace-viewport {
+  --workspace-live-settings-width: 900px;
+  --workspace-live-preview-width: 900px;
+  --workspace-live-gap: 16px;
+  --workspace-live-edge: 8px;
+  --workspace-live-stage-width: calc(var(--workspace-live-settings-width) + var(--workspace-live-preview-width) + var(--workspace-live-gap));
+  --workspace-live-stage-left: max(var(--workspace-live-edge), calc((100% - var(--workspace-live-stage-width)) / 2));
+}
+
+body.workspace-settings-preview #workspaceLibrary.workspace-screen {
+  inset:
+    var(--workspace-live-edge)
+    auto
+    var(--workspace-live-edge)
+    var(--workspace-live-stage-left) !important;
+  width: var(--workspace-live-preview-width) !important;
+  min-width: var(--workspace-live-preview-width) !important;
+  max-width: var(--workspace-live-preview-width) !important;
+}
+
+body.workspace-settings-preview #settingsDialog.modal.settings-modal.workspace-dialog-screen[open] {
+  inset:
+    var(--workspace-live-edge)
+    auto
+    var(--workspace-live-edge)
+    calc(var(--workspace-live-stage-left) + var(--workspace-live-preview-width) + var(--workspace-live-gap)) !important;
+  width: var(--workspace-live-settings-width) !important;
+  min-width: var(--workspace-live-settings-width) !important;
+  max-width: var(--workspace-live-settings-width) !important;
+}
+
+/* Le contrôle LIVE entier, case comprise, reçoit directement le clic. */
+#settingsDialog .settings-global-preview-toggle,
+#settingsDialog .settings-live-cosmic,
+#settingsDialog .settings-live-cosmic .checkbox-container,
+#settingsDialog .settings-live-cosmic .checkbox-box {
+  pointer-events: auto !important;
+  -webkit-app-region: no-drag !important;
+}
+
+#settingsDialog .settings-live-cosmic {
+  position: relative !important;
+}
+
+#settingsDialog .settings-live-cosmic > input[type="checkbox"] {
+  display: block !important;
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 30 !important;
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  opacity: 0 !important;
+  cursor: pointer !important;
+  -webkit-app-region: no-drag !important;
+}
+
+/* Le premier clic doit fonctionner dès que la page Paramètres devient active.
+   Aucun délai d'animation ou zone de drag ne peut recouvrir le contrôle LIVE. */
+#settingsDialog.workspace-dialog-screen.is-workspace-active .settings-main-header,
+#settingsDialog.workspace-dialog-screen.is-workspace-active .settings-global-preview-toggle,
+#settingsDialog.workspace-dialog-screen.is-workspace-active .settings-live-cosmic,
+#settingsDialog.workspace-dialog-screen.is-workspace-active .settings-live-cosmic > input[type="checkbox"] {
+  pointer-events: auto !important;
+  -webkit-app-region: no-drag !important;
+}
+
+#settingsDialog.workspace-dialog-screen.is-workspace-active .settings-global-preview-toggle {
+  position: relative !important;
+  z-index: 80 !important;
+  isolation: isolate;
+}
+
+/* V0.4.37 — LIVE stable : état visuel piloté aussi par classe JS.
+   Cela évite qu'une bascule Electron asynchrone laisse la coche décochée visuellement. */
+#settingsDialog .settings-live-cosmic.is-checked .checkbox-bg,
+#settingsDialog .settings-global-preview-toggle.is-checked .checkbox-bg {
+  transform: scale(1);
+  opacity: 1;
+}
+
+#settingsDialog .settings-live-cosmic.is-checked .checkbox-box,
+#settingsDialog .settings-global-preview-toggle.is-checked .checkbox-box {
+  border-color: color-mix(in srgb, var(--accent) 86%, white 14%);
+  background: color-mix(in srgb, var(--accent) 52%, rgba(255,255,255,.10));
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--accent) 28%, transparent),
+    0 0 18px color-mix(in srgb, var(--accent) 34%, transparent),
+    inset 0 1px 0 rgba(255,255,255,.18);
+}
+
+#settingsDialog .settings-live-cosmic.is-checked .checkmark,
+#settingsDialog .settings-global-preview-toggle.is-checked .checkmark {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+}
+
+#settingsDialog .settings-live-cosmic.is-checked .checkmark path,
+#settingsDialog .settings-global-preview-toggle.is-checked .checkmark path {
+  stroke-dashoffset: 0;
+}
+
+#settingsDialog .settings-live-cosmic.is-checked .label-text,
+#settingsDialog .settings-global-preview-toggle.is-checked .label-text {
+  color: color-mix(in srgb, var(--accent) 24%, white 76%);
+}
+
+/* Pendant l'extension/restauration native, on garde les pages dans leur dernier
+   état lisible et on évite les clics concurrents sur la pile, sauf sur le toggle LIVE. */
+body.workspace-live-preview-transitioning #workspaceViewport {
+  cursor: progress;
+}
+
+body.workspace-live-preview-transitioning #settingsDialog .settings-global-preview-toggle,
+body.workspace-live-preview-transitioning #settingsDialog .settings-live-cosmic,
+body.workspace-live-preview-transitioning #settingsDialog .settings-live-cosmic > input[type="checkbox"] {
+  cursor: progress !important;
+  pointer-events: auto !important;
+}
+
+/* Les cartes ne doivent jamais retomber sur un noir plein pendant un simple
+   changement de fenêtre, resize ou bascule LIVE. Le média reste au-dessus et le
+   fallback devient un shimmer discret au lieu d'un aplat noir. */
+.workspace-library-screen .cover-media-viewport,
+body.workspace-settings-preview #workspaceLibrary .cover-media-viewport {
+  background:
+    radial-gradient(circle at 50% 16%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 46%),
+    linear-gradient(145deg, rgba(31,31,45,.92), rgba(10,10,16,.96));
+}
+
+.workspace-library-screen .card-cover.has-cover .cover-fallback,
+body.workspace-settings-preview #workspaceLibrary .card-cover.has-cover .cover-fallback {
+  opacity: .18;
+}
+
+.workspace-library-screen .card-cover.has-video-cover[data-video-ready="true"] .cover-fallback,
+.workspace-library-screen .card-cover.has-animated-image-cover[data-image-ready="true"] .cover-fallback,
+body.workspace-settings-preview #workspaceLibrary .card-cover.has-video-cover[data-video-ready="true"] .cover-fallback,
+body.workspace-settings-preview #workspaceLibrary .card-cover.has-animated-image-cover[data-image-ready="true"] .cover-fallback {
+  opacity: 0;
+}
+
+/* V0.4.44 — Présentation Survival : asset fiable et mise à l'échelle adaptative.
+   Le panneau garde son rendu nominal quand l'espace suffit, puis réduit toute sa
+   composition proportionnellement afin de rester intégralement visible. */
+.survival-activation-overlay {
+  overflow: hidden !important;
+  padding: clamp(8px, 2.4vh, 24px) !important;
+  contain: layout paint !important;
+}
+
+.survival-activation-card {
+  --survival-activation-scale: 1;
+  transform: scale(var(--survival-activation-scale)) !important;
+  transform-origin: center center !important;
+  max-width: min(680px, calc(100% - 2px)) !important;
+  max-height: none !important;
+  will-change: auto;
+}
+
+.survival-activation-art {
+  display: block !important;
+  width: clamp(118px, 18vw, 169px) !important;
+  height: auto !important;
+  max-height: 126px !important;
+  object-fit: contain !important;
+  justify-self: center !important;
+}
+
+@media (max-height: 620px) {
+  .survival-activation-card {
+    gap: .78rem !important;
+    padding: 1.08rem 1.18rem 1rem !important;
+  }
+
+  .survival-activation-copy {
+    gap: .56rem !important;
+  }
+
+  .survival-activation-list {
+    gap: .42rem !important;
+  }
+
+  .survival-activation-list li {
+    padding: .54rem .7rem !important;
+    line-height: 1.32 !important;
+  }
+
+  .survival-activation-card button {
+    margin-top: 0 !important;
+  }
+}
+
+/* V0.4.50 — Paramètres : la colonne droite consomme toute la hauteur Workspace.
+   Le verrou historique à 72vh est désactivé par settingsLayout.js ; ces règles
+   garantissent que la ligne de contenu, le scroller et la page active s'étirent
+   jusqu'au bas du Centre de contrôle, sans affecter le mode LIVE. */
+#settingsDialog.workspace-dialog-screen[open] .settings-shell {
+  grid-template-rows: minmax(0, 1fr) !important;
+  align-items: stretch !important;
+}
+
+#settingsDialog.workspace-dialog-screen[open] .settings-content {
+  align-self: stretch !important;
+  block-size: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: hidden auto !important;
+}
+
+#settingsDialog.workspace-dialog-screen[open] .settings-page.active {
+  min-height: 100% !important;
+}
+
+
+/* V0.4.96 — Paramètres : les pages courtes gardent des cartes compactes.
+   La page active continue d'occuper toute la hauteur du workspace pour conserver
+   son scroll, mais ses lignes restent à leur hauteur intrinsèque au lieu de
+   s'étirer pour remplir l'espace disponible. */
+#settingsDialog.workspace-dialog-screen[open] .settings-page.active {
+  align-content: start !important;
+  grid-auto-rows: max-content !important;
+}
+
+#settingsDialog.workspace-dialog-screen[open] .settings-page.active > .settings-page-header,
+#settingsDialog.workspace-dialog-screen[open] .settings-page.active > .settings-section,
+#settingsDialog.workspace-dialog-screen[open] .settings-page.active > .settings-field,
+#settingsDialog.workspace-dialog-screen[open] .settings-page.active > .settings-toggle-row,
+#settingsDialog.workspace-dialog-screen[open] .settings-page.active > .settings-color-field {
+  min-height: 0 !important;
+  height: auto !important;
+  align-self: start !important;
+}
+
+#settingsDialog.workspace-dialog-screen[open] .settings-section {
+  align-content: start !important;
+}
+
+/* V0.4.140 — Animated Covers Engine V3 cache metrics. */
+.animated-cover-cache-status {
+  align-items: stretch;
+  gap: 12px;
+}
+
+.animated-cover-cache-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  width: min(100%, 520px);
+}
+
+.animated-cover-cache-metrics > span {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  background: rgba(10, 12, 22, 0.48);
+}
+
+.animated-cover-cache-metrics b {
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.animated-cover-cache-metrics output {
+  color: var(--text-main);
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 720px) {
+  .animated-cover-cache-metrics {
+    grid-template-columns: 1fr;
+  }
+}

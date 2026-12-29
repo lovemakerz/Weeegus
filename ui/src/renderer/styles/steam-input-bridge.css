@@ -1,0 +1,49 @@
+#steamInputBridgePanel .steam-input-bridge-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#steamInputBridgePanel .steam-input-bridge-actions button {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#steamInputBridgeStatus {
+  margin: 6px 0;
+  overflow-wrap: anywhere;
+}
+#steamInputBridgePanel .steam-input-bridge-steps {
+  display: grid;
+  gap: 10px;
+  margin: 4px 0;
+  padding: 0;
+  list-style: none;
+}
+#steamInputBridgePanel .steam-input-bridge-steps li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+#steamInputBridgePanel [data-bridge-step] {
+  color: var(--text-muted, #b6b6c7);
+  font-size: 0.9em;
+}
+#steamInputBridgePanel [data-complete="true"] {
+  color: #73dbab;
+}
+#steamInputBridgePanel .steam-input-bridge-details {
+  margin: 10px 0;
+}
+#steamInputBridgePanel .steam-input-bridge-details summary {
+  cursor: pointer;
+  margin-bottom: 10px;
+}
+#steamInputBridgePanel button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+#steamInputBridgePanel button[hidden] {
+  display: none;
+}

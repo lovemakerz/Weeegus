@@ -1,0 +1,333 @@
+/* Weeegus V0.4.14 — contrat de composition des styles de cartes.
+   Chaque famille garde sa responsabilité :
+   - survol = lift / glow / traitement de la cover ;
+   - favoris = bouton cœur/étoile et feedback de confirmation ;
+   - titre = uniquement game-title-styles.css ;
+   - lancement = uniquement launch-overlay ;
+   - média animé = cycle de chargement stable sans flash noir. */
+
+.card-favorite-aura {
+  position: absolute;
+  left: -8px;
+  right: -8px;
+  top: -8px;
+  height: calc(var(--card-w) * 1.5 + 16px);
+  z-index: -1;
+  pointer-events: none;
+  border-radius: 18px;
+  opacity: 0;
+  transform: translateY(2px) scale(.985);
+  transition: opacity .24s var(--ease), transform .24s var(--ease), filter .24s var(--ease), box-shadow .24s var(--ease);
+}
+
+/* Le feedback favori utilise translate/rotate indépendants : il se compose avec
+   le transform du style de survol au lieu de le remplacer. */
+body[data-motion-style="cinematic-soft"] .game-card { --weegus-favorite-feedback-duration: .48s; }
+body[data-motion-style="snappy-light"] .game-card { --weegus-favorite-feedback-duration: .18s; }
+
+.game-card.favorite-feedback {
+  animation: weegus-favorite-feedback-composed var(--weegus-favorite-feedback-duration) var(--ease) both !important;
+  animation-delay: 0ms !important;
+}
+
+.game-card.favorite-feedback .fav-button {
+  animation: favorite-heart-feedback var(--weegus-favorite-feedback-duration) var(--ease) both !important;
+}
+
+body[data-game-hover-style="red-alert-pulse"] .game-card.favorite-feedback:hover {
+  animation:
+    weegus-favorite-feedback-composed var(--weegus-favorite-feedback-duration) var(--ease) both,
+    weegus-card-red-alert-strong .72s ease-in-out infinite alternate !important;
+}
+
+body[data-game-hover-style="chroma-flicker"] .game-card.favorite-feedback:hover {
+  animation:
+    weegus-favorite-feedback-composed var(--weegus-favorite-feedback-duration) var(--ease) both,
+    weegus-card-chroma-strong .20s steps(2, end) infinite !important;
+}
+
+@keyframes weegus-favorite-feedback-composed {
+  0%, 100% { translate: 0 0; rotate: 0deg; }
+  28% { translate: 0 -1px; rotate: -.45deg; }
+  56% { translate: 0 0; rotate: .35deg; }
+}
+
+/* Stabilité des covers animées : aucun filtre ne doit forcer Chromium à recréer
+   la surface vidéo/image au premier hover. Les glows restent sur les couches externes. */
+.card-cover.has-video-cover,
+.card-cover.has-animated-image-cover,
+.cover-media-viewport,
+.cover-video-poster,
+.cover-video,
+.cover-animated-poster,
+.cover-animated-image {
+  backface-visibility: hidden;
+}
+
+body[data-game-hover-style] .game-card:hover .card-cover.has-video-cover,
+body[data-game-hover-style] .game-card:hover .card-cover.has-animated-image-cover {
+  filter: none !important;
+}
+
+.cover-video-poster,
+.cover-video,
+.cover-animated-poster,
+.cover-animated-image {
+  transition:
+    transform .22s var(--ease),
+    opacity .12s linear,
+    filter .18s ease !important;
+}
+
+.game-card:hover .card-cover.has-video-cover :is(.cover-video-poster, .cover-video),
+.game-card:hover .card-cover.has-animated-image-cover :is(.cover-animated-poster, .cover-animated-image) {
+  /* Le mouvement appartient à la carte, jamais au fichier animé lui-même. */
+  transform: translateZ(0) !important;
+}
+
+.card-cover.has-animated-image-cover:not([data-image-poster-ready="true"]):not([data-image-ready="true"]) .cover-fallback {
+  opacity: .86;
+}
+
+.card-cover.has-animated-image-cover[data-image-poster-ready="true"] .cover-fallback,
+.card-cover.has-animated-image-cover[data-image-ready="true"] .cover-fallback {
+  opacity: 0;
+}
+
+/* Styles Steam adaptatifs : le titre reste entièrement sous la responsabilité du style de nom.
+   Les couleurs dynamiques ne pilotent que le contour et le glow de la cover. */
+body[data-game-hover-style="steam-art-glow"] .game-card,
+body[data-game-hover-style="steam-art-glow"] .card-cover,
+body[data-game-hover-style="steam-art-glow-precision"] .game-card,
+body[data-game-hover-style="steam-art-glow-precision"] .card-cover,
+body[data-game-hover-style="steam-art-glow-realtime"] .game-card,
+body[data-game-hover-style="steam-art-glow-realtime"] .card-cover {
+  transition-property: transform, translate, rotate, filter, border-color, box-shadow;
+}
+
+body[data-game-hover-style="steam-art-glow"] .game-card:hover .card-cover.has-video-cover,
+body[data-game-hover-style="steam-art-glow"] .game-card:hover .card-cover.has-animated-image-cover {
+  box-shadow:
+    0 24px 48px rgba(0,0,0,.54),
+    0 -12px 30px color-mix(in srgb, var(--art-glow-top) 32%, transparent),
+    0 16px 34px color-mix(in srgb, var(--art-glow-bottom) 34%, transparent),
+    -14px 0 30px color-mix(in srgb, var(--art-glow-left) 29%, transparent),
+    14px 0 30px color-mix(in srgb, var(--art-glow-right) 29%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--art-glow-dominant) 34%, transparent) !important;
+}
+
+body[data-game-hover-style="steam-art-glow-precision"] .game-card:hover .card-cover.has-video-cover,
+body[data-game-hover-style="steam-art-glow-precision"] .game-card:hover .card-cover.has-animated-image-cover {
+  box-shadow:
+    0 24px 48px rgba(0,0,0,.54),
+    -10px -12px 24px color-mix(in srgb, var(--art-glow-top-left) 29%, transparent),
+    0 -14px 28px color-mix(in srgb, var(--art-glow-top-center) 34%, transparent),
+    10px -12px 24px color-mix(in srgb, var(--art-glow-top-right) 29%, transparent),
+    -15px 0 28px color-mix(in srgb, var(--art-glow-middle-left) 31%, transparent),
+    15px 0 28px color-mix(in srgb, var(--art-glow-middle-right) 31%, transparent),
+    -10px 14px 25px color-mix(in srgb, var(--art-glow-bottom-left) 30%, transparent),
+    0 17px 31px color-mix(in srgb, var(--art-glow-bottom-center) 36%, transparent),
+    10px 14px 25px color-mix(in srgb, var(--art-glow-bottom-right) 30%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--art-glow-center) 36%, transparent) !important;
+}
+
+body[data-game-hover-style="steam-art-glow-realtime"] .game-card:hover .card-cover.has-video-cover,
+body[data-game-hover-style="steam-art-glow-realtime"] .game-card:hover .card-cover.has-animated-image-cover {
+  box-shadow:
+    0 24px 48px rgba(0,0,0,.54),
+    -10px -12px 24px color-mix(in srgb, var(--art-glow-top-left) 29%, transparent),
+    0 -14px 28px color-mix(in srgb, var(--art-glow-top-center) 34%, transparent),
+    10px -12px 24px color-mix(in srgb, var(--art-glow-top-right) 29%, transparent),
+    -15px 0 28px color-mix(in srgb, var(--art-glow-middle-left) 31%, transparent),
+    15px 0 28px color-mix(in srgb, var(--art-glow-middle-right) 31%, transparent),
+    -10px 14px 25px color-mix(in srgb, var(--art-glow-bottom-left) 30%, transparent),
+    0 17px 31px color-mix(in srgb, var(--art-glow-bottom-center) 36%, transparent),
+    10px 14px 25px color-mix(in srgb, var(--art-glow-bottom-right) 30%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--art-glow-center) 42%, transparent) !important;
+}
+
+body.reduce-motion .game-card.favorite-feedback,
+body.reduce-motion .game-card.favorite-feedback .fav-button {
+  animation-duration: .01ms !important;
+}
+
+/* V0.4.295 — retour en vague au départ de la souris.
+   L'entrée conserve les styles existants ; la sortie accompagne doucement la
+   géométrie des cartes, la cover puis son recadrage. Aucun délai imposé entre
+   deux cartes et aucune animation JS par frame. Les médias vidéo/animés restent
+   stables dans leur viewport (leurs transforms internes ne s'interpolent pas). */
+.game-card {
+  --weegus-hover-return-card: .48s;
+  --weegus-hover-return-cover: .46s;
+  --weegus-hover-return-image: .40s;
+}
+
+body[data-motion-style="cinematic-soft"] .game-card {
+  --weegus-hover-return-card: .58s;
+  --weegus-hover-return-cover: .54s;
+  --weegus-hover-return-image: .48s;
+}
+
+body[data-motion-style="snappy-light"] .game-card {
+  --weegus-hover-return-card: .22s;
+  --weegus-hover-return-cover: .22s;
+  --weegus-hover-return-image: .20s;
+}
+
+body .game-card:not(:hover) {
+  transition:
+    transform var(--weegus-hover-return-card) cubic-bezier(.22, .82, .25, 1),
+    translate var(--weegus-hover-return-card) cubic-bezier(.22, .82, .25, 1),
+    rotate var(--weegus-hover-return-card) cubic-bezier(.22, .82, .25, 1),
+    scale var(--weegus-hover-return-card) cubic-bezier(.22, .82, .25, 1),
+    filter .24s ease-out !important;
+}
+
+.game-card:not(:hover) .card-cover {
+  transition:
+    transform var(--weegus-hover-return-cover) cubic-bezier(.22, .82, .25, 1),
+    translate var(--weegus-hover-return-cover) cubic-bezier(.22, .82, .25, 1),
+    rotate var(--weegus-hover-return-cover) cubic-bezier(.22, .82, .25, 1),
+    scale var(--weegus-hover-return-cover) cubic-bezier(.22, .82, .25, 1),
+    border-color .26s ease-out,
+    box-shadow .30s ease-out,
+    filter .24s ease-out !important;
+}
+
+.game-card:not(:hover) .cover-image {
+  transition:
+    inset var(--weegus-hover-return-image) cubic-bezier(.22, .82, .25, 1),
+    width var(--weegus-hover-return-image) cubic-bezier(.22, .82, .25, 1),
+    height var(--weegus-hover-return-image) cubic-bezier(.22, .82, .25, 1),
+    opacity .18s ease-out,
+    filter .18s ease-out !important;
+}
+
+.game-card:not(:hover) :is(
+  .cover-video-poster,
+  .cover-video,
+  .cover-animated-poster,
+  .cover-animated-image
+) {
+  transition-property: transform, opacity, filter !important;
+  transition-duration: 0s, .12s, .18s !important;
+}
+
+/* Préférences d'accessibilité : conserver le retour immédiat demandé. */
+body.reduce-motion .game-card:not(:hover),
+body.reduce-motion .game-card:not(:hover) .card-cover,
+body.reduce-motion .game-card:not(:hover) .cover-image {
+  transition-duration: .01ms !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body .game-card:not(:hover),
+  .game-card:not(:hover) .card-cover,
+  .game-card:not(:hover) .cover-image {
+    transition-duration: .01ms !important;
+  }
+}
+
+
+/* V0.4.67 — garde finale des styles 17 et 18 Holo.
+   Le tilt reste sur la carte ; le média conserve ses dimensions et son cycle de
+   décodage, indispensable pour les covers animées. */
+body[data-game-hover-style="holo-prism"] .game-card:hover > .game-card-visual,
+body[data-game-hover-style="holo-prism"] .game-card:focus-within > .game-card-visual {
+  transform:
+    perspective(820px)
+    translateY(-5px)
+    rotateX(var(--holo-rotate-x, 0deg))
+    rotateY(var(--holo-rotate-y, 0deg)) !important;
+}
+
+body[data-game-hover-style="holo-prism"] .game-card:hover .card-cover,
+body[data-game-hover-style="holo-prism"] .game-card:hover .card-cover.has-cover,
+body[data-game-hover-style="holo-prism"] .game-card:hover .card-cover.has-video-cover,
+body[data-game-hover-style="holo-prism"] .game-card:hover .card-cover.has-animated-image-cover,
+body[data-game-hover-style="holo-prism"] .game-card:focus-within .card-cover {
+  transform: translateY(var(--weegus-cover-hover-lift)) !important;
+}
+
+body[data-game-hover-style="holo-prism"] .game-card:hover .card-cover.has-video-cover,
+body[data-game-hover-style="holo-prism"] .game-card:hover .card-cover.has-animated-image-cover {
+  filter: none !important;
+}
+body.reduce-motion[data-game-hover-style="holo-prism"] .game-card:hover > .game-card-visual, body.reduce-motion[data-game-hover-style="holo-prism"] .game-card:focus-within > .game-card-visual {
+  transform: translateY(-3px) !important;
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+body[data-game-hover-style="holo-prism"] .game-card:hover > .game-card-visual, body[data-game-hover-style="holo-prism"] .game-card:focus-within > .game-card-visual {
+  transform: translateY(-3px) !important;
+}
+
+}
+body[data-game-hover-style="holo-collector"] .game-card:hover > .game-card-visual, body[data-game-hover-style="holo-collector"] .game-card:focus-within > .game-card-visual {
+  transform:
+    perspective(750px)
+    translateY(-8px)
+    rotateX(var(--holo-rotate-x, 0deg))
+    rotateY(var(--holo-rotate-y, 0deg)) !important;
+}
+
+
+body[data-game-hover-style="holo-collector"] .game-card:hover .card-cover,
+body[data-game-hover-style="holo-collector"] .game-card:hover .card-cover.has-cover,
+body[data-game-hover-style="holo-collector"] .game-card:hover .card-cover.has-video-cover,
+body[data-game-hover-style="holo-collector"] .game-card:hover .card-cover.has-animated-image-cover,
+body[data-game-hover-style="holo-collector"] .game-card:focus-within .card-cover {
+  transform: translateY(var(--weegus-cover-hover-lift)) !important;
+}
+
+body[data-game-hover-style="holo-collector"] .game-card:hover .card-cover.has-video-cover,
+body[data-game-hover-style="holo-collector"] .game-card:hover .card-cover.has-animated-image-cover {
+  filter: none !important;
+}
+body.reduce-motion[data-game-hover-style="holo-collector"] .game-card:hover > .game-card-visual, body.reduce-motion[data-game-hover-style="holo-collector"] .game-card:focus-within > .game-card-visual {
+  transform: translateY(-5px) scale(1.006) !important;
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+body[data-game-hover-style="holo-collector"] .game-card:hover > .game-card-visual, body[data-game-hover-style="holo-collector"] .game-card:focus-within > .game-card-visual {
+  transform: translateY(-5px) scale(1.006) !important;
+}
+
+}
+
+
+/* V0.4.175 — le glow devient indépendant du style de survol.
+   Les mouvements/reflets restent pilotés par data-game-hover-style. Cette couche
+   finale reprend toujours l'aura et l'ombre lumineuse selon data-game-glow-style. */
+body[data-game-glow-style] .game-card:hover::before,
+body[data-game-glow-style] .game-card:focus-within::before {
+  opacity: var(--weegus-glow-aura-opacity, 0) !important;
+}
+
+body[data-game-glow-style="classic-glow"] .game-card:hover .card-cover,
+body[data-game-glow-style="classic-glow"] .game-card:focus-within .card-cover {
+  box-shadow:
+    0 calc(18px * var(--app-scale, 1)) calc(42px * var(--app-scale, 1)) rgba(0,0,0,.48),
+    0 0 0 1px color-mix(in srgb, var(--game-hover-color, var(--accent)) var(--game-hover-glow-border, 24%), transparent),
+    0 0 var(--game-hover-glow-card-size, 34px) color-mix(in srgb, var(--game-hover-color, var(--accent)) var(--game-hover-glow-card, 22%), transparent),
+    0 0 var(--game-hover-glow-card-wide-size, 58px) color-mix(in srgb, var(--game-hover-color, var(--accent)) var(--game-hover-glow-card-wide, 12%), transparent) !important;
+}
+
+body[data-game-glow-style="steam-art-glow"] .game-card:hover .card-cover,
+body[data-game-glow-style="steam-art-glow"] .game-card:focus-within .card-cover,
+body[data-game-glow-style="steam-art-glow-realtime"] .game-card:hover .card-cover,
+body[data-game-glow-style="steam-art-glow-realtime"] .game-card:focus-within .card-cover {
+  box-shadow:
+    0 calc(18px * var(--app-scale, 1)) calc(42px * var(--app-scale, 1)) rgba(0,0,0,.48),
+    calc(-10px * var(--game-hover-glow-spread, 1)) calc(-12px * var(--game-hover-glow-spread, 1)) var(--game-hover-glow-card-size, 34px) color-mix(in srgb, var(--art-glow-top-left) var(--game-hover-glow-card, 22%), transparent),
+    0 calc(-14px * var(--game-hover-glow-spread, 1)) var(--game-hover-glow-card-size, 34px) color-mix(in srgb, var(--art-glow-top-center) var(--game-hover-glow-card, 22%), transparent),
+    calc(10px * var(--game-hover-glow-spread, 1)) calc(-12px * var(--game-hover-glow-spread, 1)) var(--game-hover-glow-card-size, 34px) color-mix(in srgb, var(--art-glow-top-right) var(--game-hover-glow-card, 22%), transparent),
+    calc(-14px * var(--game-hover-glow-spread, 1)) 0 var(--game-hover-glow-card-size, 34px) color-mix(in srgb, var(--art-glow-middle-left) var(--game-hover-glow-card, 22%), transparent),
+    calc(14px * var(--game-hover-glow-spread, 1)) 0 var(--game-hover-glow-card-size, 34px) color-mix(in srgb, var(--art-glow-middle-right) var(--game-hover-glow-card, 22%), transparent),
+    calc(-10px * var(--game-hover-glow-spread, 1)) calc(14px * var(--game-hover-glow-spread, 1)) var(--game-hover-glow-card-size, 34px) color-mix(in srgb, var(--art-glow-bottom-left) var(--game-hover-glow-card, 22%), transparent),
+    0 calc(16px * var(--game-hover-glow-spread, 1)) var(--game-hover-glow-card-size, 34px) color-mix(in srgb, var(--art-glow-bottom-center) var(--game-hover-glow-card, 22%), transparent),
+    calc(10px * var(--game-hover-glow-spread, 1)) calc(14px * var(--game-hover-glow-spread, 1)) var(--game-hover-glow-card-size, 34px) color-mix(in srgb, var(--art-glow-bottom-right) var(--game-hover-glow-card, 22%), transparent),
+    0 0 0 1px color-mix(in srgb, var(--art-glow-center) var(--game-hover-glow-border, 24%), transparent) !important;
+}

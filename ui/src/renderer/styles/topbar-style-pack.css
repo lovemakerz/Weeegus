@@ -1,0 +1,1051 @@
+/* Weeegus V0.4.86 — pack de topbars distinctes, avec remplacement ciblé des styles 16, 17 et 19, plus deux nouveaux concepts.
+   Cette couche est chargée après les packs génériques afin que la topbar pilote
+   réellement sa géométrie et ses boutons, indépendamment des simples palettes. */
+
+:is(
+  body[data-topbar-style="command-deck"],
+  body[data-topbar-style="floating-island"],
+  body[data-topbar-style="split-console"],
+  body[data-topbar-style="edge-rail"],
+  body[data-topbar-style="skyline-deck"],
+  body[data-topbar-style="capsule-dock"],
+  body[data-topbar-style="hud-brackets"],
+  body[data-topbar-style="carbon-cockpit"],
+  body[data-topbar-style="arcade-marquee"],
+  body[data-topbar-style="glass-ribbon"],
+  body[data-topbar-style="reactor-spine"],
+  body[data-topbar-style="minimal-strip"],
+  body[data-topbar-style="prism-command"],
+  body[data-topbar-style="aero-shelf"],
+  body[data-topbar-style="data-lattice"],
+  body[data-topbar-style="reactor-bays"],
+  body[data-topbar-style="holo-bridge"],
+  body[data-topbar-style="titan-bar"],
+  body[data-topbar-style="signal-matrix"],
+  body[data-topbar-style="lunar-capsule"],
+  body[data-topbar-style="ghost-frame"],
+  body[data-topbar-style="quantum-arc"]
+) .topbar.integrated-titlebar {
+  isolation: isolate;
+  box-sizing: border-box;
+  transition:
+    background .24s var(--ease),
+    border-color .24s var(--ease),
+    box-shadow .24s var(--ease),
+    border-radius .24s var(--ease),
+    margin .24s var(--ease),
+    padding .24s var(--ease);
+}
+
+:is(
+  body[data-topbar-style="command-deck"],
+  body[data-topbar-style="floating-island"],
+  body[data-topbar-style="split-console"],
+  body[data-topbar-style="edge-rail"],
+  body[data-topbar-style="skyline-deck"],
+  body[data-topbar-style="capsule-dock"],
+  body[data-topbar-style="hud-brackets"],
+  body[data-topbar-style="carbon-cockpit"],
+  body[data-topbar-style="arcade-marquee"],
+  body[data-topbar-style="glass-ribbon"],
+  body[data-topbar-style="reactor-spine"],
+  body[data-topbar-style="minimal-strip"],
+  body[data-topbar-style="prism-command"],
+  body[data-topbar-style="aero-shelf"],
+  body[data-topbar-style="data-lattice"],
+  body[data-topbar-style="reactor-bays"],
+  body[data-topbar-style="holo-bridge"],
+  body[data-topbar-style="titan-bar"],
+  body[data-topbar-style="signal-matrix"],
+  body[data-topbar-style="lunar-capsule"],
+  body[data-topbar-style="ghost-frame"],
+  body[data-topbar-style="quantum-arc"]
+) .topbar.integrated-titlebar :is(.search-toggle, .topbar-round-button, .integrated-controls .window-control) {
+  transition:
+    transform .18s var(--ease),
+    color .18s var(--ease),
+    background .18s var(--ease),
+    border-color .18s var(--ease),
+    box-shadow .18s var(--ease),
+    clip-path .18s var(--ease),
+    border-radius .18s var(--ease) !important;
+}
+
+/* 04 — Command deck : console de commande segmentée. */
+body[data-topbar-style="command-deck"] { --topbar-height: 58px; }
+body[data-topbar-style="command-deck"] .topbar.integrated-titlebar {
+  grid-template-columns: auto auto minmax(50px, 1fr) auto auto;
+  gap: .48rem;
+  padding: .48rem .55rem;
+  border: 0;
+  border-bottom: 2px solid rgba(82,191,255,.32);
+  border-radius: 0;
+  background:
+    linear-gradient(90deg, rgba(48,111,168,.16), transparent 22%, transparent 74%, rgba(126,81,198,.15)),
+    linear-gradient(180deg, rgba(23,29,39,.99), rgba(10,13,19,.98)) !important;
+  box-shadow: inset 0 -1px 0 rgba(255,255,255,.06), 0 14px 34px rgba(0,0,0,.26) !important;
+}
+body[data-topbar-style="command-deck"] .topbar.integrated-titlebar::before {
+  left: 0; right: 0; top: auto; bottom: 0; height: 2px;
+  background: linear-gradient(90deg, #35baff, transparent 28%, transparent 70%, #936dff);
+  opacity: .72;
+}
+body[data-topbar-style="command-deck"] .topbar.integrated-titlebar::after { display: none; }
+body[data-topbar-style="command-deck"] .topbar.integrated-titlebar .brand,
+body[data-topbar-style="command-deck"] .topbar.integrated-titlebar .topbar-actions,
+body[data-topbar-style="command-deck"] .topbar.integrated-titlebar .window-controls {
+  min-height: 38px;
+  padding: .2rem .34rem;
+  border: 1px solid rgba(115,197,255,.15);
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(255,255,255,.055), rgba(255,255,255,.018));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.05);
+}
+body[data-topbar-style="command-deck"] .topbar.integrated-titlebar .brand-icon { border-radius: 8px; }
+body[data-topbar-style="command-deck"] .topbar-round-button,
+body[data-topbar-style="command-deck"] .integrated-controls .window-control,
+body[data-topbar-style="command-deck"] .topbar.integrated-titlebar .search-toggle {
+  width: 34px; height: 30px; border-radius: 7px !important;
+  border: 1px solid rgba(100,197,255,.22) !important;
+  background: linear-gradient(180deg, rgba(57,106,152,.26), rgba(17,30,46,.54)) !important;
+}
+body[data-topbar-style="command-deck"] .topbar-round-button:hover,
+body[data-topbar-style="command-deck"] .integrated-controls .window-control:hover,
+body[data-topbar-style="command-deck"] .topbar.integrated-titlebar .search-toggle:hover {
+  transform: translateY(-1px); box-shadow: 0 0 18px rgba(57,184,255,.22) !important;
+}
+
+/* 05 — Floating island : grande capsule flottante. */
+body[data-topbar-style="floating-island"] { --topbar-height: 66px; }
+body[data-topbar-style="floating-island"] .topbar.integrated-titlebar {
+  margin: 8px 14px 0;
+  grid-template-columns: auto auto minmax(20px,1fr) auto auto;
+  gap: .55rem;
+  padding: .48rem .62rem;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 28px;
+  background:
+    radial-gradient(circle at 8% 0%, rgba(86,193,255,.18), transparent 28%),
+    radial-gradient(circle at 92% 100%, rgba(156,98,255,.16), transparent 30%),
+    rgba(20,22,31,.78) !important;
+  backdrop-filter: blur(24px) saturate(1.18);
+  box-shadow: 0 18px 46px rgba(0,0,0,.34), inset 0 1px 0 rgba(255,255,255,.13) !important;
+}
+body[data-topbar-style="floating-island"] .topbar.integrated-titlebar::before,
+body[data-topbar-style="floating-island"] .topbar.integrated-titlebar::after { display: none; }
+body[data-topbar-style="floating-island"] .topbar.integrated-titlebar .brand-icon { width: 34px; height: 34px; border-radius: 50%; }
+body[data-topbar-style="floating-island"] .topbar.integrated-titlebar .search-wrap { height: 38px; }
+body[data-topbar-style="floating-island"] .topbar-round-button,
+body[data-topbar-style="floating-island"] .integrated-controls .window-control,
+body[data-topbar-style="floating-island"] .topbar.integrated-titlebar .search-toggle {
+  width: 34px; height: 34px; border-radius: 50% !important;
+  border: 1px solid rgba(255,255,255,.11) !important;
+  background: rgba(255,255,255,.055) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.10) !important;
+}
+body[data-topbar-style="floating-island"] .integrated-controls { gap: .32rem; }
+body[data-topbar-style="floating-island"] .topbar-round-button:hover,
+body[data-topbar-style="floating-island"] .integrated-controls .window-control:hover { transform: translateY(-2px) scale(1.04); }
+
+/* 06 — Split console : ailes latérales, centre ouvert. */
+body[data-topbar-style="split-console"] { --topbar-height: 60px; }
+body[data-topbar-style="split-console"] .topbar.integrated-titlebar {
+  grid-template-columns: auto auto minmax(90px,1fr) auto auto;
+  gap: .7rem;
+  padding: .45rem .52rem;
+  border: 0;
+  background: linear-gradient(180deg, rgba(10,12,17,.96), rgba(6,8,12,.94)) !important;
+  box-shadow: 0 12px 30px rgba(0,0,0,.24) !important;
+}
+body[data-topbar-style="split-console"] .topbar.integrated-titlebar::before {
+  inset: 6px 46% 6px 46%; height: auto;
+  background: linear-gradient(180deg, transparent, rgba(95,202,255,.28), transparent);
+  opacity: .9;
+}
+body[data-topbar-style="split-console"] .topbar.integrated-titlebar::after { display: none; }
+body[data-topbar-style="split-console"] .topbar.integrated-titlebar .brand,
+body[data-topbar-style="split-console"] .topbar.integrated-titlebar .topbar-actions,
+body[data-topbar-style="split-console"] .topbar.integrated-titlebar .window-controls {
+  min-height: 40px;
+  padding: .24rem .42rem;
+  border-radius: 13px 5px 13px 5px;
+  background: linear-gradient(135deg, rgba(44,58,78,.82), rgba(17,22,31,.82));
+  border: 1px solid rgba(106,181,237,.16);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 8px 22px rgba(0,0,0,.28);
+}
+body[data-topbar-style="split-console"] .topbar.integrated-titlebar .brand { border-radius: 5px 15px 5px 15px; }
+body[data-topbar-style="split-console"] .topbar-round-button,
+body[data-topbar-style="split-console"] .integrated-controls .window-control {
+  width: 32px; height: 30px; border-radius: 6px !important;
+  background: rgba(116,180,230,.09) !important;
+  border-color: rgba(116,180,230,.18) !important;
+}
+body[data-topbar-style="split-console"] .topbar.integrated-titlebar .search-toggle { border-radius: 10px 3px 10px 3px !important; }
+
+/* 07 — Edge rail : bande fine, boutons sans boîtes. */
+body[data-topbar-style="edge-rail"] { --topbar-height: 42px; }
+body[data-topbar-style="edge-rail"] .topbar.integrated-titlebar {
+  grid-template-columns: auto auto minmax(20px,1fr) auto auto;
+  gap: .34rem;
+  padding: .22rem .48rem;
+  border: 0;
+  border-bottom: 1px solid rgba(87,211,255,.38);
+  background: rgba(10,12,16,.94) !important;
+  box-shadow: none !important;
+}
+body[data-topbar-style="edge-rail"] .topbar.integrated-titlebar::before { display: none; }
+body[data-topbar-style="edge-rail"] .topbar.integrated-titlebar::after {
+  left: 0; right: 0; bottom: -1px; height: 1px;
+  background: linear-gradient(90deg, #5ee5ff, transparent 30%, transparent 72%, #a879ff);
+  opacity: .8;
+}
+body[data-topbar-style="edge-rail"] .topbar.integrated-titlebar .brand-icon { width: 24px; height: 24px; border-radius: 5px; }
+body[data-topbar-style="edge-rail"] .topbar.integrated-titlebar .brand-copy strong { font-size: 12px; }
+body[data-topbar-style="edge-rail"] .topbar.integrated-titlebar .brand-copy small { font-size: 12px; }
+body[data-topbar-style="edge-rail"] .topbar-round-button,
+body[data-topbar-style="edge-rail"] .integrated-controls .window-control,
+body[data-topbar-style="edge-rail"] .topbar.integrated-titlebar .search-toggle {
+  width: 28px; height: 26px; border: 0 !important; border-radius: 0 !important;
+  background: transparent !important; box-shadow: inset 0 -1px 0 rgba(255,255,255,.12) !important;
+}
+body[data-topbar-style="edge-rail"] .topbar-round-button:hover,
+body[data-topbar-style="edge-rail"] .integrated-controls .window-control:hover,
+body[data-topbar-style="edge-rail"] .topbar.integrated-titlebar .search-toggle:hover {
+  transform: none; color: #70e7ff !important; box-shadow: inset 0 -2px 0 #70e7ff !important;
+}
+
+/* 08 — Skyline deck : passerelle aérienne à deux niveaux et commandes biseautées. */
+body[data-topbar-style="skyline-deck"] { --topbar-height: 66px; }
+body[data-topbar-style="skyline-deck"] .topbar.integrated-titlebar {
+  grid-template-columns: auto minmax(32px, 240px) minmax(64px, 1fr) auto auto;
+  align-items: center;
+  gap: .52rem;
+  margin: .34rem .7rem 0;
+  padding: .48rem .62rem .42rem;
+  border: 1px solid rgba(92, 203, 255, .20);
+  border-bottom-color: rgba(92, 203, 255, .38);
+  border-radius: 18px 18px 8px 8px;
+  background:
+    linear-gradient(90deg, rgba(62, 154, 214, .12), transparent 30%, transparent 70%, rgba(123, 89, 214, .12)),
+    linear-gradient(180deg, rgba(25, 34, 48, .96), rgba(8, 12, 20, .97)) !important;
+  box-shadow:
+    0 18px 38px rgba(0,0,0,.34),
+    0 0 26px rgba(66, 190, 255, .08),
+    inset 0 1px 0 rgba(255,255,255,.10) !important;
+}
+body[data-topbar-style="skyline-deck"] .topbar.integrated-titlebar::before {
+  left: 12%; right: 12%; top: 5px; height: 1px;
+  background: linear-gradient(90deg, transparent, #65dcff 24%, #9c7cff 76%, transparent);
+  box-shadow: 0 0 14px rgba(101,220,255,.34);
+  opacity: .78;
+}
+body[data-topbar-style="skyline-deck"] .topbar.integrated-titlebar::after {
+  left: 22%; right: 22%; bottom: 3px; height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, rgba(92,203,255,.55), rgba(164,111,255,.44), transparent);
+  opacity: .74;
+}
+body[data-topbar-style="skyline-deck"] .topbar.integrated-titlebar .brand {
+  align-self: stretch;
+  padding: .22rem .68rem .22rem .34rem;
+  border-right: 1px solid rgba(102,204,255,.18);
+  clip-path: polygon(0 0, 92% 0, 100% 50%, 92% 100%, 0 100%);
+  background: linear-gradient(90deg, rgba(72,153,211,.22), rgba(15,25,38,.58));
+}
+body[data-topbar-style="skyline-deck"] .topbar.integrated-titlebar .brand-icon {
+  width: 31px; height: 31px; border-radius: 8px;
+  box-shadow: 0 0 20px rgba(83,205,255,.18);
+}
+body[data-topbar-style="skyline-deck"] .topbar.integrated-titlebar .search-wrap {
+  justify-self: start;
+  border-radius: 8px 16px 16px 8px;
+  border-color: rgba(92,203,255,.20);
+  background: linear-gradient(180deg, rgba(72,132,176,.11), rgba(7,15,24,.62));
+}
+body[data-topbar-style="skyline-deck"] .topbar-round-button,
+body[data-topbar-style="skyline-deck"] .integrated-controls .window-control,
+body[data-topbar-style="skyline-deck"] .topbar.integrated-titlebar .search-toggle {
+  width: 35px; height: 31px;
+  border-radius: 0 !important;
+  clip-path: polygon(16% 0, 100% 0, 84% 100%, 0 100%);
+  border: 1px solid rgba(105,207,255,.22) !important;
+  background: linear-gradient(180deg, rgba(75,146,196,.20), rgba(12,23,35,.82)) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.09), 0 7px 16px rgba(0,0,0,.22) !important;
+}
+body[data-topbar-style="skyline-deck"] .topbar-round-button:hover,
+body[data-topbar-style="skyline-deck"] .integrated-controls .window-control:hover,
+body[data-topbar-style="skyline-deck"] .topbar.integrated-titlebar .search-toggle:hover {
+  transform: translateY(-2px);
+  color: #c8f5ff !important;
+  background: linear-gradient(180deg, rgba(88,190,245,.30), rgba(17,34,49,.90)) !important;
+  box-shadow: 0 0 18px rgba(91,209,255,.18), inset 0 1px 0 rgba(255,255,255,.14) !important;
+}
+
+/* 09 — Capsule dock : chaque groupe est une capsule autonome. */
+body[data-topbar-style="capsule-dock"] { --topbar-height: 62px; }
+body[data-topbar-style="capsule-dock"] .topbar.integrated-titlebar {
+  grid-template-columns: auto auto minmax(28px,1fr) auto auto;
+  gap: .46rem;
+  padding: .46rem .58rem;
+  border: 0;
+  background: rgba(10,12,17,.92) !important;
+  box-shadow: inset 0 -1px 0 rgba(255,255,255,.05), 0 14px 36px rgba(0,0,0,.24) !important;
+}
+body[data-topbar-style="capsule-dock"] .topbar.integrated-titlebar::before,
+body[data-topbar-style="capsule-dock"] .topbar.integrated-titlebar::after { display: none; }
+body[data-topbar-style="capsule-dock"] .topbar.integrated-titlebar :is(.brand,.search-wrap,.topbar-actions,.window-controls) {
+  min-height: 38px;
+  border-radius: 999px !important;
+  border: 1px solid rgba(255,255,255,.10);
+  background: linear-gradient(180deg, rgba(255,255,255,.075), rgba(255,255,255,.025));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.09), 0 8px 20px rgba(0,0,0,.20);
+}
+body[data-topbar-style="capsule-dock"] .topbar.integrated-titlebar .brand { padding: .18rem .7rem .18rem .26rem; }
+body[data-topbar-style="capsule-dock"] .topbar.integrated-titlebar .search-wrap { padding: 0 !important; }
+body[data-topbar-style="capsule-dock"] .topbar.integrated-titlebar .topbar-actions,
+body[data-topbar-style="capsule-dock"] .topbar.integrated-titlebar .window-controls { padding: .18rem .28rem; }
+body[data-topbar-style="capsule-dock"] .topbar-round-button,
+body[data-topbar-style="capsule-dock"] .integrated-controls .window-control,
+body[data-topbar-style="capsule-dock"] .topbar.integrated-titlebar .search-toggle {
+  border-radius: 999px !important; border-color: transparent !important; background: rgba(255,255,255,.045) !important;
+}
+
+/* 10 — HUD brackets : cadre de visée et commandes angulaires. */
+body[data-topbar-style="hud-brackets"] { --topbar-height: 56px; }
+body[data-topbar-style="hud-brackets"] .topbar.integrated-titlebar {
+  margin: 5px 9px 0;
+  grid-template-columns: auto auto minmax(30px,1fr) auto auto;
+  gap: .55rem;
+  padding: .48rem .72rem;
+  border: 0;
+  background: rgba(7,14,18,.88) !important;
+  box-shadow: inset 0 0 0 1px rgba(69,230,255,.08), 0 14px 34px rgba(0,0,0,.28) !important;
+}
+body[data-topbar-style="hud-brackets"] .topbar.integrated-titlebar::before {
+  inset: 0; height: auto;
+  background:
+    linear-gradient(#51e9ff,#51e9ff) left top/24px 2px no-repeat,
+    linear-gradient(#51e9ff,#51e9ff) left top/2px 18px no-repeat,
+    linear-gradient(#51e9ff,#51e9ff) right top/24px 2px no-repeat,
+    linear-gradient(#51e9ff,#51e9ff) right top/2px 18px no-repeat,
+    linear-gradient(#51e9ff,#51e9ff) left bottom/24px 2px no-repeat,
+    linear-gradient(#51e9ff,#51e9ff) left bottom/2px 18px no-repeat,
+    linear-gradient(#51e9ff,#51e9ff) right bottom/24px 2px no-repeat,
+    linear-gradient(#51e9ff,#51e9ff) right bottom/2px 18px no-repeat;
+  opacity: .72;
+}
+body[data-topbar-style="hud-brackets"] .topbar.integrated-titlebar::after { display: none; }
+body[data-topbar-style="hud-brackets"] .topbar.integrated-titlebar .brand-icon { border-radius: 2px; box-shadow: 0 0 18px rgba(81,233,255,.18); }
+body[data-topbar-style="hud-brackets"] .topbar-round-button,
+body[data-topbar-style="hud-brackets"] .integrated-controls .window-control,
+body[data-topbar-style="hud-brackets"] .topbar.integrated-titlebar .search-toggle {
+  border-radius: 2px !important; border: 1px solid rgba(81,233,255,.26) !important;
+  background: linear-gradient(135deg, rgba(81,233,255,.10), rgba(7,18,24,.78)) !important;
+  box-shadow: inset 4px 0 0 rgba(81,233,255,.10) !important;
+}
+body[data-topbar-style="hud-brackets"] .topbar-round-button:hover,
+body[data-topbar-style="hud-brackets"] .integrated-controls .window-control:hover { color: #73efff !important; box-shadow: inset 0 0 0 1px rgba(81,233,255,.34), 0 0 18px rgba(81,233,255,.18) !important; }
+
+/* 11 — Carbon cockpit : carbone sombre et boutons mécaniques. */
+body[data-topbar-style="carbon-cockpit"] { --topbar-height: 60px; }
+body[data-topbar-style="carbon-cockpit"] .topbar.integrated-titlebar {
+  grid-template-columns: auto auto minmax(40px,1fr) auto auto;
+  gap: .52rem;
+  padding: .46rem .58rem;
+  border: 0;
+  border-bottom: 1px solid rgba(255,255,255,.10);
+  background:
+    repeating-linear-gradient(135deg, rgba(255,255,255,.018) 0 2px, transparent 2px 6px),
+    linear-gradient(180deg, #252a31, #101318) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.09), inset 0 -3px 0 rgba(0,0,0,.42), 0 14px 32px rgba(0,0,0,.28) !important;
+}
+body[data-topbar-style="carbon-cockpit"] .topbar.integrated-titlebar::before { left: 12%; right: 12%; top: 0; background: linear-gradient(90deg, transparent,#7e8996,transparent); opacity: .28; }
+body[data-topbar-style="carbon-cockpit"] .topbar.integrated-titlebar::after { display: none; }
+body[data-topbar-style="carbon-cockpit"] .topbar.integrated-titlebar .brand-icon { border-radius: 6px; border-color: rgba(210,220,230,.16); }
+body[data-topbar-style="carbon-cockpit"] .topbar-round-button,
+body[data-topbar-style="carbon-cockpit"] .integrated-controls .window-control,
+body[data-topbar-style="carbon-cockpit"] .topbar.integrated-titlebar .search-toggle {
+  width: 34px; height: 31px; border-radius: 5px !important;
+  border: 1px solid rgba(212,222,232,.13) !important;
+  background: linear-gradient(180deg, #343b44, #171b20) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12), inset 0 -2px 0 rgba(0,0,0,.38), 0 5px 10px rgba(0,0,0,.22) !important;
+}
+body[data-topbar-style="carbon-cockpit"] .topbar-round-button:active,
+body[data-topbar-style="carbon-cockpit"] .integrated-controls .window-control:active { transform: translateY(1px); box-shadow: inset 0 2px 4px rgba(0,0,0,.34) !important; }
+
+/* 12 — Arcade marquee : enseigne gamer massive. */
+body[data-topbar-style="arcade-marquee"] { --topbar-height: 64px; }
+body[data-topbar-style="arcade-marquee"] .topbar.integrated-titlebar {
+  grid-template-columns: auto auto minmax(30px,1fr) auto auto;
+  gap: .5rem;
+  padding: .5rem .62rem;
+  border: 0;
+  border-bottom: 4px solid #24d9ff;
+  background:
+    linear-gradient(90deg, rgba(255,53,170,.22), transparent 34%, transparent 66%, rgba(35,219,255,.22)),
+    linear-gradient(180deg, #25143b, #0c1222) !important;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.07), 0 16px 38px rgba(0,0,0,.34), 0 3px 18px rgba(36,217,255,.18) !important;
+}
+body[data-topbar-style="arcade-marquee"] .topbar.integrated-titlebar::before { left: 0; right: 0; top: 0; height: 3px; background: linear-gradient(90deg,#ff45b2,#ffd65d,#34e7ff); opacity: .9; }
+body[data-topbar-style="arcade-marquee"] .topbar.integrated-titlebar::after { display: none; }
+body[data-topbar-style="arcade-marquee"] .topbar.integrated-titlebar .brand-copy strong { color: #fff !important; text-shadow: 2px 2px 0 rgba(255,58,180,.42), -2px -1px 0 rgba(44,219,255,.32); letter-spacing: .05em; }
+body[data-topbar-style="arcade-marquee"] .topbar.integrated-titlebar .brand-icon { border-radius: 4px; box-shadow: 0 0 18px rgba(255,66,184,.26); }
+body[data-topbar-style="arcade-marquee"] .topbar-round-button,
+body[data-topbar-style="arcade-marquee"] .integrated-controls .window-control,
+body[data-topbar-style="arcade-marquee"] .topbar.integrated-titlebar .search-toggle {
+  border-radius: 4px !important; border: 2px solid rgba(255,255,255,.14) !important;
+  background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,74,176,.20)) !important;
+  box-shadow: 0 3px 0 rgba(0,0,0,.36), 0 0 14px rgba(255,64,184,.12) !important;
+}
+body[data-topbar-style="arcade-marquee"] .topbar-round-button:hover,
+body[data-topbar-style="arcade-marquee"] .integrated-controls .window-control:hover { transform: translateY(-2px) scale(1.04); filter: saturate(1.25); }
+
+/* 13 — Glass ribbon : ruban verre très léger. */
+body[data-topbar-style="glass-ribbon"] { --topbar-height: 58px; }
+body[data-topbar-style="glass-ribbon"] .topbar.integrated-titlebar {
+  margin: 5px 7px 0;
+  grid-template-columns: auto auto minmax(40px,1fr) auto auto;
+  gap: .5rem;
+  padding: .44rem .56rem;
+  border: 1px solid rgba(255,255,255,.10);
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(255,255,255,.075), rgba(255,255,255,.022)) !important;
+  backdrop-filter: blur(26px) saturate(1.20);
+  box-shadow: 0 16px 38px rgba(0,0,0,.26), inset 0 1px 0 rgba(255,255,255,.15) !important;
+}
+body[data-topbar-style="glass-ribbon"] .topbar.integrated-titlebar::before { inset: 0 18%; height: 1px; background: linear-gradient(90deg,transparent,rgba(255,255,255,.52),transparent); opacity: .55; }
+body[data-topbar-style="glass-ribbon"] .topbar.integrated-titlebar::after { display: none; }
+body[data-topbar-style="glass-ribbon"] .topbar.integrated-titlebar .brand-icon { border-radius: 12px; background: rgba(255,255,255,.10); }
+body[data-topbar-style="glass-ribbon"] .topbar-round-button,
+body[data-topbar-style="glass-ribbon"] .integrated-controls .window-control,
+body[data-topbar-style="glass-ribbon"] .topbar.integrated-titlebar .search-toggle {
+  border-radius: 12px !important; border: 1px solid rgba(255,255,255,.12) !important;
+  background: linear-gradient(180deg, rgba(255,255,255,.11), rgba(255,255,255,.035)) !important;
+  backdrop-filter: blur(12px); box-shadow: inset 0 1px 0 rgba(255,255,255,.14) !important;
+}
+
+/* 14 — Reactor spine : axe lumineux central. */
+body[data-topbar-style="reactor-spine"] { --topbar-height: 60px; }
+body[data-topbar-style="reactor-spine"] .topbar.integrated-titlebar {
+  grid-template-columns: auto auto minmax(80px,1fr) auto auto;
+  gap: .55rem;
+  padding: .48rem .62rem;
+  border: 0;
+  background: linear-gradient(180deg, rgba(18,22,30,.98), rgba(7,10,15,.98)) !important;
+  box-shadow: inset 0 -1px 0 rgba(255,255,255,.05), 0 15px 34px rgba(0,0,0,.30) !important;
+}
+body[data-topbar-style="reactor-spine"] .topbar.integrated-titlebar::before {
+  left: 50%; top: 7px; bottom: 7px; width: 2px; height: auto;
+  background: linear-gradient(180deg, transparent,#62e6ff,#986eff,transparent);
+  box-shadow: 0 0 18px rgba(98,230,255,.42); opacity: .9;
+}
+body[data-topbar-style="reactor-spine"] .topbar.integrated-titlebar::after { display: none; }
+body[data-topbar-style="reactor-spine"] .topbar.integrated-titlebar .brand,
+body[data-topbar-style="reactor-spine"] .topbar.integrated-titlebar .topbar-actions,
+body[data-topbar-style="reactor-spine"] .topbar.integrated-titlebar .window-controls { background: rgba(255,255,255,.035); border-radius: 12px; padding: .2rem .34rem; }
+body[data-topbar-style="reactor-spine"] .topbar-round-button,
+body[data-topbar-style="reactor-spine"] .integrated-controls .window-control {
+  border-radius: 50% !important; border-color: rgba(101,225,255,.22) !important;
+  background: radial-gradient(circle, rgba(101,225,255,.14), rgba(20,27,38,.76) 68%) !important;
+  box-shadow: 0 0 14px rgba(101,225,255,.12), inset 0 0 0 1px rgba(255,255,255,.04) !important;
+}
+
+/* 15 — Minimal strip : ultra plat et discret. */
+body[data-topbar-style="minimal-strip"] { --topbar-height: 40px; }
+body[data-topbar-style="minimal-strip"] .topbar.integrated-titlebar {
+  grid-template-columns: auto auto minmax(20px,1fr) auto auto;
+  gap: .28rem;
+  padding: .18rem .42rem;
+  border: 0;
+  border-bottom: 1px solid rgba(255,255,255,.065);
+  background: #111318 !important;
+  box-shadow: none !important;
+}
+body[data-topbar-style="minimal-strip"] .topbar.integrated-titlebar::before,
+body[data-topbar-style="minimal-strip"] .topbar.integrated-titlebar::after { display: none; }
+body[data-topbar-style="minimal-strip"] .topbar.integrated-titlebar .brand-icon { width: 22px; height: 22px; border-radius: 4px; box-shadow: none; }
+body[data-topbar-style="minimal-strip"] .topbar.integrated-titlebar .brand-copy strong { font-size: 12px; color: rgba(255,255,255,.84) !important; }
+body[data-topbar-style="minimal-strip"] .topbar.integrated-titlebar .brand-copy small { display: none; }
+body[data-topbar-style="minimal-strip"] .topbar-round-button,
+body[data-topbar-style="minimal-strip"] .integrated-controls .window-control,
+body[data-topbar-style="minimal-strip"] .topbar.integrated-titlebar .search-toggle {
+  width: 27px; height: 25px; border: 0 !important; border-radius: 4px !important;
+  background: transparent !important; box-shadow: none !important; color: rgba(255,255,255,.58) !important;
+}
+body[data-topbar-style="minimal-strip"] .topbar-round-button:hover,
+body[data-topbar-style="minimal-strip"] .integrated-controls .window-control:hover,
+body[data-topbar-style="minimal-strip"] .topbar.integrated-titlebar .search-toggle:hover { transform: none; background: rgba(255,255,255,.055) !important; color: white !important; }
+
+/* 16 — Prism command : console prismatique asymétrique et commandes hexagonales. */
+body[data-topbar-style="prism-command"] { --topbar-height: 68px; }
+body[data-topbar-style="prism-command"] .topbar.integrated-titlebar {
+  margin: 5px 9px 0;
+  grid-template-columns: auto minmax(56px, 270px) minmax(42px, 1fr) auto auto;
+  gap: .46rem;
+  padding: .5rem .66rem;
+  border: 1px solid rgba(121,222,255,.22);
+  border-radius: 12px;
+  clip-path: polygon(10px 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px), 0 10px);
+  background:
+    linear-gradient(118deg, rgba(55,219,255,.13), transparent 28%, transparent 61%, rgba(238,88,213,.11)),
+    linear-gradient(180deg, rgba(22,27,39,.98), rgba(8,11,18,.98)) !important;
+  box-shadow: 0 18px 42px rgba(0,0,0,.34), inset 0 1px 0 rgba(255,255,255,.10), inset 0 -2px 0 rgba(116,213,255,.10) !important;
+}
+body[data-topbar-style="prism-command"] .topbar.integrated-titlebar::before {
+  left: 20%; right: 17%; top: 0; height: 2px;
+  background: linear-gradient(90deg, transparent, #52ddff, #c96fff, #ff7fbc, transparent);
+  box-shadow: 0 0 18px rgba(107,218,255,.30);
+  opacity: .92;
+}
+body[data-topbar-style="prism-command"] .topbar.integrated-titlebar::after {
+  left: 47%; top: 8px; bottom: 8px; width: 1px; height: auto;
+  background: linear-gradient(180deg, transparent, rgba(131,223,255,.48), rgba(221,99,255,.32), transparent);
+  opacity: .72;
+}
+body[data-topbar-style="prism-command"] .topbar.integrated-titlebar .brand {
+  padding: .24rem .62rem .24rem .28rem;
+  border: 1px solid rgba(87,215,255,.18);
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 10px) 100%, 0 100%, 0 8px);
+  background: linear-gradient(110deg, rgba(62,210,255,.13), rgba(255,255,255,.025));
+}
+body[data-topbar-style="prism-command"] .topbar.integrated-titlebar .brand-icon {
+  border-radius: 6px;
+  transform: rotate(-3deg);
+  box-shadow: 0 0 18px rgba(75,211,255,.24);
+}
+body[data-topbar-style="prism-command"] .topbar.integrated-titlebar .search-wrap {
+  height: 38px;
+  border-radius: 0;
+  clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+  border-color: rgba(181,120,255,.20);
+  background: linear-gradient(120deg, rgba(62,203,255,.10), rgba(190,91,255,.10)) !important;
+}
+body[data-topbar-style="prism-command"] .topbar.integrated-titlebar .topbar-actions,
+body[data-topbar-style="prism-command"] .topbar.integrated-titlebar .window-controls {
+  gap: .28rem;
+  padding: .22rem .3rem;
+  border: 1px solid rgba(222,105,255,.15);
+  border-radius: 8px;
+  background: rgba(255,255,255,.025);
+}
+body[data-topbar-style="prism-command"] .topbar-round-button,
+body[data-topbar-style="prism-command"] .integrated-controls .window-control,
+body[data-topbar-style="prism-command"] .topbar.integrated-titlebar .search-toggle {
+  width: 34px; height: 32px;
+  border-radius: 0 !important;
+  clip-path: polygon(7px 0, calc(100% - 7px) 0, 100% 50%, calc(100% - 7px) 100%, 7px 100%, 0 50%);
+  border: 1px solid rgba(127,220,255,.24) !important;
+  background: linear-gradient(145deg, rgba(77,211,255,.16), rgba(184,90,255,.12)) !important;
+  color: #ddf8ff !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12) !important;
+}
+body[data-topbar-style="prism-command"] .topbar-round-button:hover,
+body[data-topbar-style="prism-command"] .integrated-controls .window-control:hover,
+body[data-topbar-style="prism-command"] .topbar.integrated-titlebar .search-toggle:hover {
+  transform: translateY(-1px) scale(1.035);
+  border-color: rgba(225,146,255,.42) !important;
+  background: linear-gradient(145deg, rgba(74,222,255,.26), rgba(224,98,255,.22)) !important;
+  box-shadow: 0 0 18px rgba(106,218,255,.20), 0 0 22px rgba(221,95,255,.12) !important;
+}
+
+/* 17 — Aero shelf : tablette aérienne suspendue avec commandes rondes et contrôles carrés. */
+body[data-topbar-style="aero-shelf"] { --topbar-height: 64px; }
+body[data-topbar-style="aero-shelf"] .topbar.integrated-titlebar {
+  margin: 9px 18px 0;
+  grid-template-columns: auto minmax(48px, 250px) minmax(32px, 1fr) auto auto;
+  gap: .52rem;
+  padding: .34rem .56rem .48rem;
+  border: 0;
+  border-bottom: 2px solid rgba(111,211,255,.22);
+  border-radius: 18px 18px 26px 26px;
+  background:
+    linear-gradient(180deg, rgba(38,49,67,.92), rgba(13,18,28,.88)) !important;
+  backdrop-filter: blur(22px) saturate(1.08);
+  box-shadow: 0 18px 42px rgba(0,0,0,.32), 0 5px 0 rgba(87,183,255,.035), inset 0 1px 0 rgba(255,255,255,.11) !important;
+}
+body[data-topbar-style="aero-shelf"] .topbar.integrated-titlebar::before {
+  left: 9%; right: 9%; bottom: -3px; top: auto; height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, rgba(108,216,255,.72), rgba(151,129,255,.60), transparent);
+  box-shadow: 0 0 20px rgba(91,200,255,.26);
+  opacity: .78;
+}
+body[data-topbar-style="aero-shelf"] .topbar.integrated-titlebar::after { display: none; }
+body[data-topbar-style="aero-shelf"] .topbar.integrated-titlebar .brand {
+  align-self: stretch;
+  padding: .18rem .66rem .18rem .22rem;
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(255,255,255,.075), rgba(255,255,255,.025));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.08);
+}
+body[data-topbar-style="aero-shelf"] .topbar.integrated-titlebar .brand-icon {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  box-shadow: 0 8px 18px rgba(0,0,0,.24), 0 0 18px rgba(105,205,255,.16);
+}
+body[data-topbar-style="aero-shelf"] .topbar.integrated-titlebar .search-wrap {
+  height: 34px;
+  border-radius: 999px;
+  border-color: rgba(135,207,255,.14);
+  background: rgba(4,9,17,.36) !important;
+  box-shadow: inset 0 3px 10px rgba(0,0,0,.24) !important;
+}
+body[data-topbar-style="aero-shelf"] .topbar.integrated-titlebar .topbar-actions {
+  gap: .34rem;
+  padding: .14rem .3rem;
+  border-radius: 999px;
+  background: rgba(255,255,255,.035);
+}
+body[data-topbar-style="aero-shelf"] .topbar.integrated-titlebar .window-controls {
+  gap: .18rem;
+  padding: .16rem .22rem;
+  border-radius: 9px;
+  background: rgba(0,0,0,.18);
+}
+body[data-topbar-style="aero-shelf"] .topbar-round-button,
+body[data-topbar-style="aero-shelf"] .topbar.integrated-titlebar .search-toggle {
+  width: 32px; height: 32px;
+  border-radius: 50% !important;
+  border: 1px solid rgba(150,218,255,.17) !important;
+  background: linear-gradient(180deg, rgba(126,205,255,.12), rgba(42,69,101,.16)) !important;
+  box-shadow: 0 7px 16px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.12) !important;
+}
+body[data-topbar-style="aero-shelf"] .integrated-controls .window-control {
+  width: 29px; height: 28px;
+  border-radius: 6px !important;
+  border: 0 !important;
+  background: rgba(255,255,255,.04) !important;
+  box-shadow: none !important;
+}
+body[data-topbar-style="aero-shelf"] .topbar-round-button:hover,
+body[data-topbar-style="aero-shelf"] .topbar.integrated-titlebar .search-toggle:hover {
+  transform: translateY(-2px);
+  background: linear-gradient(180deg, rgba(139,222,255,.22), rgba(85,99,166,.19)) !important;
+  box-shadow: 0 10px 20px rgba(0,0,0,.22), 0 0 18px rgba(93,205,255,.18) !important;
+}
+body[data-topbar-style="aero-shelf"] .integrated-controls .window-control:hover {
+  transform: none;
+  background: rgba(255,255,255,.10) !important;
+}
+
+/* 18 — Data lattice : grille télémétrique fine et commandes à coins coupés. */
+body[data-topbar-style="data-lattice"] { --topbar-height: 58px; }
+body[data-topbar-style="data-lattice"] .topbar.integrated-titlebar {
+  grid-template-columns: auto minmax(32px, 230px) minmax(40px, 1fr) auto auto;
+  gap: .44rem;
+  padding: .38rem .58rem;
+  border: 1px solid rgba(93,225,206,.13);
+  border-left: 0;
+  border-right: 0;
+  border-radius: 0;
+  background:
+    linear-gradient(rgba(83,220,202,.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(83,220,202,.035) 1px, transparent 1px),
+    linear-gradient(180deg, rgba(12,22,26,.98), rgba(6,12,16,.98)) !important;
+  background-size: 18px 18px, 18px 18px, auto !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.045), inset 0 -1px 0 rgba(83,220,202,.12) !important;
+}
+body[data-topbar-style="data-lattice"] .topbar.integrated-titlebar::before {
+  left: 0; right: 0; top: 0; height: 2px;
+  background: repeating-linear-gradient(90deg, #58e0c8 0 28px, transparent 28px 44px);
+  opacity: .34;
+}
+body[data-topbar-style="data-lattice"] .topbar.integrated-titlebar::after {
+  right: 10px; left: auto; top: 8px; bottom: 8px; width: 3px; height: auto;
+  background: linear-gradient(180deg, #59dfca, transparent 42%, #57a8ff);
+  opacity: .58;
+}
+body[data-topbar-style="data-lattice"] .topbar.integrated-titlebar .brand {
+  padding-right: .58rem;
+  border-right: 1px dashed rgba(84,221,203,.18);
+}
+body[data-topbar-style="data-lattice"] .topbar.integrated-titlebar .brand-icon {
+  width: 28px; height: 28px; border-radius: 3px;
+  border: 1px solid rgba(85,225,205,.24);
+  box-shadow: 0 0 16px rgba(85,225,205,.12);
+}
+body[data-topbar-style="data-lattice"] .topbar.integrated-titlebar .brand-copy strong {
+  color: #a6fff1 !important;
+  letter-spacing: .05em;
+}
+body[data-topbar-style="data-lattice"] .topbar.integrated-titlebar .search-wrap {
+  border-radius: 3px;
+  border-style: dashed;
+  border-color: rgba(83,222,203,.20);
+  background: rgba(6,17,20,.72);
+}
+body[data-topbar-style="data-lattice"] .topbar-round-button,
+body[data-topbar-style="data-lattice"] .integrated-controls .window-control,
+body[data-topbar-style="data-lattice"] .topbar.integrated-titlebar .search-toggle {
+  width: 31px; height: 29px;
+  border-radius: 0 !important;
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+  border: 1px solid rgba(83,222,203,.20) !important;
+  background: linear-gradient(180deg, rgba(83,222,203,.09), rgba(6,17,20,.76)) !important;
+  color: #9ff8eb !important;
+  box-shadow: inset 3px 0 0 rgba(83,222,203,.09) !important;
+}
+body[data-topbar-style="data-lattice"] .topbar-round-button:hover,
+body[data-topbar-style="data-lattice"] .integrated-controls .window-control:hover,
+body[data-topbar-style="data-lattice"] .topbar.integrated-titlebar .search-toggle:hover {
+  transform: translateY(-1px);
+  color: white !important;
+  border-color: rgba(99,240,218,.38) !important;
+  background: linear-gradient(180deg, rgba(83,222,203,.18), rgba(13,30,35,.88)) !important;
+  box-shadow: 0 0 16px rgba(83,222,203,.14), inset 3px 0 0 rgba(83,222,203,.16) !important;
+}
+
+/* 19 — Reactor bays : baies mécaniques séparées et commandes octogonales. */
+body[data-topbar-style="reactor-bays"] { --topbar-height: 72px; }
+body[data-topbar-style="reactor-bays"] .topbar.integrated-titlebar {
+  grid-template-columns: auto minmax(54px, 270px) minmax(70px, 1fr) auto auto;
+  gap: .32rem;
+  padding: .58rem .62rem;
+  border: 0;
+  border-radius: 0;
+  background:
+    linear-gradient(90deg, rgba(255,135,57,.10), transparent 24%, transparent 74%, rgba(69,190,255,.10)),
+    linear-gradient(180deg, #171b23, #080a0f) !important;
+  box-shadow: inset 0 -2px 0 rgba(255,255,255,.055), 0 18px 42px rgba(0,0,0,.34) !important;
+}
+body[data-topbar-style="reactor-bays"] .topbar.integrated-titlebar::before {
+  left: 0; right: 0; bottom: 0; top: auto; height: 3px;
+  background: linear-gradient(90deg, #ff8a3d 0 20%, transparent 20% 78%, #42c9ff 78% 100%);
+  opacity: .68;
+}
+body[data-topbar-style="reactor-bays"] .topbar.integrated-titlebar::after {
+  left: 50%; top: 8px; bottom: 8px; width: 2px; height: auto;
+  background: linear-gradient(180deg, transparent, #ffb44f 38%, #6cd8ff 62%, transparent);
+  box-shadow: 0 0 18px rgba(255,169,67,.18), 0 0 22px rgba(75,199,255,.16);
+  opacity: .72;
+}
+body[data-topbar-style="reactor-bays"] .topbar.integrated-titlebar .brand,
+body[data-topbar-style="reactor-bays"] .topbar.integrated-titlebar .search-wrap,
+body[data-topbar-style="reactor-bays"] .topbar.integrated-titlebar .topbar-actions,
+body[data-topbar-style="reactor-bays"] .topbar.integrated-titlebar .window-controls {
+  min-height: 42px;
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 4px;
+  background: linear-gradient(180deg, rgba(255,255,255,.055), rgba(255,255,255,.012));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.055), inset 4px 0 0 rgba(255,138,55,.08);
+}
+body[data-topbar-style="reactor-bays"] .topbar.integrated-titlebar .brand { padding: .24rem .62rem .24rem .28rem; }
+body[data-topbar-style="reactor-bays"] .topbar.integrated-titlebar .search-wrap {
+  height: 42px;
+  border-color: rgba(255,179,74,.13);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.05), inset 0 -4px 0 rgba(255,153,55,.06) !important;
+}
+body[data-topbar-style="reactor-bays"] .topbar.integrated-titlebar .topbar-actions,
+body[data-topbar-style="reactor-bays"] .topbar.integrated-titlebar .window-controls { padding: .22rem .3rem; gap: .22rem; }
+body[data-topbar-style="reactor-bays"] .topbar.integrated-titlebar .window-controls {
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.055), inset -4px 0 0 rgba(62,195,255,.08);
+}
+body[data-topbar-style="reactor-bays"] .topbar.integrated-titlebar .brand-icon {
+  border-radius: 4px;
+  border: 1px solid rgba(255,171,79,.18);
+  box-shadow: 0 0 16px rgba(255,143,53,.14);
+}
+body[data-topbar-style="reactor-bays"] .topbar-round-button,
+body[data-topbar-style="reactor-bays"] .integrated-controls .window-control,
+body[data-topbar-style="reactor-bays"] .topbar.integrated-titlebar .search-toggle {
+  width: 34px; height: 32px;
+  border-radius: 0 !important;
+  clip-path: polygon(7px 0, calc(100% - 7px) 0, 100% 7px, 100% calc(100% - 7px), calc(100% - 7px) 100%, 7px 100%, 0 calc(100% - 7px), 0 7px);
+  border: 1px solid rgba(255,171,82,.20) !important;
+  background: linear-gradient(180deg, rgba(255,144,62,.13), rgba(46,26,19,.40)) !important;
+  color: #ffe1bd !important;
+}
+body[data-topbar-style="reactor-bays"] .integrated-controls .window-control {
+  border-color: rgba(91,202,255,.18) !important;
+  background: linear-gradient(180deg, rgba(78,188,255,.12), rgba(16,35,48,.42)) !important;
+  color: #cdecff !important;
+}
+body[data-topbar-style="reactor-bays"] .topbar-round-button:hover,
+body[data-topbar-style="reactor-bays"] .topbar.integrated-titlebar .search-toggle:hover {
+  transform: translateY(-1px);
+  background: linear-gradient(180deg, rgba(255,171,73,.25), rgba(61,30,16,.54)) !important;
+  box-shadow: 0 0 18px rgba(255,145,54,.18) !important;
+}
+body[data-topbar-style="reactor-bays"] .integrated-controls .window-control:hover {
+  transform: translateY(-1px);
+  background: linear-gradient(180deg, rgba(75,204,255,.22), rgba(13,45,62,.55)) !important;
+  box-shadow: 0 0 16px rgba(70,198,255,.15) !important;
+}
+
+/* 20 — Holo bridge : pont holographique irisé. */
+body[data-topbar-style="holo-bridge"] { --topbar-height: 62px; }
+body[data-topbar-style="holo-bridge"] .topbar.integrated-titlebar {
+  margin: 6px 10px 0;
+  grid-template-columns: auto auto minmax(30px,1fr) auto auto;
+  gap: .52rem; padding: .46rem .62rem;
+  border: 1px solid rgba(160,225,255,.18); border-radius: 18px;
+  background:
+    linear-gradient(115deg, rgba(68,216,255,.10), rgba(166,111,255,.09) 35%, rgba(255,115,190,.08) 68%, rgba(255,221,116,.08)),
+    rgba(13,17,25,.86) !important;
+  backdrop-filter: blur(22px) saturate(1.28);
+  box-shadow: 0 16px 40px rgba(0,0,0,.30), 0 0 28px rgba(99,209,255,.10), inset 0 1px 0 rgba(255,255,255,.13) !important;
+}
+body[data-topbar-style="holo-bridge"] .topbar.integrated-titlebar::before { inset: 0; height: auto; border-radius: inherit; background: linear-gradient(115deg, transparent 18%, rgba(95,231,255,.12), rgba(255,114,206,.10), rgba(255,225,126,.10), transparent 82%); opacity: .72; }
+body[data-topbar-style="holo-bridge"] .topbar.integrated-titlebar::after { display: none; }
+body[data-topbar-style="holo-bridge"] .topbar.integrated-titlebar .brand-icon { border-radius: 12px; box-shadow: 0 0 20px rgba(99,209,255,.18); }
+body[data-topbar-style="holo-bridge"] .topbar-round-button,
+body[data-topbar-style="holo-bridge"] .integrated-controls .window-control,
+body[data-topbar-style="holo-bridge"] .topbar.integrated-titlebar .search-toggle {
+  border-radius: 12px !important; border: 1px solid rgba(153,220,255,.16) !important;
+  background: linear-gradient(135deg, rgba(72,213,255,.12), rgba(194,103,255,.10), rgba(255,198,104,.08)) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 0 14px rgba(99,209,255,.08) !important;
+}
+
+/* 21 — Titan bar : métal lourd et boutons biseautés. */
+body[data-topbar-style="titan-bar"] { --topbar-height: 64px; }
+body[data-topbar-style="titan-bar"] .topbar.integrated-titlebar {
+  grid-template-columns: auto auto minmax(40px,1fr) auto auto;
+  gap: .48rem; padding: .5rem .62rem;
+  border: 0; border-top: 1px solid rgba(255,255,255,.16); border-bottom: 3px solid #181b20;
+  background: linear-gradient(180deg, #4a5059 0%, #252a31 28%, #11151a 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.16), inset 0 -4px 0 rgba(0,0,0,.34), 0 18px 40px rgba(0,0,0,.32) !important;
+}
+body[data-topbar-style="titan-bar"] .topbar.integrated-titlebar::before { left: 3%; right: 3%; top: 5px; background: linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent); opacity: .55; }
+body[data-topbar-style="titan-bar"] .topbar.integrated-titlebar::after { display: none; }
+body[data-topbar-style="titan-bar"] .topbar.integrated-titlebar .brand-icon { border-radius: 5px; border: 1px solid rgba(255,255,255,.18); }
+body[data-topbar-style="titan-bar"] .topbar-round-button,
+body[data-topbar-style="titan-bar"] .integrated-controls .window-control,
+body[data-topbar-style="titan-bar"] .topbar.integrated-titlebar .search-toggle {
+  border-radius: 0 !important; clip-path: polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);
+  border: 0 !important; background: linear-gradient(180deg, #59616c, #252b33 52%, #15191f) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.16), inset 0 -2px 0 rgba(0,0,0,.38), 0 5px 10px rgba(0,0,0,.24) !important;
+}
+body[data-topbar-style="titan-bar"] .topbar-round-button:hover,
+body[data-topbar-style="titan-bar"] .integrated-controls .window-control:hover { transform: translateY(-1px); filter: brightness(1.12); }
+
+/* 22 — Signal matrix : grille télémétrique et états colorés. */
+body[data-topbar-style="signal-matrix"] { --topbar-height: 56px; }
+body[data-topbar-style="signal-matrix"] .topbar.integrated-titlebar {
+  grid-template-columns: auto auto minmax(28px,1fr) auto auto;
+  gap: .46rem; padding: .42rem .56rem;
+  border: 0; border-bottom: 1px solid rgba(255,141,60,.24);
+  background:
+    linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px),
+    #0b1012 !important;
+  background-size: 14px 14px !important;
+  box-shadow: 0 14px 32px rgba(0,0,0,.28) !important;
+}
+body[data-topbar-style="signal-matrix"] .topbar.integrated-titlebar::before { left: 0; right: 0; top: 0; height: 2px; background: repeating-linear-gradient(90deg,#ff8a3d 0 14px,transparent 14px 24px,#50e28c 24px 34px,transparent 34px 44px); opacity: .72; }
+body[data-topbar-style="signal-matrix"] .topbar.integrated-titlebar::after { display: none; }
+body[data-topbar-style="signal-matrix"] .topbar.integrated-titlebar .brand-copy strong { color: #ffb067 !important; letter-spacing: .06em; }
+body[data-topbar-style="signal-matrix"] .topbar-round-button,
+body[data-topbar-style="signal-matrix"] .integrated-controls .window-control,
+body[data-topbar-style="signal-matrix"] .topbar.integrated-titlebar .search-toggle {
+  border-radius: 4px !important; border: 1px solid rgba(255,145,67,.20) !important;
+  background: rgba(255,133,52,.055) !important; box-shadow: inset 3px 0 0 rgba(255,139,57,.22) !important;
+}
+body[data-topbar-style="signal-matrix"] .topbar-round-button.settings-top-button { box-shadow: inset 3px 0 0 rgba(79,226,142,.34) !important; }
+body[data-topbar-style="signal-matrix"] .integrated-controls .window-control.close { box-shadow: inset 3px 0 0 rgba(255,81,89,.40) !important; }
+
+/* 23 — Lunar capsule : capsule argentée douce. */
+body[data-topbar-style="lunar-capsule"] { --topbar-height: 64px; }
+body[data-topbar-style="lunar-capsule"] .topbar.integrated-titlebar {
+  margin: 7px 12px 0;
+  grid-template-columns: auto auto minmax(28px,1fr) auto auto;
+  gap: .5rem; padding: .46rem .62rem;
+  border: 1px solid rgba(211,224,255,.16); border-radius: 24px;
+  background:
+    radial-gradient(circle at 20% 0%, rgba(218,232,255,.12), transparent 32%),
+    linear-gradient(180deg, rgba(80,91,118,.38), rgba(18,24,38,.88)) !important;
+  backdrop-filter: blur(20px) saturate(1.05);
+  box-shadow: 0 18px 46px rgba(0,0,0,.34), inset 0 1px 0 rgba(255,255,255,.16), inset 0 -1px 0 rgba(132,154,204,.16) !important;
+}
+body[data-topbar-style="lunar-capsule"] .topbar.integrated-titlebar::before { left: 12%; right: 12%; top: 1px; background: linear-gradient(90deg,transparent,rgba(255,255,255,.34),transparent); opacity: .55; }
+body[data-topbar-style="lunar-capsule"] .topbar.integrated-titlebar::after { display: none; }
+body[data-topbar-style="lunar-capsule"] .topbar.integrated-titlebar .brand-icon { border-radius: 50%; border-color: rgba(220,232,255,.18); box-shadow: 0 0 0 3px rgba(180,204,255,.05), 0 10px 24px rgba(0,0,0,.20); }
+body[data-topbar-style="lunar-capsule"] .topbar-round-button,
+body[data-topbar-style="lunar-capsule"] .integrated-controls .window-control,
+body[data-topbar-style="lunar-capsule"] .topbar.integrated-titlebar .search-toggle {
+  border-radius: 999px !important; border: 1px solid rgba(215,228,255,.16) !important;
+  background: linear-gradient(180deg, rgba(224,234,255,.12), rgba(71,84,116,.14)) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 7px 17px rgba(0,0,0,.18) !important;
+}
+body[data-topbar-style="lunar-capsule"] .topbar-round-button:hover,
+body[data-topbar-style="lunar-capsule"] .integrated-controls .window-control:hover { transform: translateY(-1px); background: linear-gradient(180deg, rgba(239,245,255,.18), rgba(103,122,168,.18)) !important; }
+
+/* 24 — Ghost frame : squelette transparent à coins lumineux et commandes filaires. */
+body[data-topbar-style="ghost-frame"] { --topbar-height: 56px; }
+body[data-topbar-style="ghost-frame"] .topbar.integrated-titlebar {
+  margin: 5px 10px 0;
+  grid-template-columns: auto minmax(44px, 230px) minmax(34px, 1fr) auto auto;
+  gap: .5rem;
+  padding: .38rem .56rem;
+  border: 1px solid rgba(136,226,255,.12);
+  border-radius: 3px;
+  background:
+    linear-gradient(90deg, rgba(104,222,255,.035), transparent 24%, transparent 76%, rgba(159,114,255,.035)),
+    rgba(5,9,15,.36) !important;
+  backdrop-filter: blur(12px) saturate(1.02);
+  box-shadow: none !important;
+}
+body[data-topbar-style="ghost-frame"] .topbar.integrated-titlebar::before {
+  inset: -1px;
+  height: auto;
+  background:
+    linear-gradient(#72dfff,#72dfff) left top / 22px 1px no-repeat,
+    linear-gradient(#72dfff,#72dfff) left top / 1px 16px no-repeat,
+    linear-gradient(#b98aff,#b98aff) right top / 22px 1px no-repeat,
+    linear-gradient(#b98aff,#b98aff) right top / 1px 16px no-repeat,
+    linear-gradient(#72dfff,#72dfff) left bottom / 22px 1px no-repeat,
+    linear-gradient(#72dfff,#72dfff) left bottom / 1px 16px no-repeat,
+    linear-gradient(#b98aff,#b98aff) right bottom / 22px 1px no-repeat,
+    linear-gradient(#b98aff,#b98aff) right bottom / 1px 16px no-repeat;
+  opacity: .72;
+}
+body[data-topbar-style="ghost-frame"] .topbar.integrated-titlebar::after { display: none; }
+body[data-topbar-style="ghost-frame"] .topbar.integrated-titlebar .brand {
+  padding: .18rem .52rem .18rem .18rem;
+  border-left: 2px solid rgba(101,220,255,.38);
+  background: transparent;
+}
+body[data-topbar-style="ghost-frame"] .topbar.integrated-titlebar .brand-icon {
+  width: 26px; height: 26px;
+  border-radius: 2px;
+  background: transparent;
+  box-shadow: 0 0 16px rgba(100,218,255,.12);
+}
+body[data-topbar-style="ghost-frame"] .topbar.integrated-titlebar .brand-copy small { opacity: .42; }
+body[data-topbar-style="ghost-frame"] .topbar.integrated-titlebar .search-wrap {
+  height: 32px;
+  border: 0;
+  border-bottom: 1px solid rgba(122,220,255,.25);
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+body[data-topbar-style="ghost-frame"] .topbar.integrated-titlebar .topbar-actions,
+body[data-topbar-style="ghost-frame"] .topbar.integrated-titlebar .window-controls { gap: .28rem; }
+body[data-topbar-style="ghost-frame"] .topbar-round-button,
+body[data-topbar-style="ghost-frame"] .integrated-controls .window-control,
+body[data-topbar-style="ghost-frame"] .topbar.integrated-titlebar .search-toggle {
+  width: 30px; height: 28px;
+  border-radius: 2px !important;
+  border: 1px solid rgba(124,221,255,.16) !important;
+  background: transparent !important;
+  color: rgba(213,245,255,.72) !important;
+  box-shadow: none !important;
+}
+body[data-topbar-style="ghost-frame"] .integrated-controls .window-control { border-color: rgba(188,139,255,.14) !important; }
+body[data-topbar-style="ghost-frame"] .topbar-round-button:hover,
+body[data-topbar-style="ghost-frame"] .integrated-controls .window-control:hover,
+body[data-topbar-style="ghost-frame"] .topbar.integrated-titlebar .search-toggle:hover {
+  transform: none;
+  border-color: rgba(133,231,255,.44) !important;
+  background: rgba(103,220,255,.08) !important;
+  color: white !important;
+  box-shadow: 0 0 14px rgba(98,219,255,.12) !important;
+}
+
+/* 25 — Quantum arc : arche centrale bombée et commandes en capsules imbriquées. */
+body[data-topbar-style="quantum-arc"] { --topbar-height: 76px; }
+body[data-topbar-style="quantum-arc"] .topbar.integrated-titlebar {
+  margin: 4px 12px 0;
+  grid-template-columns: auto minmax(70px, 300px) minmax(36px, 1fr) auto auto;
+  gap: .54rem;
+  padding: .62rem .7rem .46rem;
+  border: 1px solid rgba(132,198,255,.17);
+  border-radius: 34px 34px 14px 14px;
+  background:
+    radial-gradient(ellipse 38% 130% at 50% 0%, rgba(112,123,255,.17), transparent 70%),
+    radial-gradient(circle at 12% 100%, rgba(77,215,255,.10), transparent 28%),
+    radial-gradient(circle at 88% 100%, rgba(214,93,255,.09), transparent 28%),
+    linear-gradient(180deg, rgba(34,39,58,.94), rgba(10,13,21,.96)) !important;
+  backdrop-filter: blur(24px) saturate(1.14);
+  box-shadow: 0 20px 48px rgba(0,0,0,.36), inset 0 1px 0 rgba(255,255,255,.13), inset 0 -2px 0 rgba(112,182,255,.08) !important;
+}
+body[data-topbar-style="quantum-arc"] .topbar.integrated-titlebar::before {
+  left: 28%; right: 28%; top: 1px; height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, #63dcff, #8a87ff, #da70ff, transparent);
+  box-shadow: 0 0 20px rgba(115,159,255,.30);
+  opacity: .86;
+}
+body[data-topbar-style="quantum-arc"] .topbar.integrated-titlebar::after {
+  left: 38%; right: 38%; bottom: 3px; height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, rgba(111,210,255,.38), transparent);
+  opacity: .72;
+}
+body[data-topbar-style="quantum-arc"] .topbar.integrated-titlebar .brand {
+  padding: .2rem .7rem .2rem .24rem;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255,255,255,.075), rgba(255,255,255,.025));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.09);
+}
+body[data-topbar-style="quantum-arc"] .topbar.integrated-titlebar .brand-icon {
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px rgba(103,210,255,.05), 0 0 20px rgba(105,198,255,.18);
+}
+body[data-topbar-style="quantum-arc"] .topbar.integrated-titlebar .search-wrap {
+  height: 40px;
+  transform: translateY(3px);
+  border-radius: 20px 20px 9px 9px;
+  border-color: rgba(142,159,255,.20);
+  background: linear-gradient(180deg, rgba(121,130,255,.12), rgba(11,17,31,.38)) !important;
+  box-shadow: 0 9px 18px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.08) !important;
+}
+body[data-topbar-style="quantum-arc"] .topbar.integrated-titlebar .topbar-actions,
+body[data-topbar-style="quantum-arc"] .topbar.integrated-titlebar .window-controls {
+  display: inline-flex;
+  gap: .24rem;
+  padding: .2rem .28rem;
+  border: 1px solid rgba(143,176,255,.13);
+  border-radius: 999px;
+  background: rgba(255,255,255,.028);
+}
+body[data-topbar-style="quantum-arc"] .topbar-round-button,
+body[data-topbar-style="quantum-arc"] .integrated-controls .window-control,
+body[data-topbar-style="quantum-arc"] .topbar.integrated-titlebar .search-toggle {
+  width: 33px; height: 33px;
+  border-radius: 50% !important;
+  border: 1px solid rgba(146,198,255,.16) !important;
+  background: radial-gradient(circle at 35% 25%, rgba(255,255,255,.16), transparent 35%), linear-gradient(145deg, rgba(83,190,255,.13), rgba(164,91,255,.13)) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 7px 16px rgba(0,0,0,.18) !important;
+}
+body[data-topbar-style="quantum-arc"] .integrated-controls .window-control { width: 30px; height: 30px; }
+body[data-topbar-style="quantum-arc"] .topbar-round-button:hover,
+body[data-topbar-style="quantum-arc"] .integrated-controls .window-control:hover,
+body[data-topbar-style="quantum-arc"] .topbar.integrated-titlebar .search-toggle:hover {
+  transform: translateY(-2px) scale(1.04);
+  background: radial-gradient(circle at 35% 25%, rgba(255,255,255,.24), transparent 35%), linear-gradient(145deg, rgba(77,214,255,.24), rgba(194,95,255,.22)) !important;
+  box-shadow: 0 10px 20px rgba(0,0,0,.20), 0 0 20px rgba(112,182,255,.18) !important;
+}
+
+/* Protection responsive des nouvelles géométries. */
+@media (max-width: 760px) {
+  :is(
+    body[data-topbar-style="command-deck"], body[data-topbar-style="floating-island"], body[data-topbar-style="split-console"],
+    body[data-topbar-style="skyline-deck"], body[data-topbar-style="capsule-dock"], body[data-topbar-style="hud-brackets"],
+    body[data-topbar-style="carbon-cockpit"], body[data-topbar-style="arcade-marquee"], body[data-topbar-style="glass-ribbon"],
+    body[data-topbar-style="reactor-spine"], body[data-topbar-style="prism-command"], body[data-topbar-style="aero-shelf"],
+    body[data-topbar-style="data-lattice"], body[data-topbar-style="reactor-bays"], body[data-topbar-style="holo-bridge"],
+    body[data-topbar-style="titan-bar"], body[data-topbar-style="signal-matrix"], body[data-topbar-style="lunar-capsule"],
+    body[data-topbar-style="ghost-frame"], body[data-topbar-style="quantum-arc"]
+  ) .topbar.integrated-titlebar .brand-copy small { display: none; }
+
+  body[data-topbar-style="floating-island"] .topbar.integrated-titlebar,
+  body[data-topbar-style="holo-bridge"] .topbar.integrated-titlebar,
+  body[data-topbar-style="lunar-capsule"] .topbar.integrated-titlebar { margin-inline: 5px; }
+
+  body[data-topbar-style="data-lattice"] .topbar.integrated-titlebar .titlebar-drag-space { display: block; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(
+    body[data-topbar-style="command-deck"], body[data-topbar-style="floating-island"], body[data-topbar-style="split-console"],
+    body[data-topbar-style="edge-rail"], body[data-topbar-style="skyline-deck"], body[data-topbar-style="capsule-dock"],
+    body[data-topbar-style="hud-brackets"], body[data-topbar-style="carbon-cockpit"], body[data-topbar-style="arcade-marquee"],
+    body[data-topbar-style="glass-ribbon"], body[data-topbar-style="reactor-spine"], body[data-topbar-style="minimal-strip"],
+    body[data-topbar-style="prism-command"], body[data-topbar-style="aero-shelf"], body[data-topbar-style="data-lattice"],
+    body[data-topbar-style="reactor-bays"], body[data-topbar-style="holo-bridge"], body[data-topbar-style="titan-bar"],
+    body[data-topbar-style="signal-matrix"], body[data-topbar-style="lunar-capsule"],
+    body[data-topbar-style="ghost-frame"], body[data-topbar-style="quantum-arc"]
+  ) .topbar.integrated-titlebar :is(.search-toggle,.topbar-round-button,.window-control) { transition-duration: .01ms !important; }
+}

@@ -1,0 +1,142 @@
+{
+  "fr": {
+    "title": "Weeegus a changé d’emplacement",
+    "application": "Application",
+    "data": "Données",
+    "old": "Ancien dossier",
+    "message": "Vos données ont été transférées dans AppData. Les anciens fichiers sont conservés comme sauvegarde : gardez-les pour le moment et ne supprimez pas un dossier contenant vos jeux. Voulez-vous créer ou actualiser le raccourci Bureau et corriger les anciens raccourcis reconnus ? Si la barre des tâches conserve l’ancienne cible, détachez son icône puis épinglez Weeegus ouvert depuis le nouveau raccourci.",
+    "confirm": "Créer / actualiser les raccourcis",
+    "cancel": "Continuer sans créer de raccourci",
+    "failed": "Le raccourci Bureau n’a pas pu être créé ou appartient à une autre application. Aucun raccourci étranger n’a été remplacé. La proposition sera présentée au prochain démarrage."
+  },
+  "en": {
+    "title": "Weeegus has moved",
+    "application": "Application",
+    "data": "Data",
+    "old": "Previous folder",
+    "message": "Your data was moved to AppData. Original files remain as a backup: keep them for now and never delete a folder containing games. Create or update the desktop shortcut and repair recognized old shortcuts? If the taskbar keeps the old target, unpin it and pin Weeegus running from the new shortcut.",
+    "confirm": "Create / update shortcuts",
+    "cancel": "Continue without a shortcut",
+    "failed": "The desktop shortcut could not be created or belongs to another application. No unrelated shortcut was replaced. This offer will appear at the next startup."
+  },
+  "es": {
+    "title": "Weeegus ha cambiado de ubicación",
+    "application": "Aplicación",
+    "data": "Datos",
+    "old": "Carpeta anterior",
+    "message": "Tus datos se han trasladado a AppData. Conserva los archivos originales como copia de seguridad; no borres una carpeta que contenga juegos. ¿Crear o actualizar el acceso del escritorio y reparar los accesos antiguos reconocidos? Si la barra de tareas conserva el destino anterior, desancla el icono y ancla Weeegus abierto desde el nuevo acceso.",
+    "confirm": "Crear / actualizar accesos",
+    "cancel": "Continuar sin acceso directo",
+    "failed": "No se pudo crear el acceso del escritorio o pertenece a otra aplicación. No se ha sustituido ningún acceso ajeno. Se volverá a ofrecer al iniciar."
+  },
+  "de": {
+    "title": "Weeegus wurde verschoben",
+    "application": "Anwendung",
+    "data": "Daten",
+    "old": "Vorheriger Ordner",
+    "message": "Deine Daten wurden nach AppData verschoben. Behalte die Originaldateien vorerst als Sicherung; lösche keinen Ordner mit Spielen. Desktopverknüpfung erstellen oder aktualisieren und erkannte alte Verknüpfungen reparieren? Falls die Taskleiste das alte Ziel behält, löse das Symbol und hefte Weeegus nach dem Start über die neue Verknüpfung wieder an.",
+    "confirm": "Verknüpfungen erstellen / aktualisieren",
+    "cancel": "Ohne Verknüpfung fortfahren",
+    "failed": "Die Desktopverknüpfung konnte nicht erstellt werden oder gehört zu einer anderen Anwendung. Fremde Verknüpfungen wurden nicht ersetzt. Das Angebot erscheint beim nächsten Start erneut."
+  },
+  "pt-BR": {
+    "title": "Weeegus mudou de local",
+    "application": "Aplicativo",
+    "data": "Dados",
+    "old": "Pasta anterior",
+    "message": "Seus dados foram movidos para AppData. Mantenha os arquivos originais como backup por enquanto; não exclua pastas com jogos. Criar ou atualizar o atalho da área de trabalho e reparar atalhos antigos reconhecidos? Se a barra de tarefas mantiver o destino antigo, desafixe o ícone e fixe o Weeegus aberto pelo novo atalho.",
+    "confirm": "Criar / atualizar atalhos",
+    "cancel": "Continuar sem atalho",
+    "failed": "Não foi possível criar o atalho ou ele pertence a outro aplicativo. Nenhum atalho de outro aplicativo foi substituído. A oferta reaparecerá ao iniciar."
+  },
+  "it": {
+    "title": "Weeegus è stato spostato",
+    "application": "Applicazione",
+    "data": "Dati",
+    "old": "Cartella precedente",
+    "message": "I dati sono stati spostati in AppData. Conserva per ora i file originali come backup; non eliminare cartelle contenenti giochi. Creare o aggiornare il collegamento sul desktop e correggere quelli precedenti riconosciuti? Se la barra delle applicazioni conserva la vecchia destinazione, rimuovi l’icona e aggiungi Weeegus avviato dal nuovo collegamento.",
+    "confirm": "Crea / aggiorna collegamenti",
+    "cancel": "Continua senza collegamento",
+    "failed": "Impossibile creare il collegamento oppure appartiene a un’altra applicazione. Nessun collegamento estraneo è stato sostituito. La proposta riapparirà al prossimo avvio."
+  },
+  "pl": {
+    "title": "Weeegus zmienił lokalizację",
+    "application": "Aplikacja",
+    "data": "Dane",
+    "old": "Poprzedni folder",
+    "message": "Dane przeniesiono do AppData. Zachowaj na razie oryginalne pliki jako kopię zapasową; nie usuwaj folderów z grami. Utworzyć lub zaktualizować skrót na pulpicie i naprawić rozpoznane stare skróty? Jeśli pasek zadań zachowa stary cel, odepnij ikonę i przypnij Weeegus uruchomiony z nowego skrótu.",
+    "confirm": "Utwórz / zaktualizuj skróty",
+    "cancel": "Kontynuuj bez skrótu",
+    "failed": "Nie udało się utworzyć skrótu lub należy on do innej aplikacji. Nie zastąpiono obcych skrótów. Propozycja pojawi się przy następnym uruchomieniu."
+  },
+  "tr": {
+    "title": "Weeegus taşındı",
+    "application": "Uygulama",
+    "data": "Veriler",
+    "old": "Önceki klasör",
+    "message": "Verileriniz AppData’ya taşındı. Orijinal dosyaları şimdilik yedek olarak saklayın; oyun içeren klasörleri silmeyin. Masaüstü kısayolu oluşturulsun veya güncellensin ve tanınan eski kısayollar onarılsın mı? Görev çubuğu eski hedefi korursa simgeyi kaldırıp yeni kısayoldan açılan Weeegus’u sabitleyin.",
+    "confirm": "Kısayolları oluştur / güncelle",
+    "cancel": "Kısayol olmadan devam et",
+    "failed": "Masaüstü kısayolu oluşturulamadı veya başka bir uygulamaya ait. Başka uygulama kısayolları değiştirilmedi. Teklif sonraki açılışta gösterilecek."
+  },
+  "ru": {
+    "title": "Weeegus перемещён",
+    "application": "Приложение",
+    "data": "Данные",
+    "old": "Прежняя папка",
+    "message": "Данные перенесены в AppData. Пока сохраните исходные файлы как резервную копию; не удаляйте папки с играми. Создать или обновить ярлык рабочего стола и исправить распознанные старые ярлыки? Если панель задач сохраняет старую цель, открепите значок и закрепите Weeegus, запущенный новым ярлыком.",
+    "confirm": "Создать / обновить ярлыки",
+    "cancel": "Продолжить без ярлыка",
+    "failed": "Не удалось создать ярлык либо он принадлежит другому приложению. Чужие ярлыки не заменены. Предложение появится при следующем запуске."
+  },
+  "uk": {
+    "title": "Weeegus переміщено",
+    "application": "Застосунок",
+    "data": "Дані",
+    "old": "Попередня папка",
+    "message": "Дані перенесено до AppData. Поки збережіть початкові файли як резервну копію; не видаляйте папки з іграми. Створити чи оновити ярлик робочого столу та виправити розпізнані старі ярлики? Якщо панель завдань зберігає стару ціль, відкріпіть значок і закріпіть Weeegus, запущений новим ярликом.",
+    "confirm": "Створити / оновити ярлики",
+    "cancel": "Продовжити без ярлика",
+    "failed": "Не вдалося створити ярлик або він належить іншому застосунку. Чужі ярлики не замінено. Пропозиція з’явиться під час наступного запуску."
+  },
+  "cs": {
+    "title": "Weeegus byl přesunut",
+    "application": "Aplikace",
+    "data": "Data",
+    "old": "Původní složka",
+    "message": "Data byla přesunuta do AppData. Původní soubory zatím ponechte jako zálohu; nemažte složky s hrami. Vytvořit nebo aktualizovat zástupce na ploše a opravit rozpoznané staré zástupce? Pokud hlavní panel zachová starý cíl, odepněte ikonu a připněte Weeegus spuštěný novým zástupcem.",
+    "confirm": "Vytvořit / aktualizovat zástupce",
+    "cancel": "Pokračovat bez zástupce",
+    "failed": "Zástupce se nepodařilo vytvořit nebo patří jiné aplikaci. Cizí zástupci nebyli nahrazeni. Nabídka se zobrazí při příštím spuštění."
+  },
+  "zh-CN": {
+    "title": "Weeegus 已更改位置",
+    "application": "应用程序",
+    "data": "数据",
+    "old": "原文件夹",
+    "message": "数据已迁移到 AppData。请暂时保留原文件作为备份，切勿删除包含游戏的文件夹。是否创建或更新桌面快捷方式并修复识别出的旧快捷方式？如果任务栏仍指向旧位置，请取消固定旧图标，然后固定通过新快捷方式启动的 Weeegus。",
+    "confirm": "创建 / 更新快捷方式",
+    "cancel": "不创建快捷方式并继续",
+    "failed": "无法创建桌面快捷方式，或该快捷方式属于其他应用。未替换其他应用的快捷方式。下次启动时将再次提示。"
+  },
+  "ja": {
+    "title": "Weeegus の場所が変わりました",
+    "application": "アプリ",
+    "data": "データ",
+    "old": "以前のフォルダー",
+    "message": "データを AppData に移行しました。元のファイルは当面バックアップとして残し、ゲームを含むフォルダーは削除しないでください。デスクトップのショートカットを作成・更新し、認識できた古いショートカットを修正しますか？タスクバーが古い場所を指す場合はピン留めを外し、新しいショートカットから起動した Weeegus を再度ピン留めしてください。",
+    "confirm": "ショートカットを作成 / 更新",
+    "cancel": "作成せずに続行",
+    "failed": "ショートカットを作成できないか、別のアプリのものです。別のアプリのショートカットは置き換えていません。次回起動時に再表示します。"
+  },
+  "ko": {
+    "title": "Weeegus 위치가 변경되었습니다",
+    "application": "앱",
+    "data": "데이터",
+    "old": "이전 폴더",
+    "message": "데이터를 AppData로 옮겼습니다. 원본 파일은 당분간 백업으로 보관하고 게임이 있는 폴더를 삭제하지 마세요. 바탕 화면 바로 가기를 만들거나 갱신하고 확인된 이전 바로 가기를 수정할까요? 작업 표시줄이 이전 위치를 가리키면 기존 아이콘 고정을 해제하고 새 바로 가기로 실행한 Weeegus를 다시 고정하세요.",
+    "confirm": "바로 가기 만들기 / 갱신",
+    "cancel": "바로 가기 없이 계속",
+    "failed": "바로 가기를 만들 수 없거나 다른 앱의 바로 가기입니다. 다른 앱의 바로 가기는 바꾸지 않았습니다. 다음 실행 때 다시 안내합니다."
+  }
+}

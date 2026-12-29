@@ -1,0 +1,104 @@
+.animated-cover-migration-dialog {
+  width: min(620px, calc(100vw - 32px));
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--text, #f5f4ff);
+}
+
+.animated-cover-migration-dialog::backdrop {
+  background: rgba(5, 5, 10, .78);
+  backdrop-filter: blur(8px);
+}
+
+.animated-cover-migration-card {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr);
+  gap: 16px 18px;
+  padding: 26px;
+  border: 1px solid color-mix(in srgb, var(--accent, #6c63ff) 42%, transparent);
+  border-radius: 22px;
+  background: linear-gradient(145deg, rgba(28, 25, 47, .98), rgba(13, 13, 20, .98));
+  box-shadow: 0 26px 80px rgba(0, 0, 0, .58), 0 0 34px color-mix(in srgb, var(--accent, #6c63ff) 22%, transparent);
+}
+
+.animated-cover-migration-icon {
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--accent, #6c63ff) 24%, rgba(255, 255, 255, .04));
+  color: var(--accent, #8b7fff);
+  font-size: 24px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent, #6c63ff) 35%, transparent);
+}
+
+.animated-cover-migration-copy h2,
+.animated-cover-migration-copy p { margin: 0; }
+.animated-cover-migration-copy h2 { margin-top: 3px; font-size: 20px; }
+.animated-cover-migration-copy > p:last-child { margin-top: 8px; color: var(--muted, #b9b5cc); line-height: 1.45; }
+
+.animated-cover-migration-card progress {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 11px;
+  accent-color: var(--accent, #6c63ff);
+}
+
+.animated-cover-migration-status,
+.animated-cover-migration-card > small,
+.animated-cover-migration-actions { grid-column: 1 / -1; }
+
+.animated-cover-migration-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.animated-cover-migration-card > small { color: var(--muted, #aaa6ba); }
+.animated-cover-migration-actions { display: flex; justify-content: flex-end; }
+
+@media (max-width: 560px) {
+  .animated-cover-migration-card { grid-template-columns: 1fr; padding: 22px; }
+  .animated-cover-migration-icon { display: none; }
+}
+
+/* V0.4.140 — navigation instantanée des catégories.
+   Un poster V3 persistant est l'image autoritaire au repos. Aucun voile de
+   chargement, shimmer ou fallback ne doit le griser pendant que la vidéo se
+   prépare en arrière-plan. Cette feuille est chargée en dernier afin de
+   neutraliser les anciennes règles de transition plus spécifiques. */
+.workspace-library-screen .card-cover[data-cover-placeholder-ready="true"] .cover-fallback,
+body.workspace-settings-preview #workspaceLibrary .card-cover[data-cover-placeholder-ready="true"] .cover-fallback,
+.card-cover[data-cover-placeholder-ready="true"] .cover-fallback {
+  opacity: 0;
+  visibility: hidden;
+  background: transparent;
+}
+
+.card-cover.has-video-cover[data-cover-animation="hover"][data-video-hover="false"] .cover-media-placeholder,
+.card-cover.has-video-cover[data-cover-animation="disabled"] .cover-media-placeholder,
+.card-cover.has-animated-image-cover[data-cover-animation="hover"][data-image-hover="false"] .cover-media-placeholder,
+.card-cover.has-animated-image-cover[data-cover-animation="disabled"] .cover-media-placeholder {
+  opacity: 1;
+  visibility: visible;
+  filter: none;
+}
+
+/* Le poster ne doit jamais être animé ou retraité lors d'un simple changement
+   de catégorie. Chromium peut ainsi réutiliser directement la surface déjà
+   décodée du nœud de carte conservé dans le cache DOM borné. */
+.card-cover .cover-media-placeholder {
+  transition: none;
+  will-change: auto;
+}
+
+/* La surface vidéo reste totalement masquée jusqu'à la première frame réellement
+   présentée par Chromium. Le poster et la vidéo effectuent ensuite un fondu
+   coordonné, ce qui supprime le flash noir du premier survol. */
+.card-cover.has-video-cover[data-video-frame-ready="true"][data-cover-animation="hover"][data-video-hover="true"] .cover-media-placeholder,
+.card-cover.has-video-cover[data-video-frame-ready="true"][data-cover-animation="always"] .cover-media-placeholder {
+  transition: opacity .12s linear;
+}

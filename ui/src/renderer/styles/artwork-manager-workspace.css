@@ -1,0 +1,683 @@
+/* Weeegus V0.4.140 — contrat final de l’éditeur de jeu et de l’Artwork Manager.
+   Cette feuille est chargée après workspace-stack.css afin d’être l’unique propriétaire
+   des ajustements finaux responsive, du navigateur d’artworks et des cartes utilitaires. */
+
+/* V0.4.38 — écran Ajouter / Modifier un jeu : page Workspace responsive centrée.
+   Le titre blanc historique est retiré, le titre violet devient l'unique intitulé interne.
+   À la taille d'ouverture la page conserve deux colonnes sans tasser l'Artwork Manager ;
+   sur les grands écrans la surface est bornée et centrée au lieu de rester collée à gauche. */
+#gameDialog.modal.workspace-dialog-screen[open] {
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-width: none !important;
+  max-height: none !important;
+  padding: clamp(.48rem, .9vw, .8rem) !important;
+  place-items: safe center !important;
+  overflow: hidden !important;
+}
+
+#gameDialog.workspace-dialog-screen[open] > .modal-card {
+  container-name: game-workspace;
+  container-type: inline-size;
+  justify-self: center !important;
+  align-self: center !important;
+  width: min(1480px, 100%) !important;
+  min-width: 0 !important;
+  height: min(860px, 100%) !important;
+  min-height: 0 !important;
+  max-width: 1480px !important;
+  max-height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: grid !important;
+  grid-template-rows: auto minmax(0, 1fr) auto auto !important;
+  overflow: hidden !important;
+}
+
+#gameDialog .game-main-header {
+  min-height: 58px;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: clamp(.7rem, 1.25vw, 1.15rem) !important;
+  padding: clamp(.62rem, 1vh, .82rem) clamp(.78rem, 1.15vw, 1.05rem) !important;
+  border-bottom: 1px solid rgba(255,255,255,.065);
+}
+
+#gameDialog .game-main-header > div:first-child {
+  min-width: 0;
+}
+
+#gameDialog #gameDialogEyebrow {
+  margin: 0 !important;
+  color: color-mix(in srgb, var(--accent) 74%, white 26%) !important;
+  font-size: clamp(12px, .78vw, 13px) !important;
+  font-weight: 700 !important;
+  line-height: 1.15 !important;
+  letter-spacing: .085em !important;
+  text-transform: uppercase !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Le texte reste dans le DOM pour alimenter le titre central de la topbar Workspace. */
+#gameDialog #gameDialogTitle {
+  display: none !important;
+}
+
+#gameDialog .game-header-actions {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: .55rem !important;
+  flex: 0 0 auto;
+}
+
+#gameDialog .game-editor-layout {
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  height: 100% !important;
+  display: grid !important;
+  grid-template-columns: minmax(286px, 350px) minmax(0, 1fr) !important;
+  gap: clamp(.62rem, 1vw, .92rem) !important;
+  align-items: stretch !important;
+  padding: clamp(.62rem, 1vh, .84rem) clamp(.68rem, 1vw, .92rem) !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+}
+
+#gameDialog .game-editor-main,
+#gameDialog .artwork-manager.artwork-manager-legacy {
+  min-width: 0 !important;
+  min-height: 0 !important;
+  height: 100% !important;
+  max-height: none !important;
+  overflow: hidden auto !important;
+  scrollbar-gutter: stable;
+}
+
+#gameDialog .game-editor-main {
+  padding: clamp(.68rem, 1vw, .9rem) !important;
+}
+
+#gameDialog .game-fields-grid {
+  align-content: start;
+  gap: clamp(.62rem, 1.2vh, .82rem) !important;
+}
+
+#gameDialog .artwork-manager.artwork-manager-legacy {
+  display: grid !important;
+  grid-template-rows: auto auto minmax(0, 1fr) !important;
+  gap: .5rem !important;
+  padding: clamp(.58rem, .85vw, .76rem) !important;
+}
+
+#gameDialog .artwork-manager-head {
+  min-height: 0 !important;
+  padding: 0 .08rem !important;
+}
+
+#gameDialog .artwork-manager-searchbar {
+  min-width: 0 !important;
+  grid-template-columns: minmax(0, 1fr) auto auto !important;
+  align-items: end !important;
+  gap: .5rem !important;
+  padding: .5rem .58rem !important;
+}
+
+#gameDialog .artwork-manager-search-field,
+#gameDialog .artwork-manager-search-field input {
+  min-width: 0 !important;
+}
+
+#gameDialog .artwork-manager-search-button,
+#gameDialog .artwork-manager-animated-toggle {
+  min-height: 34px !important;
+  width: auto !important;
+}
+
+#gameDialog .artwork-legacy-grid {
+  min-width: 0 !important;
+  min-height: 0 !important;
+  height: 100% !important;
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  grid-template-rows: repeat(2, minmax(0, 1fr)) !important;
+  grid-auto-rows: unset !important;
+  gap: clamp(.46rem, .72vw, .62rem) !important;
+  align-content: stretch !important;
+  overflow: hidden !important;
+}
+
+#gameDialog .artwork-legacy-card,
+#gameDialog .artwork-utility-card {
+  min-width: 0 !important;
+  min-height: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+}
+
+#gameDialog .artwork-legacy-card {
+  grid-template-rows: minmax(86px, 1fr) 31px !important;
+  gap: .36rem !important;
+  padding: .48rem !important;
+}
+
+#gameDialog .artwork-legacy-card .artwork-manager-preview,
+#gameDialog .artwork-legacy-card .artwork-manager-preview[data-artwork-kind="cover"],
+#gameDialog .artwork-legacy-card .artwork-manager-preview[data-artwork-kind="hero"],
+#gameDialog .artwork-legacy-card .artwork-manager-preview[data-artwork-kind="header"],
+#gameDialog .artwork-legacy-card .artwork-manager-preview[data-artwork-kind="logo"],
+#gameDialog .artwork-legacy-card .artwork-manager-preview[data-artwork-kind="icon"] {
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: none !important;
+}
+
+#gameDialog .artwork-utility-card {
+  grid-template-rows: auto minmax(0, 1fr) !important;
+  padding: .52rem !important;
+  gap: .48rem !important;
+}
+
+#gameDialog .artwork-engine-panel {
+  min-height: 0 !important;
+  padding: .52rem !important;
+}
+
+/* Taille d'ouverture / fenêtre proche du minimum : deux colonnes maintenues,
+   recherche sur deux lignes et cartes compactes sans chevauchement. */
+@media (max-width: 1120px) {
+  #gameDialog.modal.workspace-dialog-screen[open] {
+    padding: .46rem !important;
+  }
+
+  #gameDialog.workspace-dialog-screen[open] > .modal-card {
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none !important;
+    border-radius: 16px !important;
+  }
+
+  #gameDialog .game-main-header {
+    min-height: 54px;
+    padding: .54rem .68rem !important;
+  }
+
+  #gameDialog .game-editor-layout {
+    grid-template-columns: minmax(270px, 33%) minmax(0, 1fr) !important;
+    gap: .56rem !important;
+    padding: .56rem !important;
+  }
+
+  #gameDialog .game-editor-main {
+    padding: .62rem !important;
+  }
+
+  #gameDialog .artwork-manager.artwork-manager-legacy {
+    padding: .54rem !important;
+    gap: .44rem !important;
+  }
+
+  #gameDialog .artwork-manager-searchbar {
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    grid-template-areas:
+      "field field"
+      "search animated";
+    align-items: center !important;
+    padding: .46rem .52rem !important;
+    gap: .42rem .5rem !important;
+  }
+
+  #gameDialog .artwork-manager-search-field {
+    grid-area: field;
+  }
+
+  #gameDialog .artwork-manager-search-button {
+    grid-area: search;
+    justify-self: stretch;
+    width: 100% !important;
+  }
+
+  #gameDialog .artwork-manager-animated-toggle {
+    grid-area: animated;
+    justify-self: end;
+  }
+
+  #gameDialog .artwork-legacy-card {
+    grid-template-rows: minmax(74px, 1fr) 30px !important;
+    padding: .42rem !important;
+  }
+}
+
+@media (max-height: 680px) {
+  #gameDialog .game-main-header {
+    min-height: 50px;
+    padding-block: .46rem !important;
+  }
+
+  #gameDialog .game-editor-layout {
+    padding-block: .5rem !important;
+  }
+
+  #gameDialog .game-fields-grid {
+    gap: .52rem !important;
+  }
+
+  #gameDialog .game-editor-main,
+  #gameDialog .artwork-manager.artwork-manager-legacy {
+    padding-block: .5rem !important;
+  }
+
+  #gameDialog .artwork-legacy-card {
+    grid-template-rows: minmax(68px, 1fr) 29px !important;
+  }
+}
+
+/* Repli exceptionnel lorsque la zone de travail Windows est réellement plus étroite
+   que le minimum nominal. Ce cas reste scrollable plutôt que de superposer les champs. */
+@media (max-width: 760px) {
+  #gameDialog.workspace-dialog-screen[open] > .modal-card {
+    overflow: hidden auto !important;
+  }
+
+  #gameDialog .game-main-header {
+    align-items: flex-start !important;
+    flex-wrap: wrap;
+  }
+
+  #gameDialog .game-header-actions {
+    margin-left: auto;
+  }
+
+  #gameDialog .game-editor-layout {
+    height: auto !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    overflow: visible !important;
+  }
+
+  #gameDialog .game-editor-main,
+  #gameDialog .artwork-manager.artwork-manager-legacy,
+  #gameDialog .artwork-legacy-grid {
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  #gameDialog .artwork-legacy-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-template-rows: none !important;
+    grid-auto-rows: minmax(155px, auto) !important;
+  }
+}
+
+
+/* V0.4.40 — Artwork Browser individuel : vraie page Workspace opaque et grille dynamique.
+   Le niveau 2 n'affiche plus de carte/fenêtre interne. Le fond opaque appartient à la page
+   elle-même afin que l'éditeur précédent ne transparaisse jamais une fois le niveau actif. */
+#gameDialog .artwork-browser.workspace-nested-panel {
+  inset: 0 !important;
+  overflow: hidden !important;
+  isolation: isolate !important;
+  background:
+    radial-gradient(circle at 84% 5%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 34%),
+    linear-gradient(180deg, color-mix(in srgb, var(--bg) 96%, var(--accent) 4%), var(--bg)) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+#gameDialog .artwork-browser.workspace-nested-panel .artwork-browser-card {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: clamp(.62rem, 1vw, .92rem) !important;
+  gap: clamp(.42rem, .75vh, .68rem) !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+#gameDialog .artwork-browser.workspace-nested-panel .artwork-browser-head {
+  min-height: 0 !important;
+  padding-inline: .08rem !important;
+}
+
+#gameDialog .artwork-browser.workspace-nested-panel .artwork-browser-head > div {
+  min-width: 0 !important;
+}
+
+#gameDialog .artwork-browser.workspace-nested-panel .artwork-browser-head [data-artwork-browser-close][aria-label="Fermer"] {
+  display: none !important;
+}
+
+#gameDialog .artwork-browser.workspace-nested-panel .artwork-browser-toolbar {
+  min-width: 0 !important;
+}
+
+#gameDialog .artwork-browser.workspace-nested-panel .artwork-browser-results-wrap {
+  min-width: 0 !important;
+  min-height: 0 !important;
+  height: 100% !important;
+}
+
+#gameDialog .artwork-browser.workspace-nested-panel .artwork-browser-results {
+  --artwork-browser-columns: 3;
+  --artwork-browser-row-height: 240px;
+  grid-template-columns: repeat(var(--artwork-browser-columns), minmax(0, 1fr)) !important;
+  grid-auto-rows: var(--artwork-browser-row-height) !important;
+  align-content: start !important;
+  gap: clamp(.48rem, .75vw, .72rem) !important;
+  padding: clamp(.5rem, .75vw, .72rem) !important;
+}
+
+#gameDialog .artwork-browser.workspace-nested-panel .artwork-browser-result {
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  height: var(--artwork-browser-row-height) !important;
+  max-height: var(--artwork-browser-row-height) !important;
+}
+
+#gameDialog .artwork-browser.workspace-nested-panel .artwork-browser-result-media {
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  object-fit: contain !important;
+}
+
+@media (max-height: 680px) {
+  #gameDialog .artwork-browser.workspace-nested-panel .artwork-browser-card {
+    padding: .5rem !important;
+    gap: .36rem !important;
+  }
+
+  #gameDialog .artwork-browser.workspace-nested-panel .artwork-browser-head .eyebrow,
+  #gameDialog .artwork-browser.workspace-nested-panel .artwork-browser-head small {
+    display: none !important;
+  }
+
+  #gameDialog .artwork-browser.workspace-nested-panel .artwork-browser-status {
+    font-size: 12px !important;
+  }
+}
+
+@media (max-width: 720px) {
+  #gameDialog .artwork-browser.workspace-nested-panel .artwork-browser-toolbar {
+    display: grid !important;
+    grid-template-columns: auto minmax(0, 1fr) !important;
+    grid-template-areas:
+      "source search"
+      "button animated";
+  }
+
+  #gameDialog .artwork-browser.workspace-nested-panel .artwork-browser-source { grid-area: source; }
+  #gameDialog .artwork-browser.workspace-nested-panel .artwork-browser-search { grid-area: search; }
+  #gameDialog .artwork-browser.workspace-nested-panel [data-artwork-browser-search-button] { grid-area: button; }
+  #gameDialog .artwork-browser.workspace-nested-panel .artwork-browser-animated-toggle {
+    grid-area: animated;
+    justify-self: end;
+  }
+}
+
+/* V0.4.41 — Artwork Manager : actions compactes, aperçu épuré et notifications topbar uniques.
+   Le bouton Retirer devient une icône poubelle compacte, Modifier récupère la largeur libérée.
+   Le zoom d'un artwork ne conserve aucun contrôle secondaire : clic sur l'aperçu ou Échap pour revenir. */
+#gameDialog .artwork-legacy-card .artwork-manager-actions {
+  grid-template-columns: minmax(96px, 1fr) 74px 34px !important;
+  
+}
+
+#gameDialog .artwork-legacy-card:not(.has-artwork) .artwork-manager-actions {
+  grid-template-columns: minmax(96px, 1fr) 34px !important;
+}
+
+
+
+#gameDialog .artwork-legacy-card .artwork-manager-actions .artwork-remove-button {
+  
+  
+  
+  
+  
+  display: inline-grid !important;
+  place-items: center !important;
+  border-radius: 10px !important;
+}
+
+#gameDialog .artwork-remove-button svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+#gameDialog .artwork-legacy-card.preview-zoomed {
+  grid-template-rows: minmax(0, 1fr) !important;
+}
+
+#gameDialog .artwork-legacy-card.preview-zoomed .artwork-manager-actions,
+#gameDialog .artwork-legacy-card.preview-zoomed .artwork-card-path,
+#gameDialog .artwork-legacy-card.preview-zoomed .artwork-card-hint,
+#gameDialog .artwork-legacy-card.preview-zoomed .artwork-zoom-close {
+  display: none !important;
+}
+
+/* Les pages Workspace sont déjà visibles sous la topbar : une notification ne doit exister qu'une fois. */
+.toast-modal-mirror {
+  display: none !important;
+}
+
+/* V0.4.42 — Artwork Manager : rangée d'actions contenue dans chaque slot.
+   Le layout flex conserve strictement l'ordre Modifier / précédent-suivant / poubelle,
+   réduit légèrement Modifier et empêche la poubelle de sortir du cadre aux petites largeurs. */
+#gameDialog .artwork-legacy-card .artwork-manager-actions {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  gap: .24rem !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+}
+
+#gameDialog .artwork-legacy-card .artwork-manager-actions [data-artwork-pick-kind] {
+  order: 1;
+  flex: 1 1 68px !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  padding-inline: .42rem !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
+#gameDialog .artwork-legacy-card .artwork-manager-actions .artwork-scrape-nav {
+  order: 2;
+  flex: 0 0 64px !important;
+  width: 64px !important;
+  min-width: 64px !important;
+  max-width: 64px !important;
+  gap: .16rem !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+}
+
+#gameDialog .artwork-legacy-card .artwork-manager-actions .artwork-scrape-arrow-button {
+  flex: 0 0 30px !important;
+  width: 30px !important;
+  min-width: 30px !important;
+  max-width: 30px !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  padding: 0 !important;
+}
+
+#gameDialog .artwork-legacy-card .artwork-manager-actions .artwork-remove-button {
+  order: 3;
+  position: static !important;
+  inset: auto !important;
+  transform: none !important;
+  flex: 0 0 30px !important;
+  width: 30px !important;
+  min-width: 30px !important;
+  max-width: 30px !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  box-sizing: border-box !important;
+}
+
+#gameDialog .artwork-legacy-card:not(.has-artwork) .artwork-manager-actions .artwork-scrape-nav {
+  display: none !important;
+}
+
+
+/* V0.4.43 — Outils Artwork adaptatifs aux cartes étroites.
+   Le bloc utilitaire pilote sa propre compacité depuis sa largeur réelle : les textes,
+   espacements et champs se réduisent seulement lorsque le sixième slot commence à manquer
+   de place, sans altérer le rendu normal de l'Artwork Manager. */
+#gameDialog .artwork-legacy-grid {
+  container-type: inline-size;
+  container-name: artwork-grid;
+}
+
+#gameDialog .artwork-utility-card {
+  container-type: inline-size;
+  container-name: artwork-utility;
+  min-width: 0 !important;
+  overflow: hidden !important;
+}
+
+#gameDialog .artwork-clear-all-button,
+#gameDialog .artwork-clear-all-button > span:last-child,
+#gameDialog .artwork-engine-panel,
+#gameDialog .artwork-engine-kicker,
+#gameDialog .artwork-engine-field,
+#gameDialog .artwork-engine-field select {
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+}
+
+#gameDialog .artwork-clear-all-button > span:last-child {
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+#gameDialog .artwork-engine-panel {
+  align-content: start !important;
+  overflow: hidden !important;
+}
+
+@container artwork-grid (max-width: 650px) {
+  #gameDialog .artwork-utility-card {
+    gap: .32rem !important;
+    padding: .4rem !important;
+  }
+}
+
+@container artwork-grid (max-width: 530px) {
+  #gameDialog .artwork-utility-card {
+    gap: .24rem !important;
+    padding: .32rem !important;
+  }
+}
+
+@container artwork-utility (max-width: 195px) {
+  #gameDialog .artwork-clear-all-button {
+    min-height: 30px !important;
+    max-height: 40px !important;
+    gap: .22rem !important;
+    padding: .28rem .3rem !important;
+    font-size: 12px !important;
+    line-height: 1.06 !important;
+    overflow: hidden !important;
+  }
+
+  #gameDialog .artwork-clear-all-button > span:first-child {
+    flex: 0 0 auto;
+    font-size: 12px !important;
+  }
+
+  #gameDialog .artwork-engine-panel {
+    gap: .22rem !important;
+    padding: .34rem !important;
+    border-radius: 11px !important;
+  }
+
+  #gameDialog .artwork-engine-kicker {
+    font-size: 12px !important;
+    line-height: 1.05 !important;
+    letter-spacing: .055em !important;
+    white-space: nowrap !important;
+  }
+
+  #gameDialog .artwork-engine-field {
+    gap: .12rem !important;
+  }
+
+  #gameDialog .artwork-engine-field > span,
+  #gameDialog .artwork-engine-panel small {
+    font-size: 12px !important;
+    line-height: 1.05 !important;
+  }
+
+  #gameDialog .artwork-engine-field select {
+    min-height: 28px !important;
+    padding: .3rem .36rem !important;
+    border-radius: 9px !important;
+    font-size: 12px !important;
+    line-height: 1.05 !important;
+  }
+}
+
+@container artwork-utility (max-width: 160px) {
+  #gameDialog .artwork-clear-all-button {
+    min-height: 28px !important;
+    max-height: 36px !important;
+    padding: .22rem .22rem !important;
+    font-size: 12px !important;
+  }
+
+  #gameDialog .artwork-clear-all-button > span:first-child {
+    font-size: 12px !important;
+  }
+
+  #gameDialog .artwork-engine-panel {
+    gap: .16rem !important;
+    padding: .28rem !important;
+  }
+
+  #gameDialog .artwork-engine-kicker {
+    font-size: 12px !important;
+    letter-spacing: .035em !important;
+  }
+
+  #gameDialog .artwork-engine-field > span,
+  #gameDialog .artwork-engine-panel small {
+    font-size: 12px !important;
+  }
+
+  #gameDialog .artwork-engine-field select {
+    min-height: 26px !important;
+    padding: .24rem .28rem !important;
+    font-size: 12px !important;
+  }
+}

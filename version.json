@@ -1,0 +1,16 @@
+{
+  "app": "weeegus-rust",
+  "version": "0.5.16",
+  "reference_windows_version": "0.4.295",
+  "channel": "stable",
+  "platforms": [
+    "linux-x86_64",
+    "windows-x86_64"
+  ],
+  "schema_version": 6,
+  "default_theme_reset_version": "0.4.257",
+  "package_type": "source",
+  "release_date": "2026-12-29",
+  "notes": "Portage Rust natif de Weeegus Launcher (référence V0.4.295) — Linux + Windows. V0.5.16 : chaîne de mise à jour Linux réparée — manifeste multi-paquets (tarball Linux, AppImage, ZIP Windows), URLs pointant vers le dépôt public du Rust (lovemakerz/Weeegus), détection du canal d'installation (Flatpak, AppImage, tarball, portable, paquet système, développement), installation automatique réelle sous Linux (remplacement atomique du binaire, mise à jour icônes/raccourci, redémarrage ; AppImage auto-remplacée) avec contrôle SHA-256 et empreinte de référence, Flatpak et paquets système délégués à leur gestionnaire, dialogues d'élévation réservés à Windows, textes neutralisés dans les 14 langues ; scripts build-release.sh, make-update-manifest.py et publish-release.sh ; intègre la V0.5.15 (Lossless Scaling / LSFG-VK).",
+  "license": "MIT"
+}

@@ -1,0 +1,1659 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' weegus-media: http://weegus-media.localhost http://127.0.0.1:* data: blob:; media-src 'self' weegus-media: http://weegus-media.localhost weegus-radio: http://127.0.0.1:* data: blob:; connect-src 'self' ipc: http://ipc.localhost http://127.0.0.1:* weegus-radio:; style-src 'self' 'unsafe-inline'; script-src 'self';" />
+    <title>Weeegus Launcher</title>
+    <style>
+      html, body { background: #0f0f13 !important; color-scheme: dark; }
+      body { margin: 0; overflow: hidden; }
+      .app-shell { background: #0f0f13; }
+    </style>
+    <link rel="stylesheet" href="styles/base.css" />
+    <link rel="stylesheet" href="styles/themes.css" />
+    <link rel="stylesheet" href="styles/layout.css" />
+    <link rel="stylesheet" href="styles/source-rail.css" />
+    <link rel="stylesheet" href="styles/cards.css" />
+    <link rel="stylesheet" href="styles/scaling.css" />
+    <link rel="stylesheet" href="styles/category-bar-extra-styles.css" />
+    <link rel="stylesheet" href="styles/ui-button-styles.css" />
+    <link rel="stylesheet" href="styles/panel-styles.css" />
+    <link rel="stylesheet" href="styles/context-menu-styles.css" />
+    <link rel="stylesheet" href="styles/scrollbar-styles.css" />
+    <link rel="stylesheet" href="styles/favorite-styles.css" />
+    <link rel="stylesheet" href="styles/game-title-styles.css" />
+    <link rel="stylesheet" href="styles/empty-state-styles.css" />
+    <link rel="stylesheet" href="styles/motion-styles.css" />
+    <link rel="stylesheet" href="styles/library-layout-styles.css" />
+    <link rel="stylesheet" href="styles/artwork-style-styles.css" />
+    <link rel="stylesheet" href="styles/topbar-style-pack.css" />
+    <link rel="stylesheet" href="styles/style-composition.css" />
+    <link rel="stylesheet" href="styles/workspace-stack.css" />
+    <link rel="stylesheet" href="styles/artwork-manager-workspace.css" />
+    <link rel="stylesheet" href="styles/update-indicator.css" />
+    <link rel="stylesheet" href="styles/guided-onboarding.css" />
+    <link rel="stylesheet" href="styles/home-hub.css" />
+    <link rel="stylesheet" href="styles/weeegus-game.css" />
+    <link rel="stylesheet" href="styles/animated-cover-v3.css" />
+    <link rel="stylesheet" href="styles/radio.css" />
+    <link rel="stylesheet" href="styles/search-view.css" />
+    <link rel="stylesheet" href="styles/game-scale-hint.css" />
+    <link rel="stylesheet" href="styles/search-control-size.css" />
+    <script defer src="weegus-shim.js"></script>
+    <script defer src="ui/runtimeDiagnostics.js"></script>
+    <script defer src="../shared/launchTargets.js"></script>
+    <script defer src="../shared/securityDigest.js"></script>
+    <script defer src="../shared/survivalRules.js"></script>
+    <script defer src="../shared/minigameRegistry.js"></script>
+    <script defer src="../shared/animatedImageMetadata.js"></script>
+    <script defer src="../shared/radioCatalog.js"></script>
+    <script defer src="../shared/radioSettingsPolicy.js"></script>
+    <script defer src="../../node_modules/hls.js/dist/hls.min.js"></script>
+    <script defer src="locales/catalogs.js"></script>
+    <script defer src="ui/i18n.js"></script>
+    <script defer src="ui/domUtils.js"></script>
+    <script defer src="ui/contextMenu.js"></script>
+    <script defer src="ui/appScale.js"></script>
+    <script defer src="ui/uiScale.js"></script>
+    <script defer src="ui/gameScaleHint.js"></script>
+    <script defer src="ui/animatedCoverCache.js"></script>
+    <script defer src="ui/gameCard.js"></script>
+    <script defer src="ui/artworkColorGlow.js"></script>
+    <script defer src="ui/launchGuard.js"></script>
+    <script defer src="ui/gameGrid.js"></script>
+    <script defer src="ui/sourceRail.js"></script>
+    <script defer src="ui/bottomBar.js"></script>
+    <script defer src="ui/searchBox.js"></script>
+    <script defer src="ui/workspaceStack.js"></script>
+    <script defer src="ui/modalMotion.js"></script>
+    <script defer src="ui/confirmDialog.js"></script>
+    <script defer src="ui/topBar.js"></script>
+    <script defer src="ui/easterEggCelebration.js"></script>
+    <script defer src="ui/survivalMode.js"></script>
+    <script defer src="ui/weeegusGame.js"></script>
+    <script defer src="ui/addGameDialog.js"></script>
+    <script defer src="../shared/settingsSchema.js"></script>
+    <script defer src="ui/settings/settingsModel.js"></script>
+    <script defer src="ui/settings/settingsFields.js"></script>
+    <script defer src="ui/settings/settingsScale.js"></script>
+    <script defer src="ui/settings/settingsLayout.js"></script>
+    <script defer src="ui/settings/settingsCategories.js"></script>
+    <script defer src="ui/settings/settingsRuntime.js"></script>
+    <script defer src="ui/settingsDialog.js"></script>
+    <script defer src="ui/updateDialog.js"></script>
+    <script defer src="ui/gameActions.js"></script>
+    <script defer src="ui/guidedOnboarding.js"></script>
+    <script defer src="ui/radioPlayer.js"></script>
+    <script defer src="../shared/steamInputBridgeMessages.js"></script>
+    <script defer src="ui/steamInputBridge.js"></script>
+    <script defer src="app.js"></script>
+    <link rel="stylesheet" href="styles/steam-input-bridge.css" />
+    <link rel="stylesheet" href="styles/linux-options.css" />
+    <link rel="stylesheet" href="styles/window-frame.css" />
+</head>
+  <body data-theme="weegus-dev" data-category-bar-style="segmented-glass" data-topbar-style="neon-compact" data-search-style="wide-glow" data-ui-button-style="classic-glow" data-panel-style="classic-glass" data-context-menu-style="soft-depth" data-scrollbar-style="soft-glow" data-favorite-style="classic-halo" data-game-title-style="classic-label" data-empty-state-style="clean-message" data-motion-style="snappy-light" data-library-layout-style="balanced-grid" data-game-card-style="soft-cover" data-game-artwork-style="classic-crop" data-game-hover-style="holo-collector-adaptive" data-game-glow-style="steam-art-glow-realtime" data-launch-animation-style="progress-core" data-game-screen-background="starlight-bloom">
+    <div class="app-shell">
+      <header class="topbar integrated-titlebar">
+        <div class="brand" aria-label="Weeegus Launcher">
+          <span class="brand-icon" aria-hidden="true"><img src="assets/weegus-logo.png" alt="" /></span>
+          <span class="brand-copy">
+            <strong id="weeegusEggText"><span id="weeegusEggHotspot" class="weegus-egg-hotspot">Weee</span><span class="weegus-egg-rest">gus</span></strong>
+            <small>Launcher</small>
+          </span>
+        </div>
+
+        <div class="search-wrap" id="searchWrap" role="search" aria-label="Recherche Weeegus" data-i18n-aria-label="topbar.search.region">
+          <button class="search-toggle" id="searchToggleButton" type="button" title="Rechercher" aria-label="Rechercher" data-i18n-title="topbar.search.action" data-i18n-aria-label="topbar.search.action">
+            <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <circle cx="10.75" cy="10.75" r="5.75"></circle>
+              <path d="M15.05 15.05 20 20"></path>
+            </svg>
+          </button>
+        </div>
+
+        <div class="titlebar-drag-space" aria-hidden="true"></div>
+
+        <div class="topbar-notices" aria-live="off">
+          <span class="survival-top-notice" id="survivalTopNotice" hidden aria-live="polite"></span>
+          <span class="survival-status" id="survivalStatus" hidden aria-live="polite"></span>
+        </div>
+
+        <div class="topbar-actions">
+          <button class="topbar-round-button about-top-button" id="topAboutButton" type="button" title="À propos" aria-label="À propos" data-i18n-title="topbar.about" data-i18n-aria-label="topbar.about">
+            <span class="about-glyph" aria-hidden="true">i</span>
+          </button>
+          <button class="topbar-round-button settings-top-button" id="settingsButton" data-guided-tour="settings" type="button" title="Paramètres Weeegus" aria-label="Paramètres Weeegus" data-i18n-title="topbar.settings" data-i18n-aria-label="topbar.settings">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M12 8.15a3.85 3.85 0 1 0 0 7.7 3.85 3.85 0 0 0 0-7.7Z"></path>
+              <path d="M19.05 13.25a7.4 7.4 0 0 0 .04-2.47l1.65-1.28-1.78-3.08-1.95.78a7.65 7.65 0 0 0-2.1-1.22L14.62 3.9h-3.56l-.3 2.08a7.65 7.65 0 0 0-2.1 1.22l-1.95-.78L4.93 9.5l1.65 1.28a7.4 7.4 0 0 0 .04 2.47l-1.58 1.32 1.78 3.08 1.9-.82a7.7 7.7 0 0 0 2.06 1.18l.28 2.09h3.56l.28-2.09a7.7 7.7 0 0 0 2.06-1.18l1.9.82 1.78-3.08-1.58-1.32Z"></path>
+            </svg>
+          </button>
+        </div>
+
+        <div class="window-controls integrated-controls" aria-label="Contrôles fenêtre" data-i18n-aria-label="topbar.windowControls">
+          <button id="windowMinimizeButton" class="window-control" type="button" title="Réduire" aria-label="Réduire" data-i18n-title="topbar.minimize" data-i18n-aria-label="topbar.minimize">─</button>
+          <button id="windowMaximizeButton" class="window-control" type="button" title="Agrandir / restaurer" aria-label="Agrandir ou restaurer" data-i18n-title="topbar.maximizeTitle" data-i18n-aria-label="topbar.maximize">□</button>
+          <button id="windowCloseButton" class="window-control close" type="button" title="Fermer" aria-label="Fermer" data-i18n-title="topbar.close" data-i18n-aria-label="topbar.close">×</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <section id="homeView" class="home-view hidden" aria-live="polite"></section>
+        <section id="sourceViewHeader" class="source-view-header hidden" aria-live="polite"></section>
+        <section id="libraryViewHeader" class="source-view-header library-view-header" aria-live="polite">
+          <div class="library-view-copy"><h2 id="currentViewTitle"></h2><p id="currentViewSubtitle"></p></div>
+          <label class="game-sort-control"><span class="sr-only" data-i18n="sort.label">Trier les jeux</span><select id="libraryGameSort" aria-label="Trier les jeux" data-i18n-aria-label="sort.label"></select></label>
+        </section>
+        <section id="gameGrid" class="game-grid" aria-live="polite"></section>
+
+        <section id="emptyState" class="empty-state hidden" aria-live="polite"></section>
+      </main>
+
+      <section id="searchView" class="search-view" hidden aria-labelledby="searchViewTitle">
+        <header class="search-view-header">
+          <div class="search-view-heading">
+            <span class="search-view-kicker">WEEEGUS</span>
+            <h2 id="searchViewTitle" data-i18n="topbar.search.action">Rechercher</h2>
+            <p id="searchViewSubtitle" aria-live="polite"></p>
+          </div>
+          <label class="search-view-field" for="searchInput">
+            <svg class="search-view-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.75" cy="10.75" r="5.75"></circle><path d="M15.05 15.05 20 20"></path></svg>
+            <input id="searchInput" type="search" placeholder="Rechercher" autocomplete="off" spellcheck="false" aria-label="Texte de recherche" data-i18n-placeholder="topbar.search.placeholder" data-i18n-aria-label="topbar.search.inputAria" />
+            <button id="searchClearButton" class="search-view-clear" type="button" aria-label="Réinitialiser" title="Réinitialiser" data-i18n-aria-label="common.reset" data-i18n-title="common.reset">×</button>
+          </label>
+          <button id="searchCloseButton" class="search-view-hint search-view-close" type="button" aria-label="Fermer" title="Fermer" data-i18n-aria-label="common.close" data-i18n-title="common.close"><kbd>Échap</kbd><span data-i18n="common.close">Fermer</span></button>
+        </header>
+        <section id="searchGameGrid" class="game-grid search-game-grid" aria-live="polite"></section>
+        <section id="searchEmptyState" class="empty-state hidden" aria-live="polite"></section>
+      </section>
+
+      <footer class="bottom-bar" aria-label="Contrôles Weeegus" data-i18n-aria-label="bottom.controls">
+        <div class="bottom-left-actions">
+          <button id="radioOpenButton" class="round-action add-action radio-open-button" type="button" title="Weeegus Radio" aria-label="Ouvrir Weeegus Radio">
+            <svg class="radio-music-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M0 0h24v24H0z" fill="none"></path>
+              <path fill="currentColor" d="M20.82 6.49v1a3 3 0 0 1-.32 1.34a3 3 0 0 1-.87 1.07a3.1 3.1 0 0 1-1.25.57q-.301.06-.61.06q-.391 0-.77-.09l-4.24-1.2v8.22a4.79 4.79 0 1 1-1.5-3.47V2.46a.6.6 0 0 1 0-.2v-.08a.76.76 0 0 1 .54-.44h.44l6.3 1.79a3 3 0 0 1 2.22 2.93z"></path>
+            </svg>
+          </button>
+        </div>
+
+        <nav class="category-bar" id="categoryBar" aria-label="Catégories" data-i18n-aria-label="bottom.categories"></nav>
+
+        <div class="bottom-actions">
+          <button class="round-action green add-action" id="addGameButton" data-guided-tour="add-game" title="Ajouter un jeu" aria-label="Ajouter un jeu" data-i18n-title="bottom.addGame" data-i18n-aria-label="bottom.addGame">
+            <svg class="add-plus-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M12 5v14M5 12h14"></path>
+            </svg>
+          </button>
+        </div>
+      </footer>
+
+      <aside id="radioQuickDock" class="radio-quick-dock" hidden aria-label="Commandes rapides Weeegus Radio">
+        <div class="radio-quick-dock-handle" aria-hidden="true">
+          <canvas id="radioQuickDockVisualizer" class="radio-quick-dock-visualizer"></canvas>
+        </div>
+        <div class="radio-quick-dock-controls">
+          <button type="button" data-radio-action="previous" data-radio-icon="previous" title="Station précédente" aria-label="Station précédente"></button>
+          <button type="button" data-radio-action="toggle" data-radio-icon="play" title="Lecture ou pause" aria-label="Lecture ou pause"></button>
+          <button type="button" data-radio-action="next" data-radio-icon="next" title="Station suivante" aria-label="Station suivante"></button>
+          <button type="button" data-radio-action="mute" data-radio-icon="volume" title="Couper ou rétablir le son" aria-label="Couper ou rétablir le son"></button>
+          <label class="radio-quick-dock-volume" title="Volume" aria-label="Volume rapide">
+            <input id="radioQuickVolume" type="range" min="0" max="1" step="0.01" value="0.72" aria-label="Volume rapide" />
+          </label>
+          <button type="button" data-radio-action="stop" data-radio-icon="stop" title="Arrêter complètement la radio" aria-label="Arrêter complètement la radio"></button>
+          <button type="button" data-radio-action="open" data-radio-icon="radio" title="Ouvrir Weeegus Radio" aria-label="Ouvrir Weeegus Radio"></button>
+        </div>
+      </aside>
+
+      <section id="radioView" class="radio-view" hidden aria-labelledby="radioTitle">
+        <section class="radio-control-deck" aria-label="Lecteur Weeegus Radio">
+          <header class="radio-header">
+            <div class="radio-heading"><div class="radio-brand-line"><span class="radio-eyebrow">WEEEGUS</span><h2 id="radioTitle">Radio</h2></div><small id="radioStatus" aria-live="polite">Prête</small></div>
+            <div class="radio-header-actions"><button id="radioSleepButton" type="button"><span aria-hidden="true">◷</span> Minuteur</button></div>
+          </header>
+          <div class="radio-now-playing">
+            <div id="radioPulse" class="radio-pulse" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false"><path fill="currentColor" d="M20.82 6.49v1a3 3 0 0 1-.32 1.34a3 3 0 0 1-.87 1.07a3.1 3.1 0 0 1-1.25.57q-.301.06-.61.06-.391 0-.77-.09l-4.24-1.2v8.22a4.79 4.79 0 1 1-1.5-3.47V2.46a.6.6 0 0 1 0-.2v-.08a.76.76 0 0 1 .54-.44h.44l6.3 1.79a3 3 0 0 1 2.22 2.93z" /></svg>
+            </div>
+            <div class="radio-track-copy"><small id="radioProvider">Weeegus Radio</small><strong id="radioStationName">Choisissez une station</strong><span id="radioTrackTitle">—</span></div>
+            <div class="radio-player-actions">
+              <div class="radio-main-controls">
+                <button type="button" data-radio-action="previous" data-radio-icon="previous" aria-label="Station précédente"></button>
+                <button id="radioPlayButton" type="button" data-radio-action="toggle" data-radio-icon="play" aria-label="Lecture ou pause"></button>
+                <button type="button" data-radio-action="next" data-radio-icon="next" aria-label="Station suivante"></button>
+                <button type="button" data-radio-action="stop" data-radio-icon="stop" aria-label="Arrêter complètement la radio"></button>
+                <button type="button" data-radio-action="favorite" data-radio-icon="heart" aria-label="Ajouter aux favoris"></button>
+              </div>
+              <label class="radio-volume"><button type="button" data-radio-action="mute" data-radio-icon="volume" aria-label="Muet"></button><input id="radioVolume" type="range" min="0" max="1" step="0.01" value="0.72" aria-label="Volume" /></label>
+            </div>
+          </div>
+        </section>
+        <section class="radio-browser-panel" aria-label="Explorer les stations">
+          <nav class="radio-tabs" aria-label="Sections radio">
+            <button class="active" type="button" data-radio-tab="stations">Stations</button>
+            <button type="button" data-radio-tab="favorites">Favoris</button>
+            <button type="button" data-radio-tab="mine">Mes radios</button>
+            <button type="button" data-radio-tab="history">Historique</button>
+          </nav>
+          <div class="radio-tools">
+            <div class="radio-genre-field">
+              <svg class="radio-genre-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M7 12h10M10 17h4" /></svg>
+              <select id="radioGenre" class="radio-native-select" aria-label="Style musical" tabindex="-1"><option value="all">Tous les styles</option></select>
+              <button id="radioGenreButton" class="radio-genre-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="radioGenreMenu">
+                <span id="radioGenreButtonLabel">Tous les styles</span>
+                <svg class="radio-genre-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m7 9 5 5 5-5" /></svg>
+              </button>
+              <div id="radioGenreMenu" class="radio-genre-menu" role="listbox" aria-label="Style musical" hidden></div>
+            </div>
+            <label class="radio-search-field">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" /></svg>
+              <input id="radioSearch" type="search" placeholder="Rechercher une station" />
+            </label>
+            <button id="radioAddStationButton" type="button"><span aria-hidden="true">＋</span> Ajouter une radio</button>
+          </div>
+        </section>
+        <div id="radioStationGrid" class="radio-station-grid" aria-live="polite"></div>
+        <form id="radioStationForm" class="radio-station-form" hidden novalidate>
+          <input id="radioStationId" type="hidden" />
+          <header><strong id="radioFormTitle">Ajouter une radio</strong><button id="radioFormCloseButton" type="button">×</button></header>
+          <label>Nom<input id="radioStationInputName" maxlength="120" required /></label>
+          <label>Adresse du flux ou de la playlist<input id="radioStationInputUrl" type="url" maxlength="2048" required placeholder="https://…" /></label>
+          <label>Site web (optionnel)<input id="radioStationInputWebsite" type="url" maxlength="2048" placeholder="https://…" /></label>
+          <label>Couleur<input id="radioStationInputColor" type="color" value="#6c63ff" /></label>
+          <fieldset id="radioGenreChoices"><legend>Styles</legend></fieldset>
+          <div><button id="radioTestStationButton" type="button">Tester</button><button type="submit">Sauvegarder</button></div>
+        </form>
+        <audio id="radioAudio" preload="none" crossorigin="anonymous"></audio>
+      </section>
+    </div>
+
+    <dialog id="gameDialog" class="modal" data-modal-fit-width="1280" data-modal-fit-height="860">
+      <form class="modal-card" id="gameForm" novalidate>
+        <div class="modal-header game-main-header">
+          <div>
+            <p class="eyebrow" id="gameDialogEyebrow" data-i18n="game.editor.addTitle">Ajouter un nouveau jeu</p>
+            <h2 id="gameDialogTitle" data-i18n="game.editor.addTitle">Ajouter un nouveau jeu</h2>
+          </div>
+          <div class="game-header-actions">
+            <button class="ghost-button game-cancel-button" type="button" data-close-game-dialog data-i18n="common.cancel">Annuler</button>
+            <button class="primary-button game-save-button" id="saveGameButton" data-guided-tour="save-game" type="submit" data-i18n="game.editor.addAction">Ajouter</button>
+          </div>
+        </div>
+
+        <div class="game-editor-layout">
+          <section class="game-editor-main" aria-label="Informations du jeu" data-i18n-aria-label="game.editor.infoAria">
+            <div class="form-grid game-fields-grid">
+              <label class="wide game-title-search-group">
+                <span data-i18n="game.editor.name.label">Nom du jeu</span>
+                <div class="inline-field game-title-inline">
+                  <input id="gameTitle" placeholder="Exemple : Hollow Knight" data-i18n-placeholder="game.editor.name.placeholder" />
+                  <button type="button" class="ghost-button game-copy-search-button" data-copy-title-to-artwork-search title="Copier le nom du jeu vers le nom de recherche artworks" data-i18n-title="game.editor.copyTitle" aria-label="Copier le nom du jeu vers le nom de recherche artworks" data-i18n-aria-label="game.editor.copyTitle">⇢</button>
+                </div>
+              </label>
+
+
+              <label class="wide">
+                <span data-i18n="game.editor.target.label">Cible de lancement</span>
+                <div class="inline-field">
+                  <input id="gameTarget" placeholder="Chemin du .exe / .bat / .lnk / .url" data-i18n-placeholder="game.editor.target.placeholder" />
+                  <button type="button" class="ghost-button" id="pickTargetButton" data-guided-tour="game-target" data-i18n="common.browse">Parcourir</button>
+                </div>
+              </label>
+
+              <label class="wide">
+                <span data-i18n="game.editor.args.label">Arguments de lancement</span>
+                <input id="gameArgs" placeholder="Optionnel" data-i18n-placeholder="common.optional" />
+              </label>
+
+              <label class="wide">
+                <span data-i18n="game.editor.category.label">Catégorie</span>
+                <select id="gameCategory" aria-label="Catégorie" data-i18n-aria-label="game.editor.category.label"></select>
+              </label>
+
+              <label class="game-favorite-row game-favorite-cosmic wide" aria-label="Marquer en favori" data-i18n-aria-label="game.editor.favorite.label">
+                <span data-i18n="game.editor.favorite.label">Marquer en favori</span>
+                <span class="cosmic-checkbox settings-row-cosmic game-favorite-toggle">
+                  <input id="gameFavorite" type="checkbox" />
+                  <span class="checkbox-container" aria-hidden="true">
+                    <span class="checkbox-box">
+                      <span class="checkbox-bg"></span>
+                      <svg class="checkmark" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                        <path d="M4 12.5L9.5 18L20 6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                      </svg>
+                      <span class="particle p1"></span><span class="particle p2"></span><span class="particle p3"></span>
+                      <span class="particle p4"></span><span class="particle p5"></span><span class="particle p6"></span>
+                      <span class="ring ring-1"></span><span class="ring ring-2"></span><span class="ring ring-3"></span>
+                      <span class="spark s1"></span><span class="spark s2"></span><span class="spark s3"></span><span class="spark s4"></span>
+                      <span class="spark s5"></span><span class="spark s6"></span><span class="spark s7"></span><span class="spark s8"></span>
+                    </span>
+                  </span>
+                </span>
+              </label>
+            </div>
+
+          </section>
+
+          <aside class="artwork-manager artwork-manager-legacy" aria-label="Artwork Manager" data-i18n-aria-label="artwork.manager.aria">
+            <div class="artwork-manager-head">
+              <span class="artwork-manager-title" data-i18n="artwork.manager.aria">Artwork Manager</span>
+              <small data-i18n="artwork.manager.description">Dépose des fichiers ou utilise le nom de recherche. Le scraping auto remplit seulement les slots vides ; pour changer, retire ou choisis explicitement un artwork.</small>
+            </div>
+
+            <div class="artwork-manager-searchbar" aria-label="Recherche des artworks" data-i18n-aria-label="artwork.search.aria">
+              <label class="artwork-search-name-field artwork-manager-search-field">
+                <span data-i18n="artwork.search.name">Nom de recherche artworks</span>
+                <input id="gameArtworkSearchName" data-artwork-search-name placeholder="Exemple : Elden Ring" data-i18n-placeholder="artwork.search.placeholder" />
+              </label>
+              <button type="button" class="ghost-button artwork-manager-search-button" data-artwork-scrape title="Lancer une recherche SGDB avec le nom de recherche artworks" data-i18n-title="artwork.search.buttonTitle" data-i18n="common.search">Rechercher</button>
+              <label class="artwork-manager-animated-toggle" title="Quand la source propose une cover animée, Weeegus la préfère pour le slot Cover." data-i18n-title="artwork.animated.title">
+                <span class="cosmic-checkbox settings-row-cosmic artwork-scrape-cosmic">
+                  <input type="checkbox" data-artwork-prefer-animated />
+                  <span class="checkbox-container" aria-hidden="true">
+                    <span class="checkbox-box">
+                      <span class="checkbox-bg"></span>
+                      <svg class="checkmark" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                        <path d="M4 12.5L9.5 18L20 6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                      </svg>
+                      <span class="particle p1"></span><span class="particle p2"></span><span class="particle p3"></span>
+                      <span class="particle p4"></span><span class="particle p5"></span><span class="particle p6"></span>
+                      <span class="ring ring-1"></span><span class="ring ring-2"></span><span class="ring ring-3"></span>
+                      <span class="spark s1"></span><span class="spark s2"></span><span class="spark s3"></span><span class="spark s4"></span>
+                      <span class="spark s5"></span><span class="spark s6"></span><span class="spark s7"></span><span class="spark s8"></span>
+                    </span>
+                  </span>
+                </span>
+                <span class="artwork-manager-animated-copy" data-i18n="artwork.animated.label">Prioriser cover animées</span>
+              </label>
+            </div>
+
+            <div class="artwork-legacy-grid" aria-label="Emplacements artwork" data-i18n-aria-label="artwork.slots.aria">
+              <section class="artwork-legacy-card active" data-artwork-slot="cover" data-artwork-tab="cover" aria-label="Cover">
+                <div class="artwork-legacy-card-head">
+                  <span class="artwork-slot-letter">C</span>
+                  <span class="artwork-slot-copy">
+                    <strong>Cover</strong>
+                    <small data-i18n="artwork.slot.cover.help">Carte bibliothèque</small>
+                  </span>
+                  <span class="artwork-slot-state" data-artwork-slot-state data-i18n="artwork.slot.empty">Aucun fichier</span>
+                </div>
+                <div class="artwork-manager-preview artwork-slot-preview" id="gameCoverPreview" data-artwork-preview data-artwork-kind="cover" aria-hidden="true"></div>
+                <small class="artwork-card-hint" id="gameCoverHint" data-artwork-hint data-i18n="artwork.slot.cover.empty">Cover principale absente.</small>
+                <input class="artwork-card-path" id="gameCover" data-artwork-input data-artwork-kind="cover" placeholder="Aucun fichier sélectionné" data-i18n-placeholder="artwork.file.none" readonly />
+                <div class="artwork-manager-actions" aria-label="Actions cover" data-i18n-aria-label="artwork.actions.cover">
+                  <button type="button" class="ghost-button" id="pickCoverButton" data-artwork-pick-kind="cover" data-i18n="common.modify">Modifier</button>
+                  <span class="artwork-scrape-nav" data-artwork-nav-kind="cover" aria-label="Navigation artworks Cover" data-i18n-aria-label="artwork.navigation.cover">
+                    <button type="button" class="ghost-button artwork-scrape-kind-button artwork-scrape-arrow-button" data-artwork-scrape-kind="cover" data-artwork-scrape-direction="previous" title="Aucun artwork précédent" data-i18n-title="artwork.previous.none" aria-label="Artwork précédent Cover" data-i18n-aria-label="artwork.previous.cover" disabled>‹</button>
+                    <button type="button" class="ghost-button artwork-scrape-kind-button artwork-scrape-arrow-button" data-artwork-scrape-kind="cover" data-artwork-scrape-direction="next" title="Aucun artwork suivant" data-i18n-title="artwork.next.none" aria-label="Artwork suivant Cover" data-i18n-aria-label="artwork.next.cover" disabled>›</button>
+                  </span>
+                  <button type="button" class="ghost-button danger-soft artwork-remove-button" id="clearCoverButton" data-artwork-clear-kind="cover" title="Retirer la Cover" data-i18n-title="artwork.remove.cover" aria-label="Retirer la Cover" data-i18n-aria-label="artwork.remove.cover"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="M19 6l-1 14H6L5 6"></path><path d="M10 11v5"></path><path d="M14 11v5"></path></svg></button>
+                </div>
+              </section>
+
+              <section class="artwork-legacy-card" data-artwork-slot="hero" data-artwork-tab="hero" aria-label="Hero">
+                <div class="artwork-legacy-card-head">
+                  <span class="artwork-slot-letter">H</span>
+                  <span class="artwork-slot-copy">
+                    <strong>Hero</strong>
+                    <small data-i18n="artwork.slot.hero.help">Bannière future</small>
+                  </span>
+                  <span class="artwork-slot-state" data-artwork-slot-state data-i18n="artwork.slot.empty">Aucun fichier</span>
+                </div>
+                <div class="artwork-manager-preview artwork-slot-preview" data-artwork-preview data-artwork-kind="hero" aria-hidden="true"></div>
+                <small class="artwork-card-hint" data-artwork-hint data-i18n="artwork.slot.hero.empty">Hero / bannière absente.</small>
+                <input class="artwork-card-path" id="gameHero" data-artwork-input data-artwork-kind="hero" placeholder="Aucun fichier sélectionné" data-i18n-placeholder="artwork.file.none" readonly />
+                <div class="artwork-manager-actions" aria-label="Actions hero" data-i18n-aria-label="artwork.actions.hero">
+                  <button type="button" class="ghost-button" data-artwork-pick-kind="hero" data-i18n="common.modify">Modifier</button>
+                  <span class="artwork-scrape-nav" data-artwork-nav-kind="hero" aria-label="Navigation artworks Hero" data-i18n-aria-label="artwork.navigation.hero">
+                    <button type="button" class="ghost-button artwork-scrape-kind-button artwork-scrape-arrow-button" data-artwork-scrape-kind="hero" data-artwork-scrape-direction="previous" title="Aucun artwork précédent" data-i18n-title="artwork.previous.none" aria-label="Artwork précédent Hero" data-i18n-aria-label="artwork.previous.hero" disabled>‹</button>
+                    <button type="button" class="ghost-button artwork-scrape-kind-button artwork-scrape-arrow-button" data-artwork-scrape-kind="hero" data-artwork-scrape-direction="next" title="Aucun artwork suivant" data-i18n-title="artwork.next.none" aria-label="Artwork suivant Hero" data-i18n-aria-label="artwork.next.hero" disabled>›</button>
+                  </span>
+                  <button type="button" class="ghost-button danger-soft artwork-remove-button" data-artwork-clear-kind="hero" title="Retirer le Hero" data-i18n-title="artwork.remove.hero" aria-label="Retirer le Hero" data-i18n-aria-label="artwork.remove.hero"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="M19 6l-1 14H6L5 6"></path><path d="M10 11v5"></path><path d="M14 11v5"></path></svg></button>
+                </div>
+              </section>
+
+              <section class="artwork-legacy-card" data-artwork-slot="header" data-artwork-tab="header" aria-label="Header">
+                <div class="artwork-legacy-card-head">
+                  <span class="artwork-slot-letter">Hd</span>
+                  <span class="artwork-slot-copy">
+                    <strong>Header</strong>
+                    <small data-i18n="artwork.slot.header.help">Capsule Steam</small>
+                  </span>
+                  <span class="artwork-slot-state" data-artwork-slot-state data-i18n="artwork.slot.empty">Aucun fichier</span>
+                </div>
+                <div class="artwork-manager-preview artwork-slot-preview" data-artwork-preview data-artwork-kind="header" aria-hidden="true"></div>
+                <small class="artwork-card-hint" data-artwork-hint data-i18n="artwork.slot.header.empty">Header / capsule absent.</small>
+                <input class="artwork-card-path" id="gameHeader" data-artwork-input data-artwork-kind="header" placeholder="Aucun fichier sélectionné" data-i18n-placeholder="artwork.file.none" readonly />
+                <div class="artwork-manager-actions" aria-label="Actions header" data-i18n-aria-label="artwork.actions.header">
+                  <button type="button" class="ghost-button" data-artwork-pick-kind="header" data-i18n="common.modify">Modifier</button>
+                  <span class="artwork-scrape-nav" data-artwork-nav-kind="header" aria-label="Navigation artworks Header" data-i18n-aria-label="artwork.navigation.header">
+                    <button type="button" class="ghost-button artwork-scrape-kind-button artwork-scrape-arrow-button" data-artwork-scrape-kind="header" data-artwork-scrape-direction="previous" title="Aucun artwork précédent" data-i18n-title="artwork.previous.none" aria-label="Artwork précédent Header" data-i18n-aria-label="artwork.previous.header" disabled>‹</button>
+                    <button type="button" class="ghost-button artwork-scrape-kind-button artwork-scrape-arrow-button" data-artwork-scrape-kind="header" data-artwork-scrape-direction="next" title="Aucun artwork suivant" data-i18n-title="artwork.next.none" aria-label="Artwork suivant Header" data-i18n-aria-label="artwork.next.header" disabled>›</button>
+                  </span>
+                  <button type="button" class="ghost-button danger-soft artwork-remove-button" data-artwork-clear-kind="header" title="Retirer le Header" data-i18n-title="artwork.remove.header" aria-label="Retirer le Header" data-i18n-aria-label="artwork.remove.header"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="M19 6l-1 14H6L5 6"></path><path d="M10 11v5"></path><path d="M14 11v5"></path></svg></button>
+                </div>
+              </section>
+
+              <section class="artwork-legacy-card" data-artwork-slot="logo" data-artwork-tab="logo" aria-label="Logo">
+                <div class="artwork-legacy-card-head">
+                  <span class="artwork-slot-letter">L</span>
+                  <span class="artwork-slot-copy">
+                    <strong>Logo</strong>
+                    <small data-i18n="artwork.slot.logo.help">Titre transparent</small>
+                  </span>
+                  <span class="artwork-slot-state" data-artwork-slot-state data-i18n="artwork.slot.empty">Aucun fichier</span>
+                </div>
+                <div class="artwork-manager-preview artwork-slot-preview" data-artwork-preview data-artwork-kind="logo" aria-hidden="true"></div>
+                <small class="artwork-card-hint" data-artwork-hint data-i18n="artwork.slot.logo.empty">Logo absent.</small>
+                <input class="artwork-card-path" id="gameLogo" data-artwork-input data-artwork-kind="logo" placeholder="Aucun fichier sélectionné" data-i18n-placeholder="artwork.file.none" readonly />
+                <div class="artwork-manager-actions" aria-label="Actions logo" data-i18n-aria-label="artwork.actions.logo">
+                  <button type="button" class="ghost-button" data-artwork-pick-kind="logo" data-i18n="common.modify">Modifier</button>
+                  <span class="artwork-scrape-nav" data-artwork-nav-kind="logo" aria-label="Navigation artworks Logo" data-i18n-aria-label="artwork.navigation.logo">
+                    <button type="button" class="ghost-button artwork-scrape-kind-button artwork-scrape-arrow-button" data-artwork-scrape-kind="logo" data-artwork-scrape-direction="previous" title="Aucun artwork précédent" data-i18n-title="artwork.previous.none" aria-label="Artwork précédent Logo" data-i18n-aria-label="artwork.previous.logo" disabled>‹</button>
+                    <button type="button" class="ghost-button artwork-scrape-kind-button artwork-scrape-arrow-button" data-artwork-scrape-kind="logo" data-artwork-scrape-direction="next" title="Aucun artwork suivant" data-i18n-title="artwork.next.none" aria-label="Artwork suivant Logo" data-i18n-aria-label="artwork.next.logo" disabled>›</button>
+                  </span>
+                  <button type="button" class="ghost-button danger-soft artwork-remove-button" data-artwork-clear-kind="logo" title="Retirer le Logo" data-i18n-title="artwork.remove.logo" aria-label="Retirer le Logo" data-i18n-aria-label="artwork.remove.logo"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="M19 6l-1 14H6L5 6"></path><path d="M10 11v5"></path><path d="M14 11v5"></path></svg></button>
+                </div>
+              </section>
+
+              <section class="artwork-legacy-card" data-artwork-slot="icon" data-artwork-tab="icon" aria-label="Icône" data-i18n-aria-label="artwork.slot.icon.label">
+                <div class="artwork-legacy-card-head">
+                  <span class="artwork-slot-letter">I</span>
+                  <span class="artwork-slot-copy">
+                    <strong data-i18n="artwork.slot.icon.label">Icône</strong>
+                    <small data-i18n="artwork.slot.icon.help">Miniature future</small>
+                  </span>
+                  <span class="artwork-slot-state" data-artwork-slot-state data-i18n="artwork.slot.empty">Aucun fichier</span>
+                </div>
+                <div class="artwork-manager-preview artwork-slot-preview" data-artwork-preview data-artwork-kind="icon" aria-hidden="true"></div>
+                <small class="artwork-card-hint" data-artwork-hint data-i18n="artwork.slot.icon.empty">Icône absente.</small>
+                <input class="artwork-card-path" id="gameIcon" data-artwork-input data-artwork-kind="icon" placeholder="Aucun fichier sélectionné" data-i18n-placeholder="artwork.file.none" readonly />
+                <div class="artwork-manager-actions" aria-label="Actions icône" data-i18n-aria-label="artwork.actions.icon">
+                  <button type="button" class="ghost-button" data-artwork-pick-kind="icon" data-i18n="common.modify">Modifier</button>
+                  <span class="artwork-scrape-nav" data-artwork-nav-kind="icon" aria-label="Navigation artworks Icône" data-i18n-aria-label="artwork.navigation.icon">
+                    <button type="button" class="ghost-button artwork-scrape-kind-button artwork-scrape-arrow-button" data-artwork-scrape-kind="icon" data-artwork-scrape-direction="previous" title="Aucun artwork précédent" data-i18n-title="artwork.previous.none" aria-label="Artwork précédent Icône" data-i18n-aria-label="artwork.previous.icon" disabled>‹</button>
+                    <button type="button" class="ghost-button artwork-scrape-kind-button artwork-scrape-arrow-button" data-artwork-scrape-kind="icon" data-artwork-scrape-direction="next" title="Aucun artwork suivant" data-i18n-title="artwork.next.none" aria-label="Artwork suivant Icône" data-i18n-aria-label="artwork.next.icon" disabled>›</button>
+                  </span>
+                  <button type="button" class="ghost-button danger-soft artwork-remove-button" data-artwork-clear-kind="icon" title="Retirer l’icône" data-i18n-title="artwork.remove.icon" aria-label="Retirer l’icône" data-i18n-aria-label="artwork.remove.icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="M19 6l-1 14H6L5 6"></path><path d="M10 11v5"></path><path d="M14 11v5"></path></svg></button>
+                </div>
+              </section>
+
+              <section class="artwork-utility-card" aria-label="Outils artwork" data-i18n-aria-label="artwork.tools.aria">
+                <button type="button" class="ghost-button danger-soft artwork-clear-all-button" data-artwork-clear-all title="Supprimer Cover, Hero, Header, Logo et Icône" data-i18n-title="artwork.clearAll.title">
+                  <span aria-hidden="true">🗑</span>
+                  <span data-i18n="artwork.clearAll.button">Supprimer tous les artworks</span>
+                </button>
+                <div class="artwork-engine-panel" aria-label="Moteur de recherche" data-i18n-aria-label="artwork.engine.aria">
+                  <span class="artwork-engine-kicker" data-i18n="artwork.engine.aria">Moteur de recherche</span>
+                  <label class="artwork-engine-field">
+                    <span data-i18n="common.source">Source</span>
+                    <select data-artwork-scrape-engine aria-label="Moteur de recherche artwork" data-i18n-aria-label="artwork.engine.sourceAria">
+                      <option value="steamgriddb">SteamGridDB</option>
+                      <option value="future" disabled data-i18n="artwork.engine.future">Autres moteurs bientôt</option>
+                    </select>
+                  </label>
+                </div>
+              </section>
+            </div>
+
+          </aside>
+          <p class="game-linux-managed-note" id="gameLinuxManagedNote" hidden></p>
+          <details class="game-linux-options" id="gameLinuxOptions">
+            <summary>
+              <span class="game-linux-title" data-i18n="game.linux.title">Options de lancement Linux / Proton</span>
+              <small id="gameLinuxInfo" data-i18n="game.linux.info.default">UMU-Launcher, Proton, préfixe et options avancées (MangoHud, GameMode, Wayland…)</small>
+            </summary>
+            <div class="linux-options-body">
+              <div class="linux-options-grid">
+                <label class="linux-span-2">
+                  <span data-i18n="game.linux.runner.label">Moteur de lancement</span>
+                  <select id="gameLinuxRunner" aria-label="Moteur de lancement Linux" data-i18n-aria-label="game.linux.runner.aria">
+                    <option value="auto" data-i18n="game.linux.runner.auto">Auto (UMU + Proton recommandé)</option>
+                    <option value="umu" data-i18n="game.linux.runner.umu">UMU-Launcher (Proton)</option>
+                    <option value="proton" data-i18n="game.linux.runner.proton">Proton direct</option>
+                    <option value="wine" data-i18n="game.linux.runner.wine">Wine système / personnalisé</option>
+                    <option value="native" data-i18n="game.linux.runner.native">Linux natif</option>
+                    <option value="steam" data-i18n="game.linux.runner.steam">Steam (applaunch)</option>
+                  </select>
+                </label>
+                <label class="linux-span-2">
+                  <span data-i18n="game.linux.proton.label">Build Proton</span>
+                  <select id="gameLinuxProton" aria-label="Build Proton" data-i18n-aria-label="game.linux.proton.label">
+                    <option value="" data-i18n="game.linux.proton.auto">Automatique (détecté)</option>
+                  </select>
+                </label>
+                <label class="linux-span-2">
+                  <span data-i18n="game.linux.gpu.label">GPU à privilégier</span>
+                  <select id="gameLinuxGpu" aria-label="GPU" data-i18n-aria-label="game.linux.gpu.aria"><option value="" data-i18n="game.linux.gpu.auto">Automatique</option></select>
+                </label>
+                <label class="linux-span-4">
+                  <span data-i18n="game.linux.prefix.label">Préfixe Wine (vide = préfixe dédié au jeu)</span>
+                  <div class="inline-field">
+                    <input id="gameLinuxPrefix" placeholder="Exemple : ~/Weeegus/Prefixes/MonJeu" data-i18n-placeholder="game.linux.prefix.placeholder" />
+                    <button type="button" class="ghost-button" id="pickLinuxPrefix" data-i18n="game.linux.prefix.browse">Parcourir</button>
+                  </div>
+                </label>
+                <label class="linux-span-2">
+                  <span data-i18n="game.linux.gameid.label">GAMEID UMU (optionnel)</span>
+                  <input id="gameLinuxGameId" placeholder="umu-12345 (auto si vide)" data-i18n-placeholder="game.linux.gameid.placeholder" />
+                </label>
+                <label class="linux-span-6">
+                  <span data-i18n="game.linux.args.label">Arguments de lancement (variables, wrappers, %command%)</span>
+                  <input id="gameLinuxLaunchArgs" placeholder="PROTON_LOG=1 gamemoderun %command%" data-i18n-placeholder="game.linux.args.placeholder" />
+                </label>
+                <label class="linux-span-3">
+                  <span data-i18n="game.linux.preLaunch.label">Commande avant lancement (pré-lancement)</span>
+                  <input id="gameLinuxPreLaunch" placeholder="Optionnel — ex : xset dpms force off" data-i18n-placeholder="game.linux.preLaunch.placeholder" />
+                </label>
+                <label class="linux-span-3">
+                  <span data-i18n="game.linux.postLaunch.label">Commande après fermeture du jeu (post-lancement)</span>
+                  <input id="gameLinuxPostLaunch" placeholder="Optionnel" data-i18n-placeholder="game.linux.postLaunch.placeholder" />
+                </label>
+              </div>
+              <div class="linux-options-checks" role="group" aria-label="Options Proton avancées" data-i18n-aria-label="game.linux.advanced.aria">
+                <label><input type="checkbox" id="gameLinuxMangohud" /><span data-i18n="game.linux.option.mangohud">MangoHud</span></label>
+                <label><input type="checkbox" id="gameLinuxGamemode" /><span data-i18n="game.linux.option.gamemode">GameMode</span></label>
+                <label><input type="checkbox" id="gameLinuxSdl" /><span data-i18n="game.linux.option.sdl">SDL (manettes)</span></label>
+                <label><input type="checkbox" id="gameLinuxWayland" /><span data-i18n="game.linux.option.wayland">Pilote Wayland</span></label>
+                <label><input type="checkbox" id="gameLinuxWow64" /><span data-i18n="game.linux.option.wow64">WOW64</span></label>
+                <label><input type="checkbox" id="gameLinuxOptiscaler" /><span data-i18n="game.linux.option.optiscaler">OptiScaler</span></label>
+                <label><input type="checkbox" id="gameLinuxNoSleep" /><span data-i18n="game.linux.option.noSleep">Empêcher la veille</span></label>
+                <label><input type="checkbox" id="gameLinuxLogging" /><span data-i18n="game.linux.option.logging">Journaux Proton</span></label>
+                <label><input type="checkbox" id="gameLinuxUseUmu" checked data-default-checked="1" /><span data-i18n="game.linux.option.useUmu">Utiliser UMU-Launcher</span></label>
+              </div>
+              <div class="linux-lossless" id="gameLinuxLosslessSection">
+                <div class="linux-lossless-head">
+                  <label class="linux-lossless-toggle"><input type="checkbox" id="gameLinuxLosslessEnabled" /><span data-i18n="game.linux.lossless.enable">Lossless Scaling (Frame Generation / LSFG-VK)</span></label>
+                  <span class="linux-lossless-status" id="gameLinuxLosslessStatus"></span>
+                </div>
+                <div class="linux-lossless-grid">
+                  <label class="linux-span-6">
+                    <span data-i18n="game.linux.lossless.dllLabel">Fichier DLL de Lossless Scaling</span>
+                    <div class="inline-field">
+                      <input id="gameLinuxLosslessDll" placeholder="Chemin vers Lossless.dll ou lsfg-vk.dll" data-i18n-placeholder="game.linux.lossless.dllPlaceholder" />
+                      <button type="button" class="ghost-button" id="pickLinuxLosslessDll" data-i18n="game.linux.prefix.browse">Parcourir</button>
+                    </div>
+                  </label>
+                  <label class="linux-span-2">
+                    <span data-i18n="game.linux.lossless.multiplier">Multiplicateur d’images</span>
+                    <input id="gameLinuxLosslessMultiplier" type="number" min="2" max="20" step="1" value="2" />
+                  </label>
+                  <label class="linux-span-2">
+                    <span data-i18n="game.linux.lossless.flowScale">Échelle de flux (%)</span>
+                    <input id="gameLinuxLosslessFlow" type="number" min="25" max="100" step="1" value="100" />
+                  </label>
+                  <label class="linux-span-2">
+                    <span data-i18n="game.linux.lossless.presentMode">Mode de présentation</span>
+                    <select id="gameLinuxLosslessPresent">
+                      <option value="fifo" data-i18n="game.linux.lossless.present.fifo">VSync / FIFO (par défaut)</option>
+                      <option value="mailbox" data-i18n="game.linux.lossless.present.mailbox">Mailbox</option>
+                      <option value="immediate" data-i18n="game.linux.lossless.present.immediate">Immediate</option>
+                    </select>
+                  </label>
+                </div>
+                <div class="linux-options-checks">
+                  <label><input type="checkbox" id="gameLinuxLosslessPerformance" /><span data-i18n="game.linux.lossless.performance">Mode performance</span></label>
+                  <label><input type="checkbox" id="gameLinuxLosslessHdr" /><span data-i18n="game.linux.lossless.hdr">Mode HDR</span></label>
+                </div>
+              </div>
+              <div class="linux-prefix-actions">
+                <button type="button" class="ghost-button" data-linux-prefix-action="init" data-i18n="game.linux.prefixAction.init">Initialiser le préfixe</button>
+                <button type="button" class="ghost-button" data-linux-prefix-action="winecfg" data-i18n="game.linux.prefixAction.winecfg">Lancer winecfg</button>
+                <button type="button" class="ghost-button" data-linux-prefix-action="winetricks" data-i18n="game.linux.prefixAction.winetricks">Winetricks…</button>
+                <button type="button" class="ghost-button" data-linux-prefix-action="open" data-i18n="game.linux.prefixAction.open">Ouvrir le dossier du préfixe</button>
+                <span class="linux-prefix-hint" id="gameLinuxPrefixHint"></span>
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <div class="modal-inline-error hidden" id="gameFormError" role="alert" aria-live="polite"></div>
+
+      </form>
+    </dialog>
+
+
+
+    <dialog id="settingsDialog" class="modal settings-modal" data-modal-fit-width="1120" data-modal-fit-height="720">
+      <div class="modal-card settings-card legacy-settings-card">
+        <div class="modal-header settings-main-header">
+          <div class="settings-title-block">
+            <h2 class="eyebrow settings-workspace-title" data-i18n="settings.title">Centre de contrôle Weeegus</h2>
+          </div>
+
+          <div class="settings-global-preview-toggle" aria-label="Aperçu en live" data-i18n-aria-label="settings.livePreview">
+            <label class="cosmic-checkbox settings-live-cosmic">
+              <input id="settingsPreviewToggle" data-settings-preview-toggle type="checkbox" />
+              <div class="checkbox-container">
+                <div class="checkbox-box">
+                  <div class="checkbox-bg"></div>
+                  <svg class="checkmark" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                    <path d="M4 12.5L9.5 18L20 6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                  </svg>
+                  <div class="particle p1"></div><div class="particle p2"></div><div class="particle p3"></div>
+                  <div class="particle p4"></div><div class="particle p5"></div><div class="particle p6"></div>
+                  <div class="ring ring-1"></div><div class="ring ring-2"></div><div class="ring ring-3"></div>
+                  <div class="spark s1"></div><div class="spark s2"></div><div class="spark s3"></div><div class="spark s4"></div>
+                  <div class="spark s5"></div><div class="spark s6"></div><div class="spark s7"></div><div class="spark s8"></div>
+                </div>
+                <span class="label-text" data-i18n="settings.livePreview">Aperçu en live</span>
+              </div>
+            </label>
+          </div>
+
+          <div class="settings-header-actions">
+            <button class="ghost-button settings-cancel-button" id="cancelSettingsButton" type="button" data-i18n="common.cancel">Annuler</button>
+            <button class="primary-button settings-save-button" id="saveSettingsButton" data-guided-tour="save-settings" type="button" data-i18n="settings.actions.save">✓ Sauvegarder</button>
+          </div>
+        </div>
+
+        <div class="settings-shell">
+          <aside class="settings-sidebar" aria-label="Sections des paramètres" data-i18n-aria-label="settings.sidebar.aria">
+            <p class="settings-sidebar-kicker" data-i18n="settings.sidebar.title">Sections</p>
+            <button class="settings-nav-button" type="button" data-settings-nav="general">⚙ <span data-i18n="settings.general.nav">Général</span></button>
+            <button class="settings-nav-button active" type="button" data-settings-nav="categories">🏷 <span data-i18n="settings.categories.nav">Catégories</span></button>
+            <button class="settings-nav-button" type="button" data-settings-nav="colors">🎨 <span data-i18n="settings.colors.nav">Personnalisation</span></button>
+            <button class="settings-nav-button" type="button" data-settings-nav="appearance">👁 <span data-i18n="settings.appearance.nav">Affichage</span></button>
+            <button class="settings-nav-button" type="button" data-settings-nav="controllers">🎮 <span data-bridge-section-text="controllersNav">Manettes</span></button>
+            <button class="settings-nav-button" type="button" data-settings-nav="accessibility">♿ <span data-i18n="settings.accessibility.nav">Accessibilité</span></button>
+            <button class="settings-nav-button" type="button" data-settings-nav="artworks">🖼 <span data-i18n="settings.artworks.nav">Artworks</span></button>
+            <button class="settings-nav-button" type="button" data-settings-nav="tips">💡 <span data-i18n="settings.tips.nav">Tips</span></button>
+            <button class="settings-nav-button" type="button" data-settings-nav="easter-eggs">🥚 <span data-i18n="settings.easterEggs.nav">Easter Egg</span></button>
+            <button class="settings-nav-button" type="button" data-settings-nav="backup">💾 <span data-i18n="settings.backup.nav">Sauvegarde</span></button>
+          </aside>
+
+          <div class="settings-content">
+            <section class="settings-page" data-settings-section="general">
+              <header class="settings-page-header">
+                <h3 data-i18n="settings.general.heading">⚙ Général</h3>
+                <p data-i18n="settings.general.description">Langue de l’interface et futurs comportements généraux de Weeegus.</p>
+              </header>
+
+              <div class="settings-section">
+                <label class="settings-field">
+                  <span>
+                    <strong data-i18n="settings.general.language.label">Langue de l’interface</strong>
+                    <small data-i18n="settings.general.language.help">Automatique utilise la langue détectée par Windows. Le changement est appliqué immédiatement et mémorisé.</small>
+                  </span>
+                  <select id="languageSelect" aria-label="Langue de l’interface" data-i18n-aria-label="settings.general.language.label">
+                    <option value="auto" data-i18n="settings.general.language.auto">Automatique — langue du système</option>
+                    <option value="fr" data-i18n="settings.general.language.fr">Français</option>
+                    <option value="en" data-i18n="settings.general.language.en">English</option>
+                    <option value="es" data-i18n="settings.general.language.es">Español</option>
+                    <option value="de" data-i18n="settings.general.language.de">Deutsch</option>
+                    <option value="pt-BR" data-i18n="settings.general.language.ptBR">Português (Brasil)</option>
+                    <option value="it" data-i18n="settings.general.language.it">Italiano</option>
+                    <option value="pl" data-i18n="settings.general.language.pl">Polski</option>
+                    <option value="tr" data-i18n="settings.general.language.tr">Türkçe</option>
+                    <option value="ru" data-i18n="settings.general.language.ru">Русский</option>
+                    <option value="uk" data-i18n="settings.general.language.uk">Українська</option>
+                    <option value="cs" data-i18n="settings.general.language.cs">Čeština</option>
+                    <option value="zh-CN" data-i18n="settings.general.language.zhCN">简体中文</option>
+                    <option value="ja" data-i18n="settings.general.language.ja">日本語</option>
+                    <option value="ko" data-i18n="settings.general.language.ko">한국어</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="settings-section settings-general-behavior-list">
+                <div class="settings-toggle-row">
+                  <span>
+                    <strong data-i18n="settings.general.startup.title">Lancer au démarrage de Windows</strong>
+                    <small data-i18n="settings.general.startup.help">Ajoute ou retire Weeegus des applications lancées avec votre session Windows.</small>
+                  </span>
+                  <label class="cosmic-checkbox settings-row-cosmic" aria-label="Lancer au démarrage de Windows" data-i18n-aria-label="settings.general.startup.title">
+                    <input id="launchAtWindowsStartupToggle" type="checkbox" />
+                    <div class="checkbox-container" aria-hidden="true"><div class="checkbox-box"><div class="checkbox-bg"></div><svg class="checkmark" viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7" /></svg></div></div>
+                  </label>
+                </div>
+                <div class="settings-toggle-row">
+                  <span>
+                    <strong data-i18n="settings.general.minimizeOnLaunch.title">Réduire au lancement d’un jeu</strong>
+                    <small data-i18n="settings.general.minimizeOnLaunch.help">Réduit Weeegus dans la barre des tâches après le démarrage réussi d’un jeu.</small>
+                  </span>
+                  <label class="cosmic-checkbox settings-row-cosmic" aria-label="Réduire au lancement d’un jeu" data-i18n-aria-label="settings.general.minimizeOnLaunch.title">
+                    <input id="minimizeOnGameLaunchToggle" type="checkbox" />
+                    <div class="checkbox-container" aria-hidden="true"><div class="checkbox-box"><div class="checkbox-bg"></div><svg class="checkmark" viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7" /></svg></div></div>
+                  </label>
+                </div>
+                <div class="settings-toggle-row">
+                  <span>
+                    <strong data-i18n="settings.general.closeOnLaunch.title">Fermer au lancement d’un jeu</strong>
+                    <small data-i18n="settings.general.closeOnLaunch.help">Ferme complètement Weeegus après le démarrage réussi d’un jeu.</small>
+                  </span>
+                  <label class="cosmic-checkbox settings-row-cosmic" aria-label="Fermer au lancement d’un jeu" data-i18n-aria-label="settings.general.closeOnLaunch.title">
+                    <input id="closeOnGameLaunchToggle" type="checkbox" />
+                    <div class="checkbox-container" aria-hidden="true"><div class="checkbox-box"><div class="checkbox-bg"></div><svg class="checkmark" viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7" /></svg></div></div>
+                  </label>
+                </div>
+              </div>
+
+              <div class="settings-section settings-radio-section">
+                <div class="settings-section-copy">
+                  <strong data-radio-text="audioSectionTitle">Audio et radio</strong>
+                  <small data-radio-text="audioSectionHelp">Comportement sonore de Weeegus Radio pendant les jeux et les coupures réseau.</small>
+                </div>
+                <div class="settings-toggle-row">
+                  <span><strong data-radio-text="settingsButtonTitle">Afficher le bouton Weeegus Music</strong><small data-radio-text="settingsButtonHelp">Affiche ou masque le bouton musical dans la barre des catégories.</small></span>
+                  <label class="cosmic-checkbox settings-row-cosmic" aria-label="Afficher le bouton Weeegus Music">
+                    <input id="showRadioButtonToggle" type="checkbox" checked />
+                    <div class="checkbox-container" aria-hidden="true"><div class="checkbox-box"><div class="checkbox-bg"></div><svg class="checkmark" viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7" /></svg></div></div>
+                  </label>
+                </div>
+                <div class="settings-toggle-row">
+                  <span><strong data-radio-text="settingsStartupResumeTitle">Reprendre la musique au lancement de Weeegus</strong><small data-radio-text="settingsStartupResumeHelp">Relance automatiquement la station qui jouait lors de la fermeture précédente.</small></span>
+                  <label class="cosmic-checkbox settings-row-cosmic" aria-label="Reprendre la musique au lancement de Weeegus">
+                    <input id="radioResumeOnStartupToggle" type="checkbox" checked />
+                    <div class="checkbox-container" aria-hidden="true"><div class="checkbox-box"><div class="checkbox-bg"></div><svg class="checkmark" viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7" /></svg></div></div>
+                  </label>
+                </div>
+                <div class="settings-toggle-row radio-settings-row">
+                  <span><strong data-radio-text="settingsLaunchTitle">Radio au lancement d'un jeu</strong><small data-radio-text="settingsLaunchHelp">Pause par défaut pour libérer le son du jeu.</small></span>
+                  <select id="radioGameLaunchBehaviorSelect" class="styled-select radio-settings-select" aria-label="Comportement de la radio au lancement d'un jeu">
+                    <option value="pause" data-radio-text="behaviorPause">Pause</option>
+                    <option value="mute" data-radio-text="behaviorMute">Muet</option>
+                    <option value="continue" data-radio-text="behaviorContinue">Continuer</option>
+                  </select>
+                </div>
+                <div class="settings-toggle-row">
+                  <span><strong data-radio-text="settingsResumeTitle">Reprendre à la fermeture d'un jeu</strong><small data-radio-text="settingsResumeHelp">Reprend uniquement si la radio jouait avant le lancement du jeu.</small></span>
+                  <label class="cosmic-checkbox settings-row-cosmic" aria-label="Reprendre la radio à la fermeture d'un jeu">
+                    <input id="radioResumeAfterGameToggle" type="checkbox" checked />
+                    <div class="checkbox-container" aria-hidden="true"><div class="checkbox-box"><div class="checkbox-bg"></div><svg class="checkmark" viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7" /></svg></div></div>
+                  </label>
+                </div>
+                <div class="settings-toggle-row">
+                  <span><strong data-radio-text="settingsReconnectTitle">Reconnexion automatique</strong><small data-radio-text="settingsReconnectHelp">Réessaie proprement si une station coupe momentanément.</small></span>
+                  <label class="cosmic-checkbox settings-row-cosmic" aria-label="Reconnexion automatique de la radio">
+                    <input id="radioAutoReconnectToggle" type="checkbox" checked />
+                    <div class="checkbox-container" aria-hidden="true"><div class="checkbox-box"><div class="checkbox-bg"></div><svg class="checkmark" viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7" /></svg></div></div>
+                  </label>
+                </div>
+              </div>
+
+            </section>
+
+            <section class="settings-page active" data-settings-section="categories">
+              <header class="settings-page-header">
+                <h3 data-i18n="settings.categories.heading">🏷 Catégories</h3>
+                <p data-i18n="settings.categories.description">Créer, supprimer, réordonner et colorer les catégories.</p>
+              </header>
+
+              <div class="settings-section settings-category-create-section">
+                <div class="settings-section-copy">
+                  <strong data-i18n="settings.categories.create.title">Créer une catégorie</strong>
+                </div>
+                <div class="settings-category-create-row" data-guided-tour="category-create">
+                  <input id="newCategoryNameInput" type="text" placeholder="Nouvelle catégorie" data-i18n-placeholder="settings.categories.create.placeholder" autocomplete="off" />
+                  <button class="primary-button" id="addSettingsCategoryButton" type="button" data-i18n="settings.categories.create.button">+ Créer</button>
+                </div>
+              </div>
+
+              <div class="settings-section settings-category-manager-section">
+                <div class="settings-section-copy">
+                  <strong data-i18n="settings.categories.colors.title">Couleurs des catégories</strong>
+                  <small data-i18n="settings.categories.colors.help">Couleur globale, couleurs rapides, reset par ligne. Favoris reste verrouillé.</small>
+                </div>
+
+                <div class="settings-category-color-board">
+                  <div class="settings-color-target settings-category-color-target settings-category-global-target active" data-category-color-target="global" role="radio" aria-checked="true" tabindex="0" style="--cat-color:#6c63ff">
+                    <span class="settings-category-row-main">
+                      <span class="settings-category-drag-placeholder" aria-hidden="true"></span>
+                      <span class="settings-color-target-copy settings-category-target-copy">
+                        <strong><i></i><span data-i18n="settings.categories.global.title">Couleur globale</span></strong>
+                        <small data-i18n="settings.categories.global.help">Base des catégories sans couleur spécifique.</small>
+                      </span>
+                    </span>
+                    <span class="settings-color-controls settings-category-color-controls">
+                      <input id="categoryGlobalColorInput" type="color" value="#6c63ff" aria-label="Couleur globale des catégories" data-i18n-aria-label="settings.categories.global.aria" />
+                      <button class="settings-color-reset" id="resetCategoryGlobalColorButton" type="button" title="Réinitialiser couleur globale" data-i18n-title="settings.categories.global.reset" aria-label="Réinitialiser couleur globale" data-i18n-aria-label="settings.categories.global.reset">↺</button>
+                    </span>
+                    <span class="settings-inline-presets-slot settings-category-presets-slot" data-category-preset-slot="global">
+                      <span class="settings-color-presets-panel settings-category-presets-panel" id="categoryPresetPanel" aria-live="polite">
+                        <span class="settings-color-presets-copy">
+                          <strong data-i18n="settings.colors.quick">Couleurs rapides</strong>
+                          <span id="categoryPresetTargetLabel" class="settings-color-target-label" data-i18n="settings.categories.global.title">Couleur globale</span>
+                        </span>
+                        <span class="settings-color-presets"></span>
+                      </span>
+                    </span>
+                  </div>
+
+                  <div class="settings-category-color-list" id="settingsCategoryColorList"></div>
+                </div>
+              </div>
+
+            </section>
+
+            <section class="settings-page" data-settings-section="appearance">
+              <header class="settings-page-header">
+                <h3 data-i18n="settings.appearance.heading">👁 Affichage</h3>
+                <p data-i18n="settings.appearance.description">Affichage général, échelle globale et zoom bibliothèque. Ces réglages restent séparés pour la compatibilité DPI/4K.</p>
+              </header>
+
+              <div class="settings-section">
+                <div class="settings-toggle-row">
+                  <span>
+                    <strong data-i18n="settings.appearance.showNames.title">Afficher le nom des jeux</strong>
+                    <small data-i18n="settings.appearance.showNames.help">Option reprise de l’ancien Weeegus. Masque/affiche le titre sous les cartes.</small>
+                  </span>
+                  <label class="cosmic-checkbox settings-row-cosmic" aria-label="Afficher le nom des jeux" data-i18n-aria-label="settings.appearance.showNames.title">
+                    <input id="showGameNamesToggle" type="checkbox" />
+                    <div class="checkbox-container" aria-hidden="true">
+                      <div class="checkbox-box">
+                        <div class="checkbox-bg"></div>
+                        <svg class="checkmark" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                          <path d="M4 12.5L9.5 18L20 6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                        </svg>
+                        <div class="particle p1"></div><div class="particle p2"></div><div class="particle p3"></div>
+                        <div class="particle p4"></div><div class="particle p5"></div><div class="particle p6"></div>
+                        <div class="ring ring-1"></div><div class="ring ring-2"></div><div class="ring ring-3"></div>
+                        <div class="spark s1"></div><div class="spark s2"></div><div class="spark s3"></div><div class="spark s4"></div>
+                        <div class="spark s5"></div><div class="spark s6"></div><div class="spark s7"></div><div class="spark s8"></div>
+                      </div>
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              <div class="settings-section">
+                <label class="settings-field">
+                  <span><strong data-i18n="settings.appearance.sourceCategories.title">Position des launchers</strong><small data-i18n="settings.appearance.sourceCategories.help">Place les catégories Steam et des futurs launchers avant ou après les catégories Weeegus.</small></span>
+                  <select id="sourceCategoryPositionSelect" aria-label="Position des catégories de launchers" data-i18n-aria-label="settings.appearance.sourceCategories.title">
+                    <option value="left" data-i18n="settings.appearance.sourceCategories.left">À gauche des catégories Weeegus</option>
+                    <option value="right" data-i18n="settings.appearance.sourceCategories.right">À droite des catégories Weeegus</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="settings-section">
+                <div class="settings-section-copy">
+                  <strong data-i18n="settings.appearance.appScale.title">Échelle générale</strong>
+                  <small data-i18n="settings.appearance.appScale.help">Ajuste toute l’interface : topbar, barre basse, textes, boutons et fenêtres.</small>
+                </div>
+                <div class="scale-row">
+                  <input id="appScaleRange" type="range" aria-label="Échelle générale de l’interface" data-i18n-aria-label="settings.appearance.appScale.aria" />
+                  <output id="appScaleValue" class="scale-value">112%</output>
+                  <button class="ghost-button scale-reset" id="resetAppScaleButton" type="button" data-i18n="common.reset">Réinitialiser</button>
+                </div>
+              </div>
+
+              <div class="settings-section">
+                <div class="settings-section-copy">
+                  <strong data-i18n="settings.appearance.gameScale.title">Zoom des cartes</strong>
+                  <small data-i18n="settings.appearance.gameScale.help">Ajuste uniquement la bibliothèque de jeux. Ctrl + molette continue de fonctionner.</small>
+                </div>
+                <div class="scale-row">
+                  <input id="gameScaleRange" type="range" aria-label="Zoom des cartes de jeux" data-i18n-aria-label="settings.appearance.gameScale.aria" />
+                  <output id="gameScaleValue" class="scale-value">85%</output>
+                  <button class="ghost-button scale-reset" id="resetGameScaleButton" type="button" data-i18n="common.reset">Réinitialiser</button>
+                </div>
+              </div>
+            </section>
+
+            <section class="settings-page" data-settings-section="colors">
+              <header class="settings-page-header">
+                <h3 data-i18n="settings.colors.heading">🎨 Personnalisation</h3>
+                <p data-i18n="settings.colors.description">Couleurs, visualiseur Weeegus Music, thèmes complets, éléments d’interface et presets personnalisés.</p>
+              </header>
+
+              <div class="settings-section settings-color-board">
+                <div class="settings-color-targets" role="radiogroup" aria-label="Cible des couleurs rapides" data-i18n-aria-label="settings.colors.quickTarget.aria">
+                  <div class="settings-color-target active" data-color-target="accent" role="radio" aria-checked="true" tabindex="0">
+                    <span class="settings-color-target-copy">
+                      <strong data-i18n="settings.colors.accent.title">Accent principal</strong>
+                      <small data-i18n="settings.colors.accent.help">Couleur principale.</small>
+                    </span>
+                    <span class="settings-color-controls">
+                      <input id="accentColorInput" type="color" value="#6c63ff" aria-label="Couleur accent principal" data-i18n-aria-label="settings.colors.accent.aria" />
+                      <button class="settings-color-reset" type="button" data-color-reset="accent" title="Réinitialiser accent principal" data-i18n-title="settings.colors.accent.reset" aria-label="Réinitialiser accent principal" data-i18n-aria-label="settings.colors.accent.reset">↺</button>
+                    </span>
+                    <span class="settings-inline-presets-slot" data-color-preset-slot="accent">
+                      <span class="settings-color-presets-panel" id="colorPresetPanel" aria-live="polite">
+                        <span class="settings-color-presets-copy">
+                          <strong data-i18n="settings.colors.quick">Couleurs rapides</strong>
+                          <span id="colorPresetTargetLabel" class="settings-color-target-label" data-i18n="settings.colors.accent.title">Accent principal</span>
+                        </span>
+                        <span class="settings-color-presets">
+                          <button type="button" data-color-value="#6c63ff" style="--preset-color:#6c63ff" title="Violet Weeegus" data-i18n-title="settings.colors.quick.violetWeeegus" aria-label="Violet Weeegus" data-i18n-aria-label="settings.colors.quick.violetWeeegus"></button>
+                          <button type="button" data-color-value="#8a2be2" style="--preset-color:#8a2be2" title="Violet pur" data-i18n-title="settings.colors.quick.pureViolet" aria-label="Violet pur" data-i18n-aria-label="settings.colors.quick.pureViolet"></button>
+                          <button type="button" data-color-value="#ff4b6e" style="--preset-color:#ff4b6e" title="Favoris" data-i18n-title="settings.colors.quick.favorite" aria-label="Favoris" data-i18n-aria-label="settings.colors.quick.favorite"></button>
+                          <button type="button" data-color-value="#3f9b5f" style="--preset-color:#3f9b5f" title="Vert" data-i18n-title="settings.colors.quick.green" aria-label="Vert" data-i18n-aria-label="settings.colors.quick.green"></button>
+                          <button type="button" data-color-value="#0a84ff" style="--preset-color:#0a84ff" title="Bleu" data-i18n-title="settings.colors.quick.blue" aria-label="Bleu" data-i18n-aria-label="settings.colors.quick.blue"></button>
+                          <button type="button" data-color-value="#ff9f0a" style="--preset-color:#ff9f0a" title="Orange" data-i18n-title="settings.colors.quick.orange" aria-label="Orange" data-i18n-aria-label="settings.colors.quick.orange"></button>
+                          <button type="button" data-color-value="#ff8edb" style="--preset-color:#ff8edb" title="Rose" data-i18n-title="settings.colors.quick.pink" aria-label="Rose" data-i18n-aria-label="settings.colors.quick.pink"></button>
+                          <button type="button" data-color-value="#ffffff" style="--preset-color:#ffffff" title="Blanc" data-i18n-title="settings.colors.quick.white" aria-label="Blanc" data-i18n-aria-label="settings.colors.quick.white"></button>
+                        </span>
+                      </span>
+                    </span>
+                  </div>
+
+                  <div class="settings-color-target" data-color-target="hover" role="radio" aria-checked="false" tabindex="0">
+                    <span class="settings-color-target-copy">
+                      <strong data-i18n="settings.colors.hover.title">Survol des jeux</strong>
+                      <small data-i18n="settings.colors.hover.help">Couleur, intensité et portée.</small>
+                    </span>
+                    <span class="settings-color-controls">
+                      <input id="hoverColorInput" type="color" value="#6c63ff" aria-label="Couleur de survol des jeux" data-i18n-aria-label="settings.colors.hover.aria" />
+                      <button class="settings-color-reset" type="button" data-color-reset="hover" title="Réinitialiser survol des jeux" data-i18n-title="settings.colors.hover.reset" aria-label="Réinitialiser survol des jeux" data-i18n-aria-label="settings.colors.hover.reset">↺</button>
+                    </span>
+                    <span class="settings-hover-tuning" aria-label="Réglages du glow de survol" data-i18n-aria-label="settings.colors.glow.aria">
+                      <span class="settings-compact-choice">
+                        <span><strong data-i18n="settings.colors.glow.type.title">Type de glow</strong><small data-i18n="settings.colors.glow.type.help">Choisis le rendu lumineux indépendamment du mouvement de survol.</small></span>
+                        <select id="gameGlowStyleSelect" aria-label="Type de glow des cartes" data-i18n-aria-label="settings.colors.glow.type.title">
+                          <option value="classic-glow" data-i18n="settings.colors.glow.type.classic">Classique</option>
+                          <option value="steam-art-glow" data-i18n="settings.colors.glow.type.cover">Adaptatif aux couleurs de la cover</option>
+                          <option value="steam-art-glow-realtime" data-i18n="settings.colors.glow.type.realtime">Adaptatif quasi temps réel</option>
+                        </select>
+                      </span>
+                      <span class="settings-compact-range">
+                        <span><strong data-i18n="settings.colors.strength">Puissance</strong></span>
+                        <input id="hoverGlowStrengthRange" type="range" min="0.55" max="2.5" step="0.05" aria-label="Puissance du glow de survol des jeux" data-i18n-aria-label="settings.colors.glow.strengthAria" />
+                        <output id="hoverGlowStrengthValue" class="scale-value">100%</output>
+                        <button class="ghost-button scale-reset compact-reset" id="resetHoverGlowStrengthButton" type="button" data-i18n="common.reset">Reset</button>
+                      </span>
+                      <span class="settings-compact-range">
+                        <span><strong data-i18n="settings.colors.spread">Portée</strong></span>
+                        <input id="hoverGlowSpreadRange" type="range" min="0.6" max="2.5" step="0.05" aria-label="Portée du glow de survol des jeux" data-i18n-aria-label="settings.colors.glow.spreadAria" />
+                        <output id="hoverGlowSpreadValue" class="scale-value">100%</output>
+                        <button class="ghost-button scale-reset compact-reset" id="resetHoverGlowSpreadButton" type="button" data-i18n="common.reset">Reset</button>
+                      </span>
+                    </span>
+                    <span class="settings-inline-presets-slot" data-color-preset-slot="hover"></span>
+                  </div>
+
+                </div>
+              </div>
+
+              <div class="settings-section settings-radio-visualizer-section">
+                <div class="settings-section-copy">
+                  <strong data-radio-text="visualizerTitle">Personnalisation Weeegus Music</strong>
+                  <small data-radio-text="visualizerHelp">Le visualiseur et les boutons flottants disposent de couleurs indépendantes.</small>
+                </div>
+                <div class="radio-visualizer-settings">
+                  <fieldset class="radio-visualizer-setting-block">
+                    <legend data-radio-text="visualizerAudioTitle">Visualiseur audio</legend>
+                    <div class="radio-setting-line">
+                      <strong data-radio-text="visualizerStyleTitle">Style</strong>
+                      <div class="radio-visualizer-choice-grid" role="group" aria-label="Style du visualiseur audio">
+                        <label><input type="radio" name="radioVisualizerStyle" value="center-peak" checked /><span data-radio-text="visualizerCenter">Central</span></label>
+                        <label><input type="radio" name="radioVisualizerStyle" value="asymmetric" /><span data-radio-text="visualizerAsymmetric">Asymétrique</span></label>
+                        <label><input type="radio" name="radioVisualizerStyle" value="waveform" /><span data-radio-text="visualizerWave">Onde</span></label>
+                        <label><input type="radio" name="radioVisualizerStyle" value="mirror" /><span data-radio-text="visualizerMirror">Miroir</span></label>
+                        <label><input type="radio" name="radioVisualizerStyle" value="pulse" /><span data-radio-text="visualizerPulse">Impulsion</span></label>
+                      </div>
+                    </div>
+                    <div class="radio-setting-line">
+                      <strong data-radio-text="visualizerColorTitle">Couleur</strong>
+                      <div class="radio-visualizer-color-modes" role="group" aria-label="Palette multicolore du visualiseur">
+                        <label><input type="radio" name="radioVisualizerColorMode" value="rainbow" checked /><span data-radio-text="colorRainbow">Rainbow</span></label>
+                        <label><input type="radio" name="radioVisualizerColorMode" value="aurora" /><span data-radio-text="colorAurora">Aurore</span></label>
+                        <label><input type="radio" name="radioVisualizerColorMode" value="plasma" /><span data-radio-text="colorPlasma">Plasma</span></label>
+                        <label><input type="radio" name="radioVisualizerColorMode" value="ocean" /><span data-radio-text="colorOcean">Océan</span></label>
+                        <label><input type="radio" name="radioVisualizerColorMode" value="sunset" /><span data-radio-text="colorSunset">Crépuscule</span></label>
+                      </div>
+                    </div>
+                  </fieldset>
+                  <fieldset class="radio-visualizer-setting-block radio-controls-color-block">
+                    <legend data-radio-text="controlsColorTitle">Boutons flottants</legend>
+                    <small data-radio-text="controlsColorHelp">La couleur s’applique aux boutons et à leur cadre, indépendamment du visualiseur.</small>
+                    <div class="radio-controls-color-settings">
+                      <div class="radio-controls-color-modes" role="group" aria-label="Couleur des boutons flottants et du cadre">
+                        <label><input type="radio" name="radioControlsColorMode" value="classic" checked /><span data-radio-text="colorClassic">Classique</span></label>
+                        <label><input type="radio" name="radioControlsColorMode" value="custom" /><span data-radio-text="colorCustom">Personnalisée</span></label>
+                      </div>
+                      <span class="radio-color-presets" aria-label="Couleurs rapides des boutons flottants">
+                        <button type="button" data-radio-controls-color="#6c63ff" style="--preset-color:#6c63ff" title="Violet" aria-label="Violet"></button>
+                        <button type="button" data-radio-controls-color="#8a2be2" style="--preset-color:#8a2be2" title="Violet Weeegus" aria-label="Violet Weeegus"></button>
+                        <button type="button" data-radio-controls-color="#ff4b6e" style="--preset-color:#ff4b6e" title="Rouge" aria-label="Rouge"></button>
+                        <button type="button" data-radio-controls-color="#3f9b5f" style="--preset-color:#3f9b5f" title="Vert" aria-label="Vert"></button>
+                        <button type="button" data-radio-controls-color="#0a84ff" style="--preset-color:#0a84ff" title="Bleu" aria-label="Bleu"></button>
+                        <button type="button" data-radio-controls-color="#ff9f0a" style="--preset-color:#ff9f0a" title="Orange" aria-label="Orange"></button>
+                        <button type="button" data-radio-controls-color="#ff8edb" style="--preset-color:#ff8edb" title="Rose" aria-label="Rose"></button>
+                        <button type="button" data-radio-controls-color="#ffffff" style="--preset-color:#ffffff" title="Blanc" aria-label="Blanc"></button>
+                      </span>
+                      <label class="radio-color-picker" title="Palette de couleur" aria-label="Palette de couleur des boutons flottants">
+                        <input id="radioControlsCustomColorInput" type="color" value="#6c63ff" aria-label="Palette de couleur des boutons flottants" />
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15.5 5.5 3-3 3 3-3 3m-1-2-9.8 9.8-1.2 3.2-3.2 1.2 1.2-3.2 9.8-9.8m-8.8 9.8 3 3" /></svg>
+                      </label>
+                      <button id="radioControlsResetButton" class="radio-color-reset" type="button" title="Revenir au style Classique" aria-label="Revenir au style Classique">↺</button>
+                    </div>
+                  </fieldset>
+                </div>
+              </div>
+              <div class="settings-personalization-theme-content">
+              <header class="settings-page-subheader settings-personalization-theme-header">
+                <h3 data-i18n="settings.themes.heading">🎛 Thèmes</h3>
+                <p data-i18n="settings.themes.description">Presets complets Weeegus : thème, fond écran jeux, topbar, panneaux, menus, scrollbars, favoris, covers, barre catégories et futurs réglages customisables.</p>
+              </header>
+
+              <div class="settings-section theme-foundation-section">
+                <h4 class="settings-theme-group-title" data-i18n="settings.themes.completeGroup">Themes complets :</h4>
+                <label class="settings-field settings-theme-complete-field">
+                  <span><strong data-i18n="settings.themes.current.title">Thème actuel</strong><small data-i18n="settings.themes.current.help">Choisis entre les thèmes intégrés Weeegus Default et Weeegus Classic.</small></span>
+                  <select id="themePresetSelect" aria-label="Thème Weeegus" data-i18n-aria-label="settings.themes.current.title">
+                    <option value="weegus-dev">01 — Weeegus Default</option>
+                    <option value="weegus-classic">02 — Weeegus Classic</option>
+                  </select>
+                </label>
+                <h4 class="settings-theme-group-title settings-theme-individual-title" data-i18n="settings.themes.individualGroup">Eléments individuels :</h4>
+                <label class="settings-field">
+                  <span><strong data-i18n="settings.themes.categoryBar.title">Style barre catégories</strong><small data-i18n="settings.themes.categoryBar.help">Choisis le look de la barre basse. Ce réglage est inclus dans les presets personnalisés.</small></span>
+                  <select id="categoryBarStyleSelect" aria-label="Style de la barre des catégories" data-i18n-aria-label="settings.themes.categoryBar.title">
+                    <option value="segmented-glass" data-i18n="settings.option.localized.01">01 — Segmented glass — actuel</option>
+                    <option value="soft-glass-dock">02 — Soft glass dock</option>
+                    <option value="compact-pills">03 — Compact pills</option>
+                    <option value="neon-rail">04 — Neon rail</option>
+                    <option value="glass-glider">05 — Glass glider</option>
+                    <option value="minimal-underline">06 — Minimal underline</option>
+                  </select>
+                </label>
+                <label class="settings-field">
+                  <span><strong data-i18n="settings.themes.topbar.title">Style topbar</strong><small data-i18n="settings.themes.topbar.help">Choisis le rendu de la barre haute : logo Weeegus, recherche, À propos et Paramètres. Ce réglage est inclus dans les presets personnalisés.</small></span>
+                  <select id="topbarStyleSelect" aria-label="Style de la barre haute" data-i18n-aria-label="settings.themes.topbar.title">
+                    <option value="integrated-glass" data-i18n="settings.option.localized.02">01 — Integrated glass — actuel</option>
+                    <option value="neon-compact">02 — Neon compact</option>
+                    <option value="clean-minimal">03 — Clean minimal</option>
+                    <option value="arcade-marquee">04 — Arcade marquee</option>
+                    <option value="data-lattice">05 — Data lattice</option>
+                    <option value="lunar-capsule">06 — Lunar capsule</option>
+                    <option value="ghost-frame">07 — Ghost frame</option>
+                  </select>
+                </label>
+                <label class="settings-field">
+                  <span><strong data-i18n="settings.themes.search.title">Style recherche</strong><small data-i18n="settings.themes.search.help">Choisis le rendu du bouton et du champ de recherche. Ce réglage est inclus dans les presets personnalisés.</small></span>
+                  <select id="searchStyleSelect" aria-label="Style de la recherche" data-i18n-aria-label="settings.themes.search.title">
+                    <option value="classic-round" data-i18n="settings.option.localized.03">01 — Classic round — actuel</option>
+                    <option value="wide-glow">02 — Wide glow</option>
+                    <option value="minimal-line">03 — Minimal line</option>
+                  </select>
+                </label>
+                <label class="settings-field">
+                  <span><strong data-i18n="settings.themes.uiButtons.title">Style boutons UI</strong><small data-i18n="settings.themes.uiButtons.help">Choisis l’habillage des boutons d’interface : À propos, Paramètres, Ajouter, actions de fenêtre et boutons des panneaux. Ce réglage est inclus dans les presets personnalisés.</small></span>
+                  <select id="uiButtonStyleSelect" aria-label="Style des boutons UI" data-i18n-aria-label="settings.themes.uiButtons.title">
+                    <option value="classic-glow" data-i18n="settings.option.localized.04">01 — Classic glow — actuel</option>
+                    <option value="soft-bubbles">02 — Soft bubbles</option>
+                    <option value="clean-outline">03 — Clean outline</option>
+                  </select>
+                </label>
+                <label class="settings-field">
+                  <span><strong data-i18n="settings.themes.panels.title">Style fenêtres / panneaux</strong><small data-i18n="settings.themes.panels.help">Choisis le rendu des modales : Paramètres, Ajout de jeu et À propos. Ce réglage est inclus dans les presets personnalisés.</small></span>
+                  <select id="panelStyleSelect" aria-label="Style des fenêtres et panneaux" data-i18n-aria-label="settings.themes.panels.title">
+                    <option value="classic-glass" data-i18n="settings.option.localized.05">01 — Classic glass — actuel</option>
+                    <option value="soft-depth">02 — Soft depth</option>
+                    <option value="clean-slate">03 — Clean slate</option>
+                  </select>
+                </label>
+                <label class="settings-field">
+                  <span><strong data-i18n="settings.themes.contextMenus.title">Style menus contextuels</strong><small data-i18n="settings.themes.contextMenus.help">Choisis le rendu des menus ⋮ des cartes de jeux. Ce réglage est inclus dans les presets personnalisés.</small></span>
+                  <select id="contextMenuStyleSelect" aria-label="Style des menus contextuels" data-i18n-aria-label="settings.themes.contextMenus.title">
+                    <option value="classic-glass" data-i18n="settings.option.localized.05">01 — Classic glass — actuel</option>
+                    <option value="soft-depth">02 — Soft depth</option>
+                    <option value="clean-slate">03 — Clean slate</option>
+                  </select>
+                </label>
+                <label class="settings-field">
+                  <span><strong data-i18n="settings.themes.scrollbars.title">Style scrollbars</strong><small data-i18n="settings.themes.scrollbars.help">Choisis le rendu des barres de défilement : bibliothèque, paramètres, catégories en overflow et panneaux. Ce réglage est inclus dans les presets personnalisés.</small></span>
+                  <select id="scrollbarStyleSelect" aria-label="Style des scrollbars" data-i18n-aria-label="settings.themes.scrollbars.title">
+                    <option value="classic-glass" data-i18n="settings.option.localized.05">01 — Classic glass — actuel</option>
+                    <option value="soft-glow">02 — Soft glow</option>
+                    <option value="clean-thin">03 — Clean thin</option>
+                  </select>
+                </label>
+                <label class="settings-field">
+                  <span><strong data-i18n="settings.themes.favorites.title">Style favoris</strong><small data-i18n="settings.themes.favorites.help">Choisis le rendu des jeux marqués favoris : halo, cœur, étoile et badge. Ce réglage est inclus dans les presets personnalisés.</small></span>
+                  <select id="favoriteStyleSelect" aria-label="Style des favoris" data-i18n-aria-label="settings.themes.favorites.title">
+                    <option value="classic-halo" data-i18n="settings.option.localized.06">01 — Classic halo — actuel</option>
+                    <option value="fav-rose-glace" data-i18n="settings.option.localized.07">02 — Rose glacé</option>
+                    <option value="fav-sunset-heart">03 — Sunset heart</option>
+                    <option value="fav-gold-luxe">04 — Gold luxe</option>
+                    <option value="fav-emerald-orbit">05 — Emerald orbit</option>
+                    <option value="fav-aqua-wave">06 — Aqua wave</option>
+                    <option value="fav-cyan-neon">07 — Cyan neon</option>
+                    <option value="fav-sapphire-shield">08 — Sapphire shield</option>
+                    <option value="fav-violet-dream">09 — Violet dream</option>
+                    <option value="fav-plasma-burst">10 — Plasma burst</option>
+                    <option value="fav-star-gold">11 — Star gold</option>
+                    <option value="fav-star-neon">12 — Star neon</option>
+                    <option value="fav-star-cosmic">13 — Star cosmic</option>
+                    <option value="fav-star-arcade">14 — Star arcade</option>
+                    <option value="fav-star-ruby">15 — Star ruby</option>
+                    <option value="fav-star-sunset">16 — Star sunset</option>
+                    <option value="fav-star-lime">17 — Star lime</option>
+                    <option value="fav-star-aqua">18 — Star aqua</option>
+                    <option value="fav-star-sapphire">19 — Star sapphire</option>
+                    <option value="fav-star-amethyst">20 — Star amethyst</option>
+                    <option value="fav-star-rose">21 — Star rose</option>
+                    <option value="fav-star-whitefire">22 — Star whitefire</option>
+                  
+                  </select>
+                </label>
+                <label class="settings-field">
+                  <span><strong data-i18n="settings.themes.gameTitles.title">Style noms des jeux</strong><small data-i18n="settings.themes.gameTitles.help">Choisis le rendu du titre sous les cartes : label classique, caption néon ou méta propre. Ce réglage est inclus dans les presets personnalisés.</small></span>
+                  <select id="gameTitleStyleSelect" aria-label="Style des noms des jeux" data-i18n-aria-label="settings.themes.gameTitles.title">
+                    <option value="classic-label" data-i18n="settings.option.localized.08">01 — Classic label — actuel</option>
+                    <option value="neon-caption">02 — Neon caption</option>
+                    <option value="clean-meta">03 — Clean meta</option>
+                  </select>
+                </label>
+                <label class="settings-field">
+                  <span><strong data-i18n="settings.themes.motion.title">Style animations</strong><small data-i18n="settings.themes.motion.help">Choisis le rythme général des micro-animations : cartes, fenêtres, feedback favoris et transitions UI. Ce réglage est inclus dans les presets personnalisés.</small></span>
+                  <select id="motionStyleSelect" aria-label="Style des animations" data-i18n-aria-label="settings.themes.motion.title">
+                    <option value="classic-smooth" data-i18n="settings.option.localized.09">01 — Classic smooth — actuel</option>
+                    <option value="cinematic-soft">02 — Cinematic soft</option>
+                    <option value="snappy-light">03 — Snappy light</option>
+                  </select>
+                </label>
+                <label class="settings-field">
+                  <span><strong data-i18n="settings.themes.layout.title">Disposition bibliothèque</strong><small data-i18n="settings.themes.layout.help">Choisis la densité et la respiration de l’écran jeux : équilibré, plus aéré ou plus compact. Ce réglage est inclus dans les presets personnalisés.</small></span>
+                  <select id="libraryLayoutStyleSelect" aria-label="Disposition de la bibliothèque" data-i18n-aria-label="settings.themes.layout.title">
+                    <option value="balanced-grid" data-i18n="settings.option.localized.10">01 — Balanced grid — actuel</option>
+                    <option value="airy-showcase">02 — Airy showcase</option>
+                    <option value="dense-shelf">03 — Dense shelf</option>
+                  </select>
+                </label>
+                <label class="settings-field">
+                  <span><strong data-i18n="settings.themes.cards.title">Style cartes de jeux</strong><small data-i18n="settings.themes.cards.help">Choisis le rendu visuel des cartes. Ce réglage est inclus dans les presets personnalisés.</small></span>
+                  <select id="gameCardStyleSelect" aria-label="Style des cartes de jeux" data-i18n-aria-label="settings.themes.cards.title">
+                    <option value="classic-glass" data-i18n="settings.option.localized.05">01 — Classic glass — actuel</option>
+                    <option value="soft-cover">02 — Soft cover</option>
+                    <option value="clean-poster">03 — Clean poster</option>
+                  </select>
+                </label>
+                <label class="settings-field">
+                  <span><strong data-i18n="settings.themes.hover.title">Style survol jeux</strong><small data-i18n="settings.themes.hover.help">Choisis la micro-interaction des cartes au survol. Ce réglage est inclus dans les presets personnalisés.</small></span>
+                  <select id="gameHoverStyleSelect" aria-label="Style de survol des cartes de jeux" data-i18n-aria-label="settings.themes.hover.title">
+                    <option value="classic-glow" data-i18n="settings.option.localized.04">01 — Classique — actuel</option>
+                    <option value="minimal-focus">02 — Minimal focus</option>
+                    <option value="neon-border">03 — Neon border</option>
+                    <option value="holo-prism">04 — Simple Holo Card</option>
+                    <option value="holo-collector">05 — Collector Rainbow Holo</option>
+                    <option value="holo-collector-adaptive">06 — Adaptive Rainbow Holo</option>
+                  </select>
+                </label>
+                <label class="settings-field">
+                  <span><strong data-i18n="settings.themes.launch.title">Animation lancement jeu</strong><small data-i18n="settings.themes.launch.help">Choisis l’animation affichée pendant les 8 secondes de lancement après un clic sur une carte. Ce réglage est inclus dans les presets personnalisés.</small></span>
+                  <select id="launchAnimationStyleSelect" aria-label="Animation de lancement d’un jeu" data-i18n-aria-label="settings.themes.launch.title">
+                    <option value="dual-track-progress" data-i18n="settings.option.localized.11">01 — Double piste</option>
+                    <option value="progress-core" data-i18n="settings.option.localized.12">02 — Barre progressive core — actuel</option>
+                    <option value="segmented-steps" data-i18n="settings.option.localized.13">03 — Segments calibrés</option>
+                  </select>
+                </label>
+                <label class="settings-field">
+                  <span><strong data-i18n="settings.themes.background.title">Fond écran jeux</strong><small data-i18n="settings.themes.background.help">Le fond de la bibliothèque est rangé dans les thèmes pour les prochaines variantes.</small></span>
+                  <select id="gameScreenBackgroundSelect" aria-label="Fond de l’écran jeux" data-i18n-aria-label="settings.themes.background.title">
+                    <option value="cosmic-soft" data-i18n="settings.option.localized.14">01 — Cosmic soft — actuel</option>
+                    <option value="deep-blue" data-i18n="settings.option.localized.15">02 — Bleu Weeegus doux</option>
+                    <option value="nebula-violet" data-i18n="settings.option.localized.16">03 — Nébuleuse violette</option>
+                    <option value="blue-circuit" data-i18n="settings.option.localized.17">04 — Circuit bleu</option>
+                    <option value="void-stars" data-i18n="settings.option.localized.18">05 — Étoiles du vide</option>
+                    <option value="ruby-nebula" data-i18n="settings.option.localized.19">06 — Nébuleuse rubis</option>
+                    <option value="violet-depths" data-i18n="settings.option.localized.20">07 — Profondeurs violettes</option>
+                    <option value="velvet-aurora" data-i18n="settings.option.localized.21">08 — Velours aurora</option>
+                    <option value="moon-mist" data-i18n="settings.option.localized.22">09 — Brume lunaire</option>
+                    <option value="astral-lagoon" data-i18n="settings.option.localized.23">10 — Lagon astral</option>
+                    <option value="starlight-bloom" data-i18n="settings.option.localized.24">11 — Bloom stellaire</option>
+                    <option value="polar-dream" data-i18n="settings.option.localized.25">12 — Rêve polaire</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="settings-section theme-custom-presets-section">
+                <div class="settings-section-copy">
+                  <strong data-i18n="settings.presets.title">Presets personnalisés</strong>
+                  <small data-i18n="settings.presets.help">Enregistre et gère un snapshot complet de toute la section Personnalisation : couleurs, Weeegus Music, thèmes et styles. Les catégories ne fournissent que leurs couleurs.</small>
+                </div>
+
+                <label class="settings-field">
+                  <span><strong data-i18n="settings.presets.saved.title">Preset enregistré</strong><small data-i18n="settings.presets.saved.help">Applique, met à jour, renomme, duplique ou supprime un preset personnel. Les changements restent en brouillon jusqu’à Sauvegarder.</small></span>
+                  <select id="customThemePresetSelect" aria-label="Preset personnalisé Weeegus" data-i18n-aria-label="settings.presets.title">
+                    <option value="" data-i18n="settings.presets.none">Aucun preset personnalisé</option>
+                  </select>
+                </label>
+
+                <div class="settings-custom-preset-row settings-custom-preset-name-row">
+                  <input id="customThemePresetNameInput" type="text" placeholder="Nom du preset — ex : Bleu cozy" data-i18n-placeholder="settings.presets.name.placeholder" autocomplete="off" />
+                  <button class="primary-button" id="saveCustomThemePresetButton" type="button" data-i18n="settings.presets.create">➕ Créer preset</button>
+                </div>
+
+                <div class="settings-custom-preset-actions" aria-label="Actions du preset personnalisé" data-i18n-aria-label="settings.presets.actions.aria">
+                  <button class="ghost-button" id="applyCustomThemePresetButton" type="button" disabled data-i18n="settings.presets.apply">Appliquer</button>
+                  <button class="ghost-button" id="updateCustomThemePresetButton" type="button" disabled data-i18n="settings.presets.update">Mettre à jour</button>
+                  <button class="ghost-button" id="renameCustomThemePresetButton" type="button" disabled data-i18n="settings.presets.rename">Renommer</button>
+                  <button class="ghost-button" id="duplicateCustomThemePresetButton" type="button" disabled data-i18n="settings.presets.duplicate">Dupliquer</button>
+                  <button class="ghost-button danger-soft" id="deleteCustomThemePresetButton" type="button" disabled data-i18n="common.delete">Supprimer</button>
+                </div>
+
+                <div class="settings-custom-preset-actions settings-custom-preset-file-actions" aria-label="Export et import des presets personnalisés" data-i18n-aria-label="settings.presets.transfer.aria">
+                  <button class="ghost-button" id="exportCustomThemePresetsButton" type="button" disabled data-i18n="settings.presets.export">📤 Exporter presets</button>
+                  <button class="ghost-button" id="importCustomThemePresetsButton" type="button" data-i18n="settings.presets.import">📥 Importer presets</button>
+                </div>
+
+                <p class="settings-custom-preset-summary" id="customThemePresetSummary" data-i18n="settings.presets.summary.empty">Aucun preset enregistré. Le prochain preset capturera toute la section Personnalisation et les couleurs des catégories actuellement présentes.</p>
+              </div>
+              </div>
+
+            </section>
+
+            <section class="settings-page" data-settings-section="artworks">
+              <header class="settings-page-header">
+                <h3 data-i18n="settings.artworks.heading">🖼 Artworks</h3>
+                <p data-i18n="settings.artworks.description">Base de la future page SteamGridDB / artworks locaux, calée sur la structure de la V1 Python.</p>
+              </header>
+
+              <div class="settings-section">
+                <label class="settings-field">
+                  <span><strong data-i18n="common.source">Source</strong><small data-i18n="settings.artworks.source.help">SteamGridDB est prévu comme source principale plus tard.</small></span>
+                  <select id="artworkSourceSelect">
+                    <option value="steamgriddb">SteamGridDB</option>
+                    <option value="local" data-i18n="settings.artworks.source.local">Artworks locaux</option>
+                  </select>
+                </label>
+                <label class="settings-field">
+                  <span><strong data-i18n="settings.artworks.animated.title">Covers animées</strong><small data-i18n="settings.artworks.animated.help">Accepte les covers locales en .webm. Par défaut, elles restent visibles en image fixe puis s’animent au survol ; Weeegus met aussi les vidéos en pause hors écran ou fenêtre inactive.</small></span>
+                  <select id="animatedCoversSelect" aria-label="Lecture des covers animées" data-i18n-aria-label="settings.artworks.animated.aria">
+                    <option value="disabled" data-i18n="common.disabled">Désactivées</option>
+                    <option value="hover" data-i18n="settings.artworks.animated.hover">Au survol seulement — conseillé</option>
+                    <option value="always" data-i18n="settings.artworks.animated.always">Toujours animées</option>
+                  </select>
+                </label>
+                <label class="settings-field">
+                  <span><strong data-i18n="settings.artworks.performance.title">Performance des covers animées</strong><small data-i18n="settings.artworks.performance.help">Détermine combien de catégories Weeegus garde préparées. Le cache est automatiquement suspendu lorsqu’un jeu est lancé.</small></span>
+                  <select id="animatedCoverPerformanceSelect" aria-label="Performance des covers animées" data-i18n-aria-label="settings.artworks.performance.aria">
+                    <option value="balanced" data-i18n="settings.artworks.performance.balanced">Performance</option>
+                    <option value="performance" data-i18n="settings.artworks.performance.performance">Équilibré</option>
+                    <option value="maximum" data-i18n="settings.artworks.performance.maximum">Maximum</option>
+                  </select>
+                </label>
+                <div class="settings-field animated-cover-cache-status">
+                  <span><strong data-i18n="settings.artworks.cache.title">Cache des covers animées</strong><small data-i18n="settings.artworks.cache.help">Le moteur V3 conserve un poster et un WebM permanents préparés avant utilisation.</small></span>
+                  <div class="animated-cover-cache-metrics" aria-live="polite">
+                    <span><b data-i18n="settings.artworks.cache.ram">RAM utilisée</b><output id="animatedCoverRamUsage">—</output></span>
+                    <span><b data-i18n="settings.artworks.cache.disk">Taille du cache disque</b><output id="animatedCoverDiskUsage">—</output></span>
+                  </div>
+                  <button id="clearAnimatedCoverCacheButton" class="ghost-button danger" type="button" data-i18n="settings.artworks.cache.clear">Vider le cache</button>
+                </div>
+                <label class="settings-field">
+                  <span><strong data-i18n="settings.artworks.apiKey.title">Clé API personnelle SteamGridDB</strong><small data-i18n="settings.artworks.apiKey.help">Optionnelle : si elle est vide, Weeegus utilise sa clé intégrée. Une clé personnelle prend le dessus pour le scraping automatique et manuel.</small></span>
+                  <input id="artworkApiKeyInput" type="password" placeholder="Coller la clé API SteamGridDB" data-i18n-placeholder="settings.artworks.apiKey.placeholder" autocomplete="off" />
+                </label>
+                <div class="settings-field">
+                  <span><strong data-i18n="sources.media.cleanup.settingsTitle">Médias des launchers</strong><small data-i18n="sources.media.cleanup.settingsHelp">Efface uniquement le cache des launchers choisis, sans désactiver le launcher ni toucher aux jeux installés.</small></span>
+                  <button id="deleteLauncherMediaButton" class="ghost-button danger" type="button" data-i18n="sources.media.cleanup.settingsAction">Effacer les médias…</button>
+                </div>
+              </div>
+            </section>
+
+            <section class="settings-page" data-settings-section="controllers">
+              <header class="settings-page-header">
+                <h3>🎮 <span data-bridge-section-text="controllersNav">Manettes</span></h3>
+                <p data-bridge-section-text="controllersDescription">Configurez vos manettes et la prise en charge de Steam Input pour vos jeux.</p>
+              </header>
+
+              <div class="settings-section" id="steamInputBridgePanel">
+                <div class="settings-section-copy"><strong data-bridge-text="title">Steam Controller (2026)</strong><small data-bridge-text="help"></small></div>
+                <div class="settings-toggle-row">
+                  <label for="steamInputBridgeAutoStartToggle" data-bridge-text="auto"></label>
+                  <label class="cosmic-checkbox settings-row-cosmic" aria-label="Steam Controller (2026)"><input id="steamInputBridgeAutoStartToggle" type="checkbox" /><div class="checkbox-container" aria-hidden="true"><div class="checkbox-box"><div class="checkbox-bg"></div><svg class="checkmark" viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7" /></svg></div></div></label>
+                </div>
+                <div class="settings-toggle-row">
+                  <label for="steamInputBridgeConfirmMissingControllerToggle" data-bridge-text="confirmMissingLabel"></label>
+                  <label class="cosmic-checkbox settings-row-cosmic" aria-label="Confirmation"><input id="steamInputBridgeConfirmMissingControllerToggle" type="checkbox" checked /><div class="checkbox-container" aria-hidden="true"><div class="checkbox-box"><div class="checkbox-bg"></div><svg class="checkmark" viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7" /></svg></div></div></label>
+                </div>
+                <small data-bridge-text="confirmMissingHelp"></small>
+                <ol class="steam-input-bridge-steps" aria-label="Steam Controller (2026)">
+                  <li><strong data-bridge-text="componentsStep"></strong><span data-bridge-step="components"></span></li>
+                  <li><strong data-bridge-text="steamStep"></strong><span data-bridge-step="steam"></span></li>
+                  <li><strong data-bridge-text="controllerStep"></strong><span data-bridge-step="controller"></span></li>
+                </ol>
+                <p id="steamInputBridgeStatus" role="status" aria-live="polite"></p>
+                <div class="steam-input-bridge-actions">
+                  <button type="button" class="primary-button" data-bridge-primary="true" data-bridge-action="install" data-bridge-text="installButton"></button>
+                </div>
+                <small data-bridge-text="otherControllers"></small>
+                <details class="steam-input-bridge-details">
+                  <summary data-bridge-text="advanced"></summary>
+                  <div class="steam-input-bridge-actions">
+                    <button type="button" class="ghost-button" data-bridge-action="setup" data-bridge-text="setupButton"></button>
+                    <button type="button" class="ghost-button" data-bridge-action="test" data-bridge-text="startButton"></button>
+                    <button type="button" class="ghost-button" data-bridge-action="configure" data-bridge-text="configButton"></button>
+                    <button type="button" class="ghost-button" data-bridge-action="stop" data-bridge-text="stopButton"></button>
+                    <button type="button" class="ghost-button" data-bridge-action="install" data-bridge-text="repairButton"></button>
+                    <button type="button" class="ghost-button" data-bridge-action="uninstall" data-bridge-text="uninstallButton"></button>
+                    <button type="button" class="ghost-button" data-bridge-action="uninstall-viiper" data-bridge-text="uninstallViiperButton"></button>
+                    <button type="button" class="ghost-button" data-bridge-action="uninstall-usbip" data-bridge-text="uninstallUsbipButton"></button>
+                    <button type="button" class="ghost-button" data-bridge-action="diagnostics" data-bridge-text="diagnosticsButton"></button>
+                  </div>
+                </details>
+                <small data-bridge-text="closeInfo"></small>
+              </div>
+
+            </section>
+
+            <section class="settings-page" data-settings-section="accessibility">
+              <header class="settings-page-header">
+                <h3 data-i18n="settings.accessibility.heading">♿ Accessibilité</h3>
+                <p data-i18n="settings.accessibility.description">Adapte les couleurs, le contraste et les animations pour améliorer la lisibilité de l’interface Weeegus.</p>
+              </header>
+
+              <div class="settings-section accessibility-settings-section">
+                <label class="settings-field">
+                  <span><strong data-i18n="settings.accessibility.profile.title">Profil couleur</strong><small data-i18n="settings.accessibility.profile.help">Applique une palette complète à l’interface pour réduire les confusions rouge/vert, bleu/jaune ou améliorer le contraste.</small></span>
+                  <select id="accessibilityProfileSelect" aria-label="Profil couleur accessibilité" data-i18n-aria-label="settings.accessibility.profile.title">
+                    <option value="default" data-i18n="settings.accessibility.profile.default">Défaut Weeegus</option>
+                    <option value="deuteranopia" data-i18n="settings.accessibility.profile.deuteranopia">Deutéranopie — difficulté avec les verts</option>
+                    <option value="protanopia" data-i18n="settings.accessibility.profile.protanopia">Protanopie — difficulté avec les rouges</option>
+                    <option value="tritanopia" data-i18n="settings.accessibility.profile.tritanopia">Tritanopie — difficulté bleu / jaune</option>
+                    <option value="achromatopsia" data-i18n="settings.accessibility.profile.achromatopsia">Achromatopsie — interface monochrome contrastée</option>
+                  </select>
+                </label>
+                <div class="settings-toggle-row">
+                  <span>
+                    <strong data-i18n="settings.accessibility.reduceMotion.title">Réduction des animations</strong>
+                    <small data-i18n="settings.accessibility.reduceMotion.help">Limite les mouvements, transitions et effets continus pour une interface plus calme.</small>
+                  </span>
+                  <label class="cosmic-checkbox settings-row-cosmic" aria-label="Réduction des animations" data-i18n-aria-label="settings.accessibility.reduceMotion.title">
+                    <input id="reduceMotionToggle" type="checkbox" />
+                    <div class="checkbox-container" aria-hidden="true">
+                      <div class="checkbox-box">
+                        <div class="checkbox-bg"></div>
+                        <svg class="checkmark" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                          <path d="M4 12.5L9.5 18L20 6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                        </svg>
+                        <div class="particle p1"></div><div class="particle p2"></div><div class="particle p3"></div>
+                        <div class="particle p4"></div><div class="particle p5"></div><div class="particle p6"></div>
+                        <div class="ring ring-1"></div><div class="ring ring-2"></div><div class="ring ring-3"></div>
+                        <div class="spark s1"></div><div class="spark s2"></div><div class="spark s3"></div><div class="spark s4"></div>
+                        <div class="spark s5"></div><div class="spark s6"></div><div class="spark s7"></div><div class="spark s8"></div>
+                      </div>
+                    </div>
+                  </label>
+                </div>
+                <div class="settings-toggle-row">
+                  <span>
+                    <strong data-i18n="settings.accessibility.highContrast.title">Contraste renforcé</strong>
+                    <small data-i18n="settings.accessibility.highContrast.help">Force une palette plus lisible avec textes plus clairs, bordures renforcées et couleurs d’action plus distinctes.</small>
+                  </span>
+                  <label class="cosmic-checkbox settings-row-cosmic" aria-label="Contraste renforcé" data-i18n-aria-label="settings.accessibility.highContrast.title">
+                    <input id="highContrastToggle" type="checkbox" />
+                    <div class="checkbox-container" aria-hidden="true">
+                      <div class="checkbox-box">
+                        <div class="checkbox-bg"></div>
+                        <svg class="checkmark" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                          <path d="M4 12.5L9.5 18L20 6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                        </svg>
+                        <div class="particle p1"></div><div class="particle p2"></div><div class="particle p3"></div>
+                        <div class="particle p4"></div><div class="particle p5"></div><div class="particle p6"></div>
+                        <div class="ring ring-1"></div><div class="ring ring-2"></div><div class="ring ring-3"></div>
+                        <div class="spark s1"></div><div class="spark s2"></div><div class="spark s3"></div><div class="spark s4"></div>
+                        <div class="spark s5"></div><div class="spark s6"></div><div class="spark s7"></div><div class="spark s8"></div>
+                      </div>
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+            </section>
+
+            <section class="settings-page" data-settings-section="easter-eggs">
+              <header class="settings-page-header">
+                <h3 data-i18n="settings.easterEggs.heading">🥚 Easter Egg</h3>
+                <p data-i18n="settings.easterEggs.description">Suivi des secrets découverts dans Weeegus. Il y en a actuellement 3.</p>
+              </header>
+
+              <div class="settings-section easter-egg-summary-card">
+                <div class="settings-section-copy">
+                  <strong data-i18n="settings.easterEggs.discovered.title">Easter Egg découverts</strong>
+                  <small data-i18n="settings.easterEggs.discovered.help">Le compteur est sauvegardé localement dans tes données Weeegus.</small>
+                </div>
+                <span class="easter-egg-count" id="easterEggDiscoveredCount">0 / 3</span>
+              </div>
+
+              <div class="settings-section easter-egg-list" aria-label="Easter Eggs connus" data-i18n-aria-label="settings.easterEggs.listAria">
+                <div class="easter-egg-row" id="easterEggBrandSoundRow" data-discovered="false">
+                  <span class="easter-egg-icon" aria-hidden="true">🔊</span>
+                  <span class="easter-egg-copy">
+                    <strong data-i18n="settings.easterEggs.sound">Son Weeegus</strong>
+                    <small data-i18n="settings.easterEggs.soundHint">1 clic quelque part...</small>
+                  </span>
+                  <span class="easter-egg-badge" id="easterEggBrandSoundStatus" data-i18n="common.notDiscovered">Non découvert</span>
+                </div>
+                <div class="easter-egg-row" id="easterEggSurvivalRow" data-discovered="false">
+                  <span class="easter-egg-icon" aria-hidden="true">🔥</span>
+                  <span class="easter-egg-copy">
+                    <strong>Weeegus Survival</strong>
+                    <small data-i18n="settings.easterEggs.survivalHint">5 clics autre part</small>
+                    <small class="survival-settings-hp" id="survivalSettingsHp" hidden data-i18n="settings.easterEggs.hp">Vie actuelle : 100 / 100 HP</small>
+                    <small class="survival-settings-note" id="survivalSettingsNote" hidden data-i18n="settings.easterEggs.survivalNote">Easter Egg actif. Les HP sont conservés si vous désactivez le mode.</small>
+                  </span>
+                  <span class="easter-egg-actions">
+                    <span class="easter-egg-badge" id="easterEggSurvivalStatus" data-i18n="common.notDiscovered">Non découvert</span>
+                    <button class="ghost-button danger-soft compact-survival-disable" id="disableSurvivalButton" type="button" hidden data-i18n="common.disable">Désactiver</button>
+                  </span>
+                </div>
+                <div class="easter-egg-row" id="easterEggGameRow" data-discovered="false">
+                  <span class="easter-egg-icon" aria-hidden="true">🐌</span>
+                  <span class="easter-egg-copy">
+                    <strong>Weeegus Game</strong>
+                    <small data-i18n="settings.easterEggs.gameHint">À chercher au clavier, mais se lance en 1 clic.</small>
+                    <small id="easterEggGameScore" hidden data-i18n="easter.game.bestScoreValue">Meilleur score : 0</small>
+                  </span>
+                  <span class="easter-egg-badge" id="easterEggGameStatus" data-i18n="common.notDiscovered">Non découvert</span>
+                </div>
+              </div>
+            </section>
+
+
+            <section class="settings-page" data-settings-section="tips">
+              <header class="settings-page-header">
+                <h3><span aria-hidden="true">💡</span> <span data-i18n="settings.tips.heading">Tips</span></h3>
+                <p data-i18n="settings.tips.description">Retrouve le guide de démarrage et les raccourcis utiles de Weeegus.</p>
+              </header>
+
+              <div class="settings-section settings-guided-tour-section">
+                <div class="settings-section-copy">
+                  <strong data-i18n="guidedTour.restart.title">Guide de démarrage</strong>
+                  <small data-i18n="guidedTour.restart.help">Relance le tutoriel interactif de création d’une catégorie et d’ajout d’un jeu.</small>
+                </div>
+                <button class="ghost-button" id="restartGuidedTourButton" type="button" data-i18n="guidedTour.restart.button">Relancer le guide</button>
+              </div>
+
+              <div class="settings-tips-list" role="list" aria-label="Conseils Weeegus" data-i18n-aria-label="onboarding.tips.region">
+                <div class="settings-section settings-tip-card" role="listitem">
+                  <span class="settings-tip-icon" aria-hidden="true">⌃</span>
+                  <div class="settings-section-copy">
+                    <strong data-i18n="onboarding.tips.zoom.title">CTRL + molette</strong>
+                    <small data-i18n="onboarding.tips.zoom.text">Régler le zoom des covers.</small>
+                  </div>
+                </div>
+                <div class="settings-section settings-tip-card" role="listitem">
+                  <span class="settings-tip-icon settings-tip-icon-warm" aria-hidden="true">↕</span>
+                  <div class="settings-section-copy">
+                    <strong data-i18n="onboarding.tips.drag.title">Déplacer</strong>
+                    <small data-i18n="onboarding.tips.drag.text">Clic maintenu 1 seconde pour déplacer une catégorie personnalisée.</small>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="settings-page" data-settings-section="backup">
+              <header class="settings-page-header">
+                <h3 data-i18n="settings.backup.heading">💾 Sauvegarde</h3>
+                <p data-i18n="settings.backup.description">Export/import complet de Weeegus : jeux, catégories, favoris, réglages, thèmes personnalisés, accessibilité, Easter Eggs, données Steam et tous les médias gérés par Weeegus.</p>
+              </header>
+
+              <div class="settings-section">
+                <div class="settings-section-copy">
+                  <strong data-i18n="settings.backup.full.title">Sauvegarde complète</strong>
+                  <small data-i18n-html="settings.backup.full.helpHtml">Crée un fichier unique <b>.weegusbackup</b>. Il contient le fichier de données complet et les dossiers médias gérés : covers, hero, header, logo, icône et futurs champs JSON compatibles.</small>
+                </div>
+                <div class="settings-action-grid">
+                  <button class="primary-button" id="exportFullBackupButton" type="button" data-i18n="settings.backup.export">📤 Exporter sauvegarde complète</button>
+                  <button class="ghost-button" id="importFullBackupButton" type="button" data-i18n="settings.backup.import">📥 Importer sauvegarde complète</button>
+                  <button class="ghost-button" id="openDataFolderButton" type="button" data-i18n="settings.backup.openData">📁 Ouvrir le dossier de données</button>
+                </div>
+              </div>
+
+              <div class="settings-section">
+                <div class="settings-section-copy">
+                  <strong data-i18n="settings.backup.maintenance.title">Maintenance</strong>
+                  <small data-i18n="settings.backup.maintenance.help">Réinitialise les jeux, réglages, artworks et médias temporaires portables. Les sauvegardes, journaux et caches Electron actifs sont conservés.</small>
+                </div>
+                <div class="settings-action-grid">
+                  <button class="ghost-button danger-soft" id="settingsResetDataButton" type="button" data-i18n="settings.backup.reset">Réinitialiser Weeegus</button>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+
+      </div>
+    </dialog>
+
+    <dialog id="aboutDialog" class="modal about-dialog" data-modal-fit-width="760" data-modal-fit-height="660">
+      <div class="modal-card about-card about-card-v2">
+        <div class="about-workspace-layout">
+          <button class="workspace-back-button about-workspace-back" id="aboutWorkspaceBackButton" type="button" aria-label="Retour à la bibliothèque" title="Retour" data-i18n-aria-label="about.backAria" data-i18n-title="about.back">
+            <span class="workspace-back-icon" aria-hidden="true">‹</span>
+            <span class="workspace-back-label" data-i18n="about.back">Retour</span>
+          </button>
+
+          <div class="about-workspace-content">
+            <button class="about-survival-logo" id="aboutSurvivalLogoButton" type="button" aria-label="Logo Weeegus Survival" data-i18n-aria-label="about.survivalLogoAria">
+              <img src="assets/Weeegus_Survival.png" alt="Weeegus Survival" />
+            </button>
+            <p class="about-survival-hint muted" id="aboutSurvivalHint" hidden></p>
+
+            <p class="about-free-copy" data-i18n-html="about.freeHtml">Weeegus Launcher est, et restera gratuit.<br />Vous aimez ce logiciel ? Soutenez-le !</p>
+
+            <div class="about-support-row" aria-label="Soutenir Weeegus" data-i18n-aria-label="about.supportAria">
+              <button class="about-kofi-button" type="button" data-open-external="https://ko-fi.com/P5P613CZU5" aria-label="Buy me a Ko-Fi">
+                <span class="about-kofi-cup" aria-hidden="true">☕</span>
+                <span>Buy me a Ko-Fi</span>
+              </button>
+            </div>
+
+            <div class="about-meta-row">
+              <span data-i18n-html="about.createdByHtml">Créé par <em>lovemakerz</em></span>
+              <div class="about-social-links" aria-label="Liens communautaires" data-i18n-aria-label="about.socialLinksAria">
+                <button class="about-link-button about-discord-link" type="button" data-open-external="https://discord.gg/czdatMSXzU" aria-label="Rejoindre le serveur Discord de Weeegus" title="Rejoindre le serveur Discord de Weeegus" data-i18n-aria-label="about.discordAria" data-i18n-title="about.discordAria">
+                  <svg class="about-social-icon about-discord-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path fill="currentColor" d="M18.5 5.3A15 15 0 0 0 14.9 4l-.5 1a13 13 0 0 0-4.8 0L9.1 4a15 15 0 0 0-3.6 1.3C3.2 8.7 2.6 12 2.9 15.2A14.7 14.7 0 0 0 7.3 17l1.1-1.5c-.6-.2-1.2-.5-1.7-.8l.4-.3c3.2 1.5 6.7 1.5 9.9 0l.4.3c-.5.3-1.1.6-1.7.8l1.1 1.5a14.7 14.7 0 0 0 4.4-1.8c.4-3.7-.7-7-2.7-9.9ZM9 13.6c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Zm6 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Z" />
+                  </svg>
+                  <span data-i18n="about.discord">Discord</span>
+                </button>
+                <button class="about-link-button" type="button" data-open-external="https://github.com/lovemakerz/Weeegus_Launcher">🐙 GitHub</button>
+                <button class="about-link-button about-itchio-link" type="button" data-open-external="https://lovemakerz.itch.io/weeegus" aria-label="Ouvrir la page itch.io de Weeegus" title="Ouvrir la page itch.io de Weeegus" data-i18n-aria-label="about.itchioAria" data-i18n-title="about.itchioAria">
+                  <svg class="about-social-icon about-itchio-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path fill="currentColor" d="M4.2 3.4h15.6l1.7 4.2v1.2c0 1.5-1.2 2.7-2.7 2.7-.9 0-1.7-.4-2.2-1.1-.5.7-1.3 1.1-2.2 1.1s-1.7-.4-2.2-1.1c-.5.7-1.3 1.1-2.2 1.1s-1.7-.4-2.2-1.1c-.5.7-1.3 1.1-2.2 1.1-1.5 0-2.7-1.2-2.7-2.7V7.6l1.6-4.2Zm1.4 8.8c.5.3 1.1.5 1.8.5.9 0 1.8-.3 2.5-.9.7.6 1.6.9 2.5.9s1.8-.3 2.5-.9c.7.6 1.6.9 2.5.9.4 0 .8-.1 1.2-.2v7.1H5.6v-7.4Zm3.2 2.1v2.1h2.1v-2.1H8.8Zm4.3 0v2.1h2.1v-2.1h-2.1Z" />
+                  </svg>
+                  <span data-i18n="about.itchio">itch.io</span>
+                </button>
+              </div>
+            </div>
+
+            <section class="about-update-card" aria-label="Mises à jour" data-i18n-aria-label="about.updates.aria">
+              <h3 data-i18n="about.updates.title">⬇ Mises à jour</h3>
+            <p><strong data-i18n="about.updates.installedVersion">Version installée :</strong> 0.4.295</p>
+              <div class="about-update-channel">
+                <label for="updateChannelSelect" data-i18n="about.updates.channelLabel">Canal de mise à jour</label>
+                <select id="updateChannelSelect" class="styled-select" aria-describedby="updateChannelDescription">
+                  <option value="stable">Stable</option>
+                  <option value="beta">Beta</option>
+                </select>
+              </div>
+              <p id="updateChannelDescription" class="muted about-update-channel-description" data-i18n="about.updates.channel.stableDescription">Versions validées destinées à tous les utilisateurs.</p>
+              <p class="muted" data-i18n="about.updates.description">Vérification via un manifeste distant. Le ZIP Windows empaqueté est installé par updater.exe externe avec contrôle d’intégrité et restauration en cas d’échec.</p>
+              <div class="about-update-actions">
+                <button class="primary-button" id="checkUpdateButton" type="button" data-i18n="about.updates.check">Rechercher une mise à jour</button>
+                <small id="aboutUpdateStatus" class="about-update-status" hidden></small>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="updateDialog" class="modal update-dialog" data-modal-fit-width="680" data-modal-fit-height="660">
+      <div class="modal-card update-card">
+        <div class="modal-header update-header">
+          <div>
+            <p class="eyebrow" data-i18n="update.dialog.eyebrow">Weeegus Update</p>
+            <h2 data-i18n="update.dialog.title">⬆ Mise à jour disponible</h2>
+          </div>
+        </div>
+
+        <div class="update-summary">
+          <div class="update-version-box">
+            <div>
+              <small data-i18n="update.currentVersion">Version actuelle</small>
+              <strong data-update-current>—</strong>
+            </div>
+            <span class="update-version-arrow" aria-hidden="true">→</span>
+            <div>
+              <small data-i18n="update.newVersion">Nouvelle version</small>
+              <strong data-update-latest>—</strong>
+            </div>
+            <span class="update-badge" data-update-badge="available" data-i18n="update.available">Disponible</span>
+          </div>
+          <p class="update-date" data-update-date data-i18n="update.releaseDateUnknown">Date de sortie non indiquée</p>
+        </div>
+
+        <section class="update-changelog-section" aria-label="Journal des modifications" data-i18n-aria-label="update.changelogAria">
+          <div class="update-section-head">
+            <strong data-i18n="update.whatsNew">Nouveautés</strong>
+            <small data-i18n="update.changelogHelp">Défilement automatique si le journal des modifications est long.</small>
+          </div>
+          <ol class="update-changelog" data-update-changelog></ol>
+        </section>
+
+        <section class="update-progress-section" aria-label="Téléchargement" data-i18n-aria-label="update.downloadAria">
+          <strong data-update-status data-i18n="update.ready">Prêt à télécharger.</strong>
+          <progress data-update-progress value="0" max="1"></progress>
+          <small data-update-size></small>
+        </section>
+
+        <div class="update-actions">
+          <button class="update-cancel-button" data-close-update-dialog type="button" data-i18n="common.cancel">Annuler</button>
+          <button class="update-apply-button" data-update-apply type="button" data-i18n="update.apply">Télécharger et installer</button>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="animatedCoverMigrationDialog" class="animated-cover-migration-dialog" aria-labelledby="animatedCoverMigrationTitle" aria-describedby="animatedCoverMigrationMessage">
+      <div class="animated-cover-migration-card">
+        <div class="animated-cover-migration-icon" aria-hidden="true">▶</div>
+        <div class="animated-cover-migration-copy">
+          <p class="eyebrow" data-i18n="animatedCoverV3.eyebrow">Animated Covers Engine V3</p>
+          <h2 id="animatedCoverMigrationTitle" data-i18n="animatedCoverV3.title">Préparation des covers animées</h2>
+          <p id="animatedCoverMigrationMessage" data-i18n="animatedCoverV3.message">Weeegus crée une affiche permanente et une vidéo optimisée. Cette opération n'a lieu qu'une seule fois par cover.</p>
+        </div>
+        <progress id="animatedCoverMigrationProgress" value="0" max="1"></progress>
+        <div class="animated-cover-migration-status">
+          <strong id="animatedCoverMigrationStatus" data-i18n="animatedCoverV3.starting">Analyse des covers…</strong>
+          <span id="animatedCoverMigrationCount">0 / 0</span>
+        </div>
+        <small data-i18n="animatedCoverV3.help">Vous pouvez annuler et reprendre plus tard. Les covers déjà préparées ne seront pas retraitées.</small>
+        <div class="animated-cover-migration-actions">
+          <button id="cancelAnimatedCoverMigrationButton" class="ghost-button" type="button" data-i18n="common.cancel">Annuler</button>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="backupBusyDialog" class="backup-busy-dialog" aria-labelledby="backupBusyTitle" aria-describedby="backupBusyMessage">
+      <div class="backup-busy-card" role="status" aria-live="polite" aria-atomic="true">
+        <div class="backup-busy-spinner" aria-hidden="true"></div>
+        <strong id="backupBusyTitle" data-i18n="backup.busy.defaultTitle">Opération en cours</strong>
+        <p id="backupBusyMessage" data-i18n="backup.busy.defaultMessage">Weeegus prépare les données…</p>
+        <div class="backup-busy-progress" aria-hidden="true"><span></span></div>
+        <small data-i18n="backup.busy.doNotClose">Ne fermez pas Weeegus pendant cette opération.</small>
+      </div>
+    </dialog>
+
+    <button class="dev-reset" id="resetDataButton" title="Réinitialiser les données portables Weeegus">Reset</button>
+    <div id="toast" class="toast hidden"></div>
+    <div id="easterEggToast" class="toast hidden" aria-atomic="true"></div>
+  </body>
+</html>
+

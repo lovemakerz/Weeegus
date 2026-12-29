@@ -1,0 +1,123 @@
+.search-view {
+  position: relative;
+  z-index: 90;
+  grid-column: 1;
+  grid-row: 1;
+  align-self: stretch;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-rows: auto auto auto;
+  align-content: start;
+  gap: 14px;
+  padding: 20px 24px 18px;
+  overflow: hidden auto;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+  color: #f8f7ff;
+  background:
+    radial-gradient(circle at 50% -14%, color-mix(in srgb, var(--accent, #6c63ff) 28%, transparent), transparent 39%),
+    radial-gradient(circle at 100% 100%, color-mix(in srgb, var(--accent-2, #8a2be2) 12%, transparent), transparent 40%),
+    linear-gradient(155deg, rgba(18,16,28,.97), rgba(7,7,12,.985));
+  border-top: 1px solid rgba(255,255,255,.12);
+  animation: search-drop .34s cubic-bezier(.22,.86,.34,1);
+}
+
+.search-view[hidden] { display: none; }
+
+@keyframes search-drop {
+  from { transform: translateY(-100%); opacity: .25; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+body.search-view-active .topbar,
+body.search-view-active .bottom-bar { z-index: 120; pointer-events: auto; }
+
+.search-view-header {
+  display: grid;
+  grid-template-columns: minmax(180px, .55fr) minmax(360px, 1.6fr) minmax(90px, .55fr);
+  align-items: center;
+  gap: 22px;
+  min-height: 92px;
+  padding: 14px 18px;
+  box-sizing: border-box;
+  border: 1px solid color-mix(in srgb, var(--accent, #6c63ff) 32%, rgba(255,255,255,.12));
+  border-radius: 22px;
+  background: linear-gradient(125deg, rgba(52,46,74,.88), rgba(20,18,29,.95) 48%, rgba(12,11,18,.98));
+  box-shadow: inset 0 1px rgba(255,255,255,.09), 0 18px 44px rgba(0,0,0,.28), 0 0 28px color-mix(in srgb, var(--accent, #6c63ff) 13%, transparent);
+  position: relative;
+  z-index: 3;
+}
+
+.search-view-heading { display: grid; gap: 2px; min-width: 0; }
+.search-view-kicker { color: #aaa1ff; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+.search-view-heading h2 { margin: 0; color: #fff; font-size: 22px; line-height: 1.1; }
+.search-view-heading p { min-height: 17px; margin: 0; overflow: hidden; color: #aaa5bd; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+
+.search-view-field {
+  position: relative;
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) 34px;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 9px 0 16px;
+  border: 1px solid color-mix(in srgb, var(--accent, #6c63ff) 70%, rgba(255,255,255,.22));
+  border-radius: 17px;
+  background: linear-gradient(145deg, rgba(12,11,20,.94), rgba(27,23,43,.94));
+  box-shadow: inset 0 1px rgba(255,255,255,.08), 0 0 0 3px color-mix(in srgb, var(--accent, #6c63ff) 9%, transparent), 0 0 24px color-mix(in srgb, var(--accent, #6c63ff) 20%, transparent);
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+.search-view-field:focus-within { border-color: color-mix(in srgb, var(--accent, #6c63ff) 85%, white 15%); box-shadow: inset 0 1px rgba(255,255,255,.1), 0 0 0 3px color-mix(in srgb, var(--accent, #6c63ff) 14%, transparent), 0 0 34px color-mix(in srgb, var(--accent, #6c63ff) 32%, transparent); }
+.search-view-icon { width: 21px; height: 21px; fill: none; stroke: color-mix(in srgb, var(--accent, #6c63ff) 72%, white); stroke-linecap: round; stroke-width: 1.8; }
+.search-view-field input { width: 100%; min-width: 0; border: 0; outline: 0; color: #fff; background: transparent; font: inherit; font-size: 17px; }
+.search-view-field input::-webkit-search-cancel-button { display: none; }
+.search-view-field input::placeholder { color: rgba(222,218,236,.46); }
+.search-view-clear { width: 34px; height: 34px; padding: 0; border: 1px solid rgba(255,255,255,.13); border-radius: 11px; color: #e8e4f4; background: linear-gradient(145deg, rgba(255,255,255,.11), rgba(255,255,255,.035)); font-size: 23px; line-height: 1; cursor: pointer; }
+.search-view-clear:hover { border-color: color-mix(in srgb, var(--accent, #6c63ff) 65%, white 15%); box-shadow: 0 0 18px color-mix(in srgb, var(--accent, #6c63ff) 30%, transparent); }
+.search-view-hint { justify-self: end; display: flex; align-items: center; gap: 7px; color: #aaa5bd; font-size: 12px; }
+.search-view-close { padding: 7px 9px; border: 1px solid transparent; border-radius: 10px; background: transparent; font: inherit; cursor: pointer; transition: color .16s ease, border-color .16s ease, background .16s ease, box-shadow .16s ease; }
+.search-view-close:hover, .search-view-close:focus-visible { color: #f4f1ff; border-color: color-mix(in srgb, var(--accent, #6c63ff) 42%, rgba(255,255,255,.12)); background: rgba(255,255,255,.055); box-shadow: 0 0 16px color-mix(in srgb, var(--accent, #6c63ff) 18%, transparent); outline: 0; }
+.search-view-hint kbd { padding: 5px 8px; border: 1px solid rgba(255,255,255,.16); border-bottom-color: rgba(255,255,255,.28); border-radius: 8px; color: #ddd8ed; background: rgba(255,255,255,.06); box-shadow: 0 2px 0 rgba(0,0,0,.28); font: inherit; }
+
+/* V0.4.236 — même principe que les cartes de Home.
+   La grille ne constitue plus un viewport de défilement : ses cartes et leur
+   Glow natif peuvent dépasser librement au-dessus des limites de la grille.
+   Le défilement appartient à la page Recherche elle-même, beaucoup plus haute,
+   ce qui supprime le rognage sans créer de grand espace artificiel. */
+.search-game-grid {
+  position: relative;
+  z-index: 4;
+  min-height: 0;
+  overflow: visible !important;
+  isolation: isolate;
+  padding: 4px 6px .75rem !important;
+}
+
+body.search-view-active .search-game-grid .game-card {
+  position: relative;
+  z-index: 1;
+  scroll-margin: 24px 18px;
+}
+
+body.search-view-active .search-game-grid .game-card:hover,
+body.search-view-active .search-game-grid .game-card:focus-within,
+body.search-view-active .search-game-grid .game-card.is-launching {
+  z-index: 50;
+}
+.search-game-grid .game-source-badge {
+  border: 1px solid color-mix(in srgb, var(--search-category-color, var(--accent, #6c63ff)) 74%, white 12%);
+  color: color-mix(in srgb, var(--search-category-color, var(--accent, #6c63ff)) 28%, white);
+  background: color-mix(in srgb, var(--search-category-color, var(--accent, #6c63ff)) 38%, rgba(12,12,18,.88));
+  box-shadow: 0 0 13px color-mix(in srgb, var(--search-category-color, var(--accent, #6c63ff)) 36%, transparent);
+}
+
+@media (max-width: 860px) {
+  .search-view { padding-inline: 14px; }
+  .search-view-header { grid-template-columns: 1fr; gap: 10px; }
+  .search-view-heading, .search-view-hint { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) { .search-view { animation: none; } }

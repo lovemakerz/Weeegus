@@ -1,0 +1,111 @@
+/* V0.2.123 — Styles scrollbars.
+   Couche dédiée chargée après les styles existants pour que les presets Thèmes
+   puissent réellement changer les barres de défilement sans toucher au layout. */
+
+:root,
+body[data-scrollbar-style="classic-glass"] {
+  --weegus-scrollbar-size: 8px;
+  --weegus-scrollbar-radius: 999px;
+  --weegus-scrollbar-track: transparent;
+  --weegus-scrollbar-thumb: rgba(255, 255, 255, .14);
+  --weegus-scrollbar-thumb-hover: color-mix(in srgb, var(--accent) 34%, rgba(255, 255, 255, .20));
+  --weegus-scrollbar-thumb-border: transparent;
+}
+
+body[data-scrollbar-style="soft-glow"] {
+  --weegus-scrollbar-size: 11px;
+  --weegus-scrollbar-radius: 999px;
+  --weegus-scrollbar-track: color-mix(in srgb, var(--accent) 8%, rgba(255, 255, 255, .035));
+  --weegus-scrollbar-thumb: color-mix(in srgb, var(--accent) 42%, rgba(255, 255, 255, .18));
+  --weegus-scrollbar-thumb-hover: color-mix(in srgb, var(--accent) 72%, rgba(255, 255, 255, .26));
+  --weegus-scrollbar-thumb-border: rgba(255, 255, 255, .12);
+}
+
+body[data-scrollbar-style="clean-thin"] {
+  --weegus-scrollbar-size: 5px;
+  --weegus-scrollbar-radius: 999px;
+  --weegus-scrollbar-track: transparent;
+  --weegus-scrollbar-thumb: rgba(255, 255, 255, .24);
+  --weegus-scrollbar-thumb-hover: color-mix(in srgb, var(--accent) 46%, rgba(255, 255, 255, .30));
+  --weegus-scrollbar-thumb-border: transparent;
+}
+
+html,
+body,
+.content,
+.settings-content,
+.category-bar,
+.custom-theme-preset-list,
+.settings-category-color-list,
+.settings-panel,
+.modal-card,
+.game-grid {
+  scrollbar-width: thin;
+  scrollbar-color: var(--weegus-scrollbar-thumb) var(--weegus-scrollbar-track);
+}
+
+.content::-webkit-scrollbar,
+.settings-content::-webkit-scrollbar,
+.category-bar::-webkit-scrollbar,
+.custom-theme-preset-list::-webkit-scrollbar,
+.settings-category-color-list::-webkit-scrollbar,
+.settings-panel::-webkit-scrollbar,
+.modal-card::-webkit-scrollbar,
+.game-grid::-webkit-scrollbar,
+*::-webkit-scrollbar {
+  width: var(--weegus-scrollbar-size);
+  height: var(--weegus-scrollbar-size);
+}
+
+.content::-webkit-scrollbar-track,
+.settings-content::-webkit-scrollbar-track,
+.category-bar::-webkit-scrollbar-track,
+.custom-theme-preset-list::-webkit-scrollbar-track,
+.settings-category-color-list::-webkit-scrollbar-track,
+.settings-panel::-webkit-scrollbar-track,
+.modal-card::-webkit-scrollbar-track,
+.game-grid::-webkit-scrollbar-track,
+*::-webkit-scrollbar-track {
+  background: var(--weegus-scrollbar-track);
+  border-radius: var(--weegus-scrollbar-radius);
+}
+
+.content::-webkit-scrollbar-thumb,
+.settings-content::-webkit-scrollbar-thumb,
+.category-bar::-webkit-scrollbar-thumb,
+.custom-theme-preset-list::-webkit-scrollbar-thumb,
+.settings-category-color-list::-webkit-scrollbar-thumb,
+.settings-panel::-webkit-scrollbar-thumb,
+.modal-card::-webkit-scrollbar-thumb,
+.game-grid::-webkit-scrollbar-thumb,
+*::-webkit-scrollbar-thumb {
+  border-radius: var(--weegus-scrollbar-radius);
+  background: var(--weegus-scrollbar-thumb);
+  border: 2px solid var(--weegus-scrollbar-thumb-border);
+  background-clip: padding-box;
+}
+
+.content::-webkit-scrollbar-thumb:hover,
+.settings-content::-webkit-scrollbar-thumb:hover,
+.category-bar::-webkit-scrollbar-thumb:hover,
+.custom-theme-preset-list::-webkit-scrollbar-thumb:hover,
+.settings-category-color-list::-webkit-scrollbar-thumb:hover,
+.settings-panel::-webkit-scrollbar-thumb:hover,
+.modal-card::-webkit-scrollbar-thumb:hover,
+.game-grid::-webkit-scrollbar-thumb:hover,
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--weegus-scrollbar-thumb-hover);
+  background-clip: padding-box;
+}
+
+body[data-scrollbar-style="soft-glow"] .settings-content::-webkit-scrollbar-thumb,
+body[data-scrollbar-style="soft-glow"] .content::-webkit-scrollbar-thumb,
+body[data-scrollbar-style="soft-glow"] .category-bar::-webkit-scrollbar-thumb {
+  box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 34%, transparent);
+}
+
+body[data-scrollbar-style="clean-thin"] .content,
+body[data-scrollbar-style="clean-thin"] .settings-content,
+body[data-scrollbar-style="clean-thin"] .category-bar {
+  scrollbar-width: thin;
+}

@@ -1,0 +1,149 @@
+name: weeegus-rust-release
+
+# Publication sur GitHub Releases :
+# - push d'un tag `vX.Y.Z` → release stable (version.json = latest) ;
+# - lancement manuel avec channel=beta → release roulante `beta` (version.json sur le tag beta).
+# L'AppImage n'est pas construite ici (nécessite cargo-tauri) : elle peut être ajoutée localement
+# avec scripts/build-release.sh puis scripts/publish-release.sh.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: Canal de publication
+        type: choice
+        options: [stable, beta]
+        default: stable
+
+permissions:
+  contents: write
+
+jobs:
+  prepare:
+    runs-on: ubuntu-22.04
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      channel: ${{ steps.meta.outputs.channel }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Version et canal
+        id: meta
+        shell: bash
+        run: |
+          VERSION=$(python3 -c "import json;print(json.load(open('version.json'))['version'])")
+          CHANNEL="${{ github.event_name == 'workflow_dispatch' && inputs.channel || 'stable' }}"
+          if [ "${{ github.event_name }}" = "push" ]; then
+            if [ "${GITHUB_REF_NAME}" != "v${VERSION}" ]; then
+              echo "✖ Le tag ${GITHUB_REF_NAME} ne correspond pas à version.json (v${VERSION})." >&2
+              exit 1
+            fi
+          fi
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "channel=${CHANNEL}" >> "$GITHUB_OUTPUT"
+          echo "Version ${VERSION} — canal ${CHANNEL}"
+
+  linux:
+    needs: prepare
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dépendances système (WebKitGTK 4.1 / GTK3 / GStreamer / ffmpeg)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libsoup-3.0-dev librsvg2-dev \
+            build-essential curl wget file pkg-config libssl-dev \
+            gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-libav ffmpeg
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Tests + livrables Linux + manifeste
+        run: scripts/build-release.sh --channel "${{ needs.prepare.outputs.channel }}" --skip-appimage
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-linux
+          path: |
+            dist/Weeegus_Rust_V*_Linux_x86_64.tar.gz
+            dist/Weeegus_Rust_V*_Source.zip
+            dist/Weeegus_Rust_V*_SHA256SUMS.txt
+            dist/update/version.json
+
+  windows:
+    needs: prepare
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Tests Rust
+        run: cargo test --locked
+      - name: Build release
+        run: cargo build --release --locked
+      - name: Archive Windows
+        shell: pwsh
+        run: |
+          $version = (Get-Content version.json -Raw | ConvertFrom-Json).version
+          $name = "Weeegus_Rust_V${version}_Windows_x86_64"
+          New-Item -ItemType Directory -Force -Path dist/bin, dist/icons, dist/scripts | Out-Null
+          Copy-Item target/release/weeegus.exe dist/bin/weeegus.exe
+          Copy-Item icons/32x32.png, icons/128x128.png, icons/128x128@2x.png, icons/icon.png, icons/icon.ico dist/icons/
+          Copy-Item scripts/install-windows.ps1 dist/scripts/
+          Copy-Item README.md, version.json dist/
+          $items = @("dist/bin", "dist/icons", "dist/scripts", "dist/README.md", "dist/version.json")
+          $continuite = "docs/CONTINUITE_RUST_V${version}.md"
+          if (Test-Path $continuite) { Copy-Item $continuite dist/; $items += "dist/CONTINUITE_RUST_V${version}.md" }
+          Compress-Archive -Path $items -DestinationPath "dist/${name}.zip" -Force
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-windows
+          path: dist/Weeegus_Rust_V*_Windows_x86_64.zip
+
+  publish:
+    needs: [prepare, linux, windows]
+    runs-on: ubuntu-22.04
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      VERSION: ${{ needs.prepare.outputs.version }}
+      CHANNEL: ${{ needs.prepare.outputs.channel }}
+      REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: release-*
+          path: dist
+          merge-multiple: true
+      - name: Manifeste de mise à jour (Linux + Windows)
+        shell: bash
+        run: |
+          NAME="Weeegus_Rust_V${VERSION}"
+          NOTES="docs/RELEASE_NOTES_V${VERSION}.md"
+          ARGS=(--version "$VERSION" --channel "$CHANNEL" --repo "$REPO"
+            --artifact "linux-tarball=dist/${NAME}_Linux_x86_64.tar.gz"
+            --artifact "windows-zip=dist/${NAME}_Windows_x86_64.zip"
+            --output "dist/update/version.json")
+          if [ -f "$NOTES" ]; then ARGS+=(--notes-file "$NOTES"); fi
+          python3 scripts/make-update-manifest.py "${ARGS[@]}"
+          cp dist/update/version.json dist/version.json
+          (cd dist && sha256sum "${NAME}_Linux_x86_64.tar.gz" "${NAME}_Source.zip" "${NAME}_Windows_x86_64.zip" version.json > "${NAME}_SHA256SUMS.txt")
+      - name: Publication GitHub Releases
+        shell: bash
+        run: |
+          NAME="Weeegus_Rust_V${VERSION}"
+          NOTES="docs/RELEASE_NOTES_V${VERSION}.md"
+          ASSETS=("dist/${NAME}_Linux_x86_64.tar.gz" "dist/${NAME}_Source.zip" "dist/${NAME}_Windows_x86_64.zip" "dist/version.json" "dist/${NAME}_SHA256SUMS.txt")
+          if [ "$CHANNEL" = "beta" ]; then
+            if ! gh release view beta --repo "$REPO" >/dev/null 2>&1; then
+              gh release create beta --repo "$REPO" --target "$GITHUB_SHA" --prerelease --title "Weeegus Rust — Beta" --notes "Canal beta : versions candidates, remplacées à chaque publication."
+            fi
+            gh release upload beta --repo "$REPO" --clobber "${ASSETS[@]}"
+          else
+            TAG="v${VERSION}"
+            if ! gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
+              if [ -f "$NOTES" ]; then
+                gh release create "$TAG" --repo "$REPO" --title "Weeegus Rust V${VERSION}" --notes-file "$NOTES" --latest
+              else
+                gh release create "$TAG" --repo "$REPO" --title "Weeegus Rust V${VERSION}" --notes "Weeegus Rust V${VERSION}" --latest
+              fi
+            fi
+            gh release upload "$TAG" --repo "$REPO" --clobber "${ASSETS[@]}"
+          fi

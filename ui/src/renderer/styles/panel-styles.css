@@ -1,0 +1,98 @@
+/* V0.2.120 — styles fenêtres / panneaux pilotés par les presets de thème.
+   Cette couche est chargée tout à la fin pour cibler les vraies modales sans modifier leur structure. */
+
+body[data-panel-style="soft-depth"] .modal-card {
+  border-radius: calc(26px * var(--app-scale)) !important;
+  border-color: color-mix(in srgb, var(--accent) 28%, rgba(255,255,255,.13)) !important;
+  background:
+    radial-gradient(circle at 9% 0%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 21rem),
+    radial-gradient(circle at 104% 18%, rgba(78, 140, 255, .10), transparent 19rem),
+    linear-gradient(145deg, rgba(34, 33, 48, .965), rgba(13, 13, 20, .94)) !important;
+  box-shadow:
+    0 calc(30px * var(--app-scale)) calc(78px * var(--app-scale)) rgba(0,0,0,.48),
+    0 0 calc(42px * var(--app-scale)) color-mix(in srgb, var(--accent) 14%, transparent),
+    inset 0 1px 0 rgba(255,255,255,.12),
+    inset 0 -1px 0 rgba(255,255,255,.035) !important;
+}
+
+body[data-panel-style="soft-depth"] .modal[open]::backdrop {
+  background: rgba(0,0,0,.55) !important;
+  backdrop-filter: blur(10px) saturate(1.08) !important;
+}
+
+body[data-panel-style="soft-depth"] .settings-section,
+body[data-panel-style="soft-depth"] .settings-sidebar,
+body[data-panel-style="soft-depth"] .settings-content {
+  border-color: color-mix(in srgb, var(--accent) 13%, rgba(255,255,255,.09)) !important;
+  background:
+    radial-gradient(circle at 0% 0%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 60%),
+    linear-gradient(180deg, rgba(255,255,255,.064), rgba(255,255,255,.026)) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.075),
+    0 calc(16px * var(--app-scale)) calc(34px * var(--app-scale)) rgba(0,0,0,.18) !important;
+}
+
+body[data-panel-style="soft-depth"] .settings-page-header h3,
+body[data-panel-style="soft-depth"] .modal-header h2 {
+  text-shadow: 0 0 calc(18px * var(--app-scale)) color-mix(in srgb, var(--accent) 28%, transparent) !important;
+}
+
+body[data-panel-style="soft-depth"] .settings-field,
+body[data-panel-style="soft-depth"] .settings-custom-preset-row input {
+  background: color-mix(in srgb, var(--accent) 6%, rgba(255,255,255,.045)) !important;
+  border-color: color-mix(in srgb, var(--accent) 12%, rgba(255,255,255,.085)) !important;
+}
+
+body[data-panel-style="clean-slate"] .modal-card {
+  border-radius: calc(16px * var(--app-scale)) !important;
+  border-color: rgba(255,255,255,.105) !important;
+  background:
+    linear-gradient(180deg, rgba(20, 21, 27, .99), rgba(12, 13, 18, .985)) !important;
+  box-shadow:
+    0 calc(22px * var(--app-scale)) calc(54px * var(--app-scale)) rgba(0,0,0,.42),
+    inset 0 1px 0 rgba(255,255,255,.055) !important;
+}
+
+body[data-panel-style="clean-slate"] .modal[open]::backdrop {
+  background: rgba(0,0,0,.62) !important;
+  backdrop-filter: blur(4px) brightness(.86) !important;
+}
+
+body[data-panel-style="clean-slate"] .settings-section,
+body[data-panel-style="clean-slate"] .settings-sidebar,
+body[data-panel-style="clean-slate"] .settings-content {
+  border-radius: calc(13px * var(--app-scale)) !important;
+  border-color: rgba(255,255,255,.082) !important;
+  background: rgba(255,255,255,.025) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.035) !important;
+}
+
+body[data-panel-style="clean-slate"] .settings-page-header,
+body[data-panel-style="clean-slate"] .modal-header {
+  border-bottom: 1px solid color-mix(in srgb, var(--accent) 20%, rgba(255,255,255,.08));
+  padding-bottom: calc(.58rem * var(--app-scale));
+}
+
+body[data-panel-style="clean-slate"] .settings-field,
+body[data-panel-style="clean-slate"] .settings-custom-preset-row input,
+body[data-panel-style="clean-slate"] .form-grid label input,
+body[data-panel-style="clean-slate"] .form-grid label select,
+body[data-panel-style="clean-slate"] .form-grid label textarea {
+  border-radius: calc(10px * var(--app-scale)) !important;
+  background: rgba(255,255,255,.028) !important;
+  border-color: rgba(255,255,255,.08) !important;
+  box-shadow: none !important;
+}
+
+body[data-panel-style="clean-slate"] .settings-nav-button.active {
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--accent) 22%, transparent), rgba(255,255,255,.025)) !important;
+  border-color: color-mix(in srgb, var(--accent) 32%, rgba(255,255,255,.08)) !important;
+  box-shadow: inset 3px 0 0 color-mix(in srgb, var(--accent) 72%, white 8%) !important;
+}
+
+body.settings-live-preview[data-panel-style="soft-depth"] .settings-modal[open]::backdrop,
+body.settings-live-preview[data-panel-style="clean-slate"] .settings-modal[open]::backdrop {
+  background: transparent !important;
+  backdrop-filter: none !important;
+}

@@ -1,0 +1,283 @@
+/* V0.4.92 — retour aux 9 styles de barre catégories conservés.
+   Suppression complète des 10 styles ajoutés en V0.4.91. */
+
+body:is(
+  [data-category-bar-style="aurora-dock"],
+  [data-category-bar-style="carbon-rail"],
+  [data-category-bar-style="prism-segments"]
+) .category-bar {
+  padding: 0 calc(.18rem * var(--app-scale)) !important;
+  overflow-x: auto !important;
+  overflow-y: visible !important;
+  overflow-clip-margin: 0 !important;
+  scroll-padding-inline: calc(.38rem * var(--app-scale));
+}
+
+body:is(
+  [data-category-bar-style="aurora-dock"],
+  [data-category-bar-style="carbon-rail"],
+  [data-category-bar-style="prism-segments"]
+) .category-segment-group {
+  position: relative !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 auto !important;
+  min-width: 0 !important;
+  min-height: var(--cb-group-height, calc(42px * var(--app-scale))) !important;
+  height: var(--cb-group-height, calc(42px * var(--app-scale))) !important;
+  padding: var(--cb-group-padding, calc(5px * var(--app-scale))) !important;
+  margin: 0 !important;
+  gap: var(--cb-gap, calc(4px * var(--app-scale))) !important;
+  box-sizing: border-box !important;
+  border: var(--cb-group-border-width, 1px) solid var(--cb-group-border, rgba(255,255,255,.12)) !important;
+  border-radius: var(--cb-group-radius, calc(14px * var(--app-scale))) !important;
+  background: var(--cb-group-background, rgba(14,17,24,.94)) !important;
+  box-shadow: var(--cb-group-shadow, inset 0 1px 0 rgba(255,255,255,.05), 0 10px 24px rgba(0,0,0,.28)) !important;
+  overflow: hidden !important;
+  contain: paint !important;
+  isolation: isolate !important;
+  filter: none !important;
+}
+
+body:is(
+  [data-category-bar-style="aurora-dock"],
+  [data-category-bar-style="carbon-rail"],
+  [data-category-bar-style="prism-segments"]
+) .category-segment-group::before {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 !important;
+  border-radius: inherit !important;
+  pointer-events: none !important;
+  z-index: 0 !important;
+  opacity: var(--cb-group-overlay-opacity, .42) !important;
+  background: var(--cb-group-overlay, linear-gradient(180deg, rgba(255,255,255,.04), transparent 60%)) !important;
+}
+
+body:is(
+  [data-category-bar-style="aurora-dock"],
+  [data-category-bar-style="carbon-rail"],
+  [data-category-bar-style="prism-segments"]
+) .category-segment-group .category-pill,
+body:is(
+  [data-category-bar-style="aurora-dock"],
+  [data-category-bar-style="carbon-rail"],
+  [data-category-bar-style="prism-segments"]
+) .category-segment-group:not(.main-category-drag-active) .category-pill:is(:hover, :focus-visible, .active, :active, .active:hover, .active:active) {
+  position: relative !important;
+  z-index: 1 !important;
+  flex: 0 0 auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: auto !important;
+  min-width: var(--cb-pill-min-width, calc(3.5em * var(--app-scale))) !important;
+  min-height: var(--cb-pill-height, calc(31px * var(--app-scale))) !important;
+  height: var(--cb-pill-height, calc(31px * var(--app-scale))) !important;
+  padding: 0 var(--cb-pill-padding-x, calc(.80rem * var(--app-scale))) !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+  border: var(--cb-pill-border-width, 1px) solid var(--cb-pill-border, rgba(255,255,255,.10)) !important;
+  border-radius: var(--cb-pill-radius, calc(10px * var(--app-scale))) !important;
+  color: var(--cb-pill-color, color-mix(in srgb, var(--cat-color, var(--accent)) 60%, white 40%)) !important;
+  background: var(--cb-pill-background, rgba(255,255,255,.03)) !important;
+  box-shadow: var(--cb-pill-shadow, inset 0 1px 0 rgba(255,255,255,.04)) !important;
+  overflow: hidden !important;
+  contain: paint !important;
+  white-space: nowrap !important;
+  font-size: var(--cb-font-size, 12px) !important;
+  font-weight: var(--cb-font-weight, 810) !important;
+  letter-spacing: var(--cb-letter-spacing, .005em) !important;
+  text-transform: var(--cb-text-transform, none) !important;
+  text-shadow: var(--cb-text-shadow, 0 1px 4px rgba(0,0,0,.46)) !important;
+  filter: none !important;
+  transform: none !important;
+  translate: 0 0 !important;
+  scale: 1 !important;
+  transition-property: color, background, border-color, box-shadow, text-shadow, opacity !important;
+  transition-duration: .16s !important;
+  transition-timing-function: var(--ease) !important;
+}
+
+body:is(
+  [data-category-bar-style="aurora-dock"],
+  [data-category-bar-style="carbon-rail"],
+  [data-category-bar-style="prism-segments"]
+) .category-segment-group .category-pill[data-category-id="favorites"],
+body:is(
+  [data-category-bar-style="aurora-dock"],
+  [data-category-bar-style="carbon-rail"],
+  [data-category-bar-style="prism-segments"]
+) .category-segment-group:not(.main-category-drag-active) .category-pill[data-category-id="favorites"]:is(:hover, :focus-visible, .active, :active, .active:hover, .active:active) {
+  min-width: var(--cb-favorite-min-width, calc(2.7rem * var(--app-scale))) !important;
+  padding-inline: var(--cb-favorite-padding-x, calc(.68rem * var(--app-scale))) !important;
+}
+
+body:is(
+  [data-category-bar-style="aurora-dock"],
+  [data-category-bar-style="carbon-rail"],
+  [data-category-bar-style="prism-segments"]
+) .category-segment-group .category-pill::before {
+  content: "" !important;
+  position: absolute !important;
+  inset: 1px !important;
+  border-radius: calc(var(--cb-pill-radius, 10px) - 1px) !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+  opacity: 0 !important;
+  background: var(--cb-pill-overlay, linear-gradient(135deg, color-mix(in srgb, var(--cat-color, var(--accent)) 20%, transparent), rgba(255,255,255,.03))) !important;
+  transition: opacity .16s var(--ease) !important;
+}
+body:is(
+  [data-category-bar-style="aurora-dock"],
+  [data-category-bar-style="carbon-rail"],
+  [data-category-bar-style="prism-segments"]
+) .category-segment-group .category-pill > * {
+  position: relative !important;
+  z-index: 1 !important;
+}
+body:is(
+  [data-category-bar-style="aurora-dock"],
+  [data-category-bar-style="carbon-rail"],
+  [data-category-bar-style="prism-segments"]
+) .category-segment-group .category-pill:is(:hover, :focus-visible)::before {
+  opacity: var(--cb-hover-overlay-opacity, .68) !important;
+}
+body:is(
+  [data-category-bar-style="aurora-dock"],
+  [data-category-bar-style="carbon-rail"],
+  [data-category-bar-style="prism-segments"]
+) .category-segment-group .category-pill.active::before {
+  opacity: var(--cb-active-overlay-opacity, .82) !important;
+}
+body:is(
+  [data-category-bar-style="aurora-dock"],
+  [data-category-bar-style="carbon-rail"],
+  [data-category-bar-style="prism-segments"]
+) .category-segment-group .category-pill:is(:hover, :focus-visible) {
+  color: var(--cb-pill-hover-color, color-mix(in srgb, var(--cat-color, var(--accent)) 52%, white 48%)) !important;
+  border-color: var(--cb-pill-hover-border, color-mix(in srgb, var(--cat-color, var(--accent)) 44%, rgba(255,255,255,.16))) !important;
+  background: var(--cb-pill-hover-background, rgba(255,255,255,.06)) !important;
+  box-shadow: var(--cb-pill-hover-shadow, 0 0 0 1px color-mix(in srgb, var(--cat-color, var(--accent)) 12%, transparent), inset 0 1px 0 rgba(255,255,255,.06), 0 0 14px color-mix(in srgb, var(--cat-color, var(--accent)) 12%, transparent)) !important;
+  text-shadow: var(--cb-pill-hover-text-shadow, 0 0 10px color-mix(in srgb, var(--cat-color, var(--accent)) 18%, transparent), 0 1px 4px rgba(0,0,0,.45)) !important;
+}
+body:is(
+  [data-category-bar-style="aurora-dock"],
+  [data-category-bar-style="carbon-rail"],
+  [data-category-bar-style="prism-segments"]
+) .category-segment-group .category-pill.active,
+body:is(
+  [data-category-bar-style="aurora-dock"],
+  [data-category-bar-style="carbon-rail"],
+  [data-category-bar-style="prism-segments"]
+) .category-segment-group .category-pill.active:hover,
+body:is(
+  [data-category-bar-style="aurora-dock"],
+  [data-category-bar-style="carbon-rail"],
+  [data-category-bar-style="prism-segments"]
+) .category-segment-group .category-pill.active:focus-visible {
+  color: var(--cb-pill-active-color, #fff) !important;
+  border-color: var(--cb-pill-active-border, color-mix(in srgb, var(--cat-color, var(--accent)) 56%, white 18%)) !important;
+  background: var(--cb-pill-active-background, color-mix(in srgb, var(--cat-color, var(--accent)) 18%, rgba(9,11,18,.98))) !important;
+  box-shadow: var(--cb-pill-active-shadow, 0 0 0 1px color-mix(in srgb, var(--cat-color, var(--accent)) 18%, transparent), inset 0 1px 0 rgba(255,255,255,.07), 0 0 18px color-mix(in srgb, var(--cat-color, var(--accent)) 16%, transparent)) !important;
+  text-shadow: var(--cb-pill-active-text-shadow, 0 0 13px color-mix(in srgb, var(--cat-color, var(--accent)) 24%, transparent), 0 1px 4px rgba(0,0,0,.5)) !important;
+}
+body:is(
+  [data-category-bar-style="aurora-dock"],
+  [data-category-bar-style="carbon-rail"],
+  [data-category-bar-style="prism-segments"]
+) .category-segment-group.main-category-drag-active .category-pill,
+body:is(
+  [data-category-bar-style="aurora-dock"],
+  [data-category-bar-style="carbon-rail"],
+  [data-category-bar-style="prism-segments"]
+) .category-segment-group.main-category-drag-active .category-pill.active {
+  transition-property: box-shadow, opacity !important;
+  transform: none !important;
+  translate: 0 0 !important;
+  scale: 1 !important;
+}
+
+/* Style 04 — sélection active plus lumineuse, sans déplacement ni changement de métrique. */
+body[data-category-bar-style="neon-rail"] .category-segment-group .category-pill.active,
+body[data-category-bar-style="neon-rail"] .category-segment-group .category-pill.active:hover,
+body[data-category-bar-style="neon-rail"] .category-segment-group .category-pill.active:focus-visible {
+  background:
+    linear-gradient(180deg,
+      color-mix(in srgb, var(--cat-color, var(--accent)) 20%, rgba(34,37,49,.96)),
+      color-mix(in srgb, var(--cat-color, var(--accent)) 10%, rgba(17,20,30,.98))) !important;
+  border-color: color-mix(in srgb, var(--cat-color, var(--accent)) 62%, white 14%) !important;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--cat-color, var(--accent)) 20%, transparent),
+    0 0 12px color-mix(in srgb, var(--cat-color, var(--accent)) 24%, transparent),
+    inset 0 1px 0 rgba(255,255,255,.12),
+    inset 0 -8px 18px color-mix(in srgb, var(--cat-color, var(--accent)) 9%, transparent) !important;
+}
+body[data-category-bar-style="neon-rail"] .category-segment-group .category-pill.active::before,
+body[data-category-bar-style="neon-rail"] .category-segment-group .category-pill.active:hover::before,
+body[data-category-bar-style="neon-rail"] .category-segment-group .category-pill.active:focus-visible::before {
+  opacity: .58 !important;
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--cat-color, var(--accent)) 20%, rgba(255,255,255,.07)),
+    transparent 62%) !important;
+}
+body[data-category-bar-style="neon-rail"] .category-segment-group .category-pill.active strong,
+body[data-category-bar-style="neon-rail"] .category-segment-group .category-pill.active:hover strong,
+body[data-category-bar-style="neon-rail"] .category-segment-group .category-pill.active:focus-visible strong,
+body[data-category-bar-style="neon-rail"] .category-segment-group .category-pill.active > * {
+  color: color-mix(in srgb, var(--cat-color, var(--accent)) 26%, #ffffff 74%) !important;
+  text-shadow:
+    0 0 8px color-mix(in srgb, var(--cat-color, var(--accent)) 30%, transparent),
+    0 1px 2px rgba(0,0,0,.42) !important;
+}
+
+body[data-category-bar-style="aurora-dock"] {
+  --cb-group-radius: calc(18px * var(--app-scale)) !important;
+  --cb-group-background: linear-gradient(180deg, rgba(16,24,40,.96), rgba(10,14,24,.98)) !important;
+  --cb-group-border: rgba(113,160,255,.18) !important;
+  --cb-group-overlay: radial-gradient(circle at 50% -20%, rgba(110,255,212,.14), transparent 42%), radial-gradient(circle at 20% 0%, rgba(128,168,255,.10), transparent 34%) !important;
+  --cb-pill-radius: calc(12px * var(--app-scale)) !important;
+  --cb-pill-background: rgba(255,255,255,.028) !important;
+  --cb-pill-border: rgba(113,160,255,.12) !important;
+  --cb-pill-hover-background: rgba(32,88,97,.20) !important;
+  --cb-pill-active-background: linear-gradient(180deg, rgba(17,57,66,.98), rgba(10,14,24,.98)) !important;
+}
+
+body[data-category-bar-style="carbon-rail"] {
+  --cb-group-radius: calc(10px * var(--app-scale)) !important;
+  --cb-group-background: linear-gradient(180deg, rgba(24,26,30,.98), rgba(12,14,18,.99)) !important;
+  --cb-group-border: rgba(255,255,255,.08) !important;
+  --cb-group-overlay: linear-gradient(180deg, rgba(255,255,255,.04), transparent) !important;
+  --cb-pill-radius: calc(5px * var(--app-scale)) !important;
+  --cb-pill-background: rgba(255,255,255,.016) !important;
+  --cb-pill-border: rgba(255,255,255,.08) !important;
+  --cb-pill-hover-background: rgba(255,255,255,.05) !important;
+  --cb-pill-active-background: linear-gradient(180deg, rgba(45,49,55,.98), rgba(15,17,20,.99)) !important;
+}
+
+body[data-category-bar-style="prism-segments"] {
+  --cb-group-radius: calc(16px * var(--app-scale)) !important;
+  --cb-group-background: linear-gradient(90deg, rgba(15,18,28,.97), rgba(26,14,30,.95), rgba(12,17,28,.97)) !important;
+  --cb-group-border: rgba(205,146,255,.14) !important;
+  --cb-group-overlay: radial-gradient(circle at 50% -20%, rgba(255,255,255,.10), transparent 46%) !important;
+  --cb-pill-radius: calc(999px) !important;
+  --cb-pill-background: rgba(255,255,255,.022) !important;
+  --cb-pill-border: rgba(255,255,255,.10) !important;
+  --cb-pill-hover-background: rgba(255,255,255,.065) !important;
+  --cb-pill-active-background: linear-gradient(180deg, rgba(45,24,64,.98), rgba(12,15,25,.98)) !important;
+}
+
+/* La place reste réservée, seule la pastille flottante est visible pendant le grab. */
+body[data-category-bar-style] .category-segment-group.main-category-drag-active .category-pill.main-drag-source,
+body[data-category-bar-style] .category-segment-group.main-category-drag-active .category-pill.active.main-drag-source,
+body[data-category-bar-style] .category-segment-group.main-category-drag-active .category-pill.main-drag-source:hover,
+body[data-category-bar-style] .category-segment-group.main-category-drag-active .category-pill.active.main-drag-source:hover,
+body[data-category-bar-style] .category-segment-group.main-category-drag-active .category-pill.main-drag-source:focus-visible,
+body[data-category-bar-style] .category-segment-group.main-category-drag-active .category-pill.main-drag-source:active {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}

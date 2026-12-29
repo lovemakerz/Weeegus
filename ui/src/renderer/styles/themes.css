@@ -1,0 +1,662 @@
+/*
+  V0.2.89 — Theme CSS Foundation
+  Le rendu validé reste Weeegus Classic. Ce fichier sert de couche propre
+  pour brancher ensuite plusieurs thèmes, styles de barre et fonds bibliothèque.
+*/
+
+:root {
+  --theme-bg: #101013;
+  --theme-bg-soft: #17171b;
+  --theme-panel: rgba(35, 35, 40, 0.78);
+  --theme-panel-solid: #24242a;
+  --theme-text: #f2f2f7;
+  --theme-muted: #9a9aa4;
+  --theme-muted-2: #70707a;
+  --theme-border: rgba(255, 255, 255, 0.095);
+  --theme-accent: #6c63ff;
+  --theme-accent-2: #4e49c8;
+  --theme-danger: #ff4b6e;
+  --theme-success: #3f9b5f;
+  --theme-shadow: 0 18px 52px rgba(0, 0, 0, 0.38);
+  --theme-window-background:
+    radial-gradient(circle at 12% 10%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 24rem),
+    radial-gradient(circle at 84% 92%, rgba(108, 99, 255, .13), transparent 23rem),
+    linear-gradient(145deg, #101013, #17171b 46%, #111116);
+  --theme-window-grid-opacity: .035;
+  --theme-window-vignette-opacity: .34;
+  --game-screen-background: transparent;
+  --game-screen-background-overlay: none;
+}
+
+body[data-theme="weegus-classic"],
+body[data-theme="weegus-dev"] {
+  --bg: var(--theme-bg);
+  --bg-soft: var(--theme-bg-soft);
+  --panel: var(--theme-panel);
+  --panel-solid: var(--theme-panel-solid);
+  --text: var(--theme-text);
+  --muted: var(--theme-muted);
+  --muted-2: var(--theme-muted-2);
+  --border: var(--theme-border);
+  --danger: var(--theme-danger);
+  --success: var(--theme-success);
+  --shadow: var(--theme-shadow);
+}
+
+html,
+body[data-theme="weegus-classic"],
+body[data-theme="weegus-dev"] {
+  background: var(--theme-window-background) !important;
+}
+
+body[data-theme="weegus-classic"]::before,
+body[data-theme="weegus-dev"]::before {
+  opacity: var(--theme-window-grid-opacity);
+}
+
+body[data-theme="weegus-classic"]::after,
+body[data-theme="weegus-dev"]::after {
+  opacity: var(--theme-window-vignette-opacity);
+}
+
+body[data-game-screen-background="cosmic-soft"] {
+  --game-screen-background: transparent;
+  --game-screen-background-overlay: none;
+}
+
+body[data-game-screen-background="matte-dark"] {
+  --game-screen-background:
+    linear-gradient(180deg, rgba(12, 12, 16, .26), rgba(18, 18, 24, .36));
+  --game-screen-background-overlay:
+    radial-gradient(circle at 50% 0%, rgba(255,255,255,.035), transparent 32rem);
+}
+
+body[data-game-screen-background="deep-blue"] {
+  --game-screen-background:
+    radial-gradient(circle at 18% 22%, rgba(45, 129, 255, .16), transparent 25rem),
+    radial-gradient(circle at 82% 75%, rgba(46, 77, 155, .12), transparent 22rem),
+    linear-gradient(145deg, rgba(11, 15, 24, .34), rgba(13, 15, 23, .18));
+  --game-screen-background-overlay:
+    linear-gradient(180deg, rgba(255,255,255,.018), rgba(0,0,0,.055));
+}
+
+
+/* V0.3.36 — Fonds écran jeux nettoyés + pack 2.
+   Les fonds supprimés ne sont plus proposés ; les nouveaux restent CSS-only. */
+body[data-game-screen-background="nebula-violet"] {
+  --game-screen-background:
+    radial-gradient(circle at 22% 18%, rgba(125, 95, 255, .24), transparent 28rem),
+    radial-gradient(circle at 78% 72%, rgba(255, 68, 124, .13), transparent 24rem),
+    linear-gradient(145deg, rgba(12, 10, 24, .90), rgba(10, 9, 18, .72));
+  --game-screen-background-overlay:
+    radial-gradient(circle at 50% 45%, rgba(120, 95, 255, .15), transparent 34rem),
+    linear-gradient(120deg, transparent 0 42%, rgba(255,255,255,.026) 48%, transparent 55%);
+}
+body[data-game-screen-background="nebula-violet"] .content::before {
+  animation: weegus-bg-nebula-drift 18s ease-in-out infinite alternate;
+}
+
+body[data-game-screen-background="blue-circuit"] {
+  --game-screen-background:
+    radial-gradient(circle at 18% 18%, rgba(54, 145, 255, .19), transparent 25rem),
+    linear-gradient(145deg, rgba(5, 9, 19, .92), rgba(8, 12, 22, .78));
+  --game-screen-background-overlay:
+    linear-gradient(90deg, rgba(70, 150, 255, .12) 1px, transparent 1px),
+    linear-gradient(0deg, rgba(110, 95, 255, .075) 1px, transparent 1px),
+    radial-gradient(circle at 58% 50%, rgba(55, 155, 255, .13), transparent 22rem);
+}
+body[data-game-screen-background="blue-circuit"] .content::before {
+  background-size: 52px 52px, 52px 52px, auto;
+  animation: weegus-bg-circuit 16s linear infinite;
+}
+
+body[data-game-screen-background="void-stars"] {
+  --game-screen-background:
+    radial-gradient(circle at 78% 16%, rgba(92, 125, 255, .18), transparent 22rem),
+    radial-gradient(circle at 20% 70%, rgba(150, 80, 255, .11), transparent 25rem),
+    linear-gradient(145deg, rgba(3, 4, 10, .92), rgba(9, 8, 18, .86));
+  --game-screen-background-overlay:
+    radial-gradient(circle at 14% 20%, rgba(255,255,255,.42) 0 1px, transparent 1.7px),
+    radial-gradient(circle at 64% 36%, rgba(255,255,255,.30) 0 1px, transparent 1.7px),
+    radial-gradient(circle at 82% 78%, rgba(130,180,255,.32) 0 1px, transparent 1.8px),
+    radial-gradient(circle at 40% 82%, rgba(180,130,255,.24) 0 1px, transparent 1.8px);
+}
+body[data-game-screen-background="void-stars"] .content::before {
+  background-size: 240px 180px, 280px 210px, 310px 230px, 360px 260px;
+  animation: weegus-bg-stars 30s linear infinite;
+}
+
+body[data-game-screen-background="aurora-veil"] {
+  --game-screen-background:
+    radial-gradient(circle at 18% 18%, rgba(118, 95, 255, .20), transparent 24rem),
+    radial-gradient(circle at 82% 28%, rgba(64, 190, 255, .12), transparent 22rem),
+    linear-gradient(150deg, rgba(6, 7, 18, .92), rgba(12, 10, 26, .82));
+  --game-screen-background-overlay:
+    linear-gradient(115deg, transparent 0 22%, rgba(120, 95, 255, .16) 34%, transparent 50%),
+    linear-gradient(70deg, transparent 0 42%, rgba(255, 72, 130, .09) 50%, transparent 64%);
+}
+body[data-game-screen-background="aurora-veil"] .content::before { animation: weegus-bg-aurora 16s ease-in-out infinite alternate; }
+
+body[data-game-screen-background="chrome-sparks"] {
+  --game-screen-background:
+    radial-gradient(circle at 84% 20%, rgba(90, 180, 255, .17), transparent 22rem),
+    radial-gradient(circle at 20% 82%, rgba(255, 70, 130, .10), transparent 24rem),
+    linear-gradient(145deg, rgba(9, 10, 16, .94), rgba(15, 14, 22, .82));
+  --game-screen-background-overlay:
+    linear-gradient(135deg, transparent 0 44%, rgba(255,255,255,.050) 49%, transparent 54%),
+    radial-gradient(circle at 24% 32%, rgba(255,255,255,.24) 0 1px, transparent 2px),
+    radial-gradient(circle at 72% 64%, rgba(120,170,255,.22) 0 1px, transparent 2px);
+}
+body[data-game-screen-background="chrome-sparks"] .content::before { background-size: auto, 160px 130px, 210px 170px; animation: weegus-bg-sparks 22s linear infinite; }
+
+body[data-game-screen-background="deep-space-waves"] {
+  --game-screen-background:
+    radial-gradient(circle at 70% 12%, rgba(105, 95, 255, .18), transparent 28rem),
+    linear-gradient(180deg, rgba(4, 6, 15, .95), rgba(11, 9, 22, .85));
+  --game-screen-background-overlay:
+    repeating-radial-gradient(ellipse at 50% 115%, rgba(85, 150, 255, .095) 0 2px, transparent 3px 24px),
+    radial-gradient(circle at 42% 66%, rgba(255, 78, 132, .075), transparent 24rem);
+}
+body[data-game-screen-background="deep-space-waves"] .content::before { animation: weegus-bg-waves 13s ease-in-out infinite alternate; }
+
+body[data-game-screen-background="violet-pulse-grid"] {
+  --game-screen-background:
+    radial-gradient(circle at 50% 16%, rgba(130, 95, 255, .20), transparent 28rem),
+    linear-gradient(145deg, rgba(7, 6, 18, .94), rgba(12, 10, 24, .84));
+  --game-screen-background-overlay:
+    linear-gradient(90deg, rgba(130, 95, 255, .085) 1px, transparent 1px),
+    linear-gradient(0deg, rgba(255, 80, 140, .045) 1px, transparent 1px),
+    radial-gradient(circle at 50% 50%, rgba(130, 95, 255, .13), transparent 24rem);
+}
+body[data-game-screen-background="violet-pulse-grid"] .content::before { background-size: 64px 64px, 64px 64px, auto; animation: weegus-bg-pulse-grid 7s ease-in-out infinite; }
+
+body[data-game-screen-background="red-blue-vortex"] {
+  --game-screen-background:
+    radial-gradient(circle at 24% 72%, rgba(255, 70, 120, .16), transparent 22rem),
+    radial-gradient(circle at 78% 24%, rgba(70, 150, 255, .18), transparent 25rem),
+    linear-gradient(145deg, rgba(7, 6, 16, .94), rgba(12, 8, 20, .86));
+  --game-screen-background-overlay:
+    conic-gradient(from 35deg at 52% 48%, transparent 0 22%, rgba(255, 64, 120, .12) 27%, transparent 34%, transparent 58%, rgba(80, 150, 255, .14) 63%, transparent 71%);
+}
+body[data-game-screen-background="red-blue-vortex"] .content::before { animation: weegus-bg-vortex 18s linear infinite; }
+
+body[data-game-screen-background="cyber-fog"] {
+  --game-screen-background:
+    radial-gradient(circle at 18% 30%, rgba(96, 120, 255, .16), transparent 26rem),
+    radial-gradient(circle at 82% 72%, rgba(255, 75, 130, .11), transparent 25rem),
+    linear-gradient(145deg, rgba(8, 9, 16, .94), rgba(14, 12, 24, .84));
+  --game-screen-background-overlay:
+    radial-gradient(ellipse at 30% 55%, rgba(255,255,255,.045), transparent 34rem),
+    radial-gradient(ellipse at 70% 45%, rgba(80,170,255,.055), transparent 28rem);
+}
+body[data-game-screen-background="cyber-fog"] .content::before { animation: weegus-bg-fog 20s ease-in-out infinite alternate; }
+
+body[data-game-screen-background="pixel-dust"] {
+  --game-screen-background:
+    radial-gradient(circle at 78% 12%, rgba(110, 95, 255, .18), transparent 22rem),
+    linear-gradient(145deg, rgba(6, 7, 14, .95), rgba(12, 10, 22, .84));
+  --game-screen-background-overlay:
+    radial-gradient(circle at 18% 24%, rgba(255,255,255,.32) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 68% 42%, rgba(115,170,255,.26) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 42% 82%, rgba(255,95,150,.20) 0 1px, transparent 1.7px),
+    linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+}
+body[data-game-screen-background="pixel-dust"] .content::before { background-size: 70px 70px, 100px 100px, 130px 130px, 34px 34px; animation: weegus-bg-pixel-dust 24s linear infinite; }
+
+body[data-game-screen-background="crystal-prism"] {
+  --game-screen-background:
+    radial-gradient(circle at 22% 18%, rgba(70, 170, 255, .15), transparent 22rem),
+    radial-gradient(circle at 80% 82%, rgba(255, 70, 132, .12), transparent 24rem),
+    linear-gradient(145deg, rgba(8, 8, 18, .94), rgba(13, 12, 26, .82));
+  --game-screen-background-overlay:
+    linear-gradient(120deg, transparent 0 38%, rgba(120, 95, 255, .10) 40% 42%, transparent 44%),
+    linear-gradient(55deg, transparent 0 56%, rgba(80, 190, 255, .085) 58% 60%, transparent 62%),
+    linear-gradient(150deg, transparent 0 28%, rgba(255, 85, 135, .070) 31% 32%, transparent 35%);
+}
+body[data-game-screen-background="crystal-prism"] .content::before { animation: weegus-bg-prism 12s ease-in-out infinite alternate; }
+
+body[data-game-screen-background="dark-comet"] {
+  --game-screen-background:
+    radial-gradient(circle at 82% 22%, rgba(90, 150, 255, .15), transparent 22rem),
+    linear-gradient(145deg, rgba(3, 5, 12, .95), rgba(10, 9, 20, .88));
+  --game-screen-background-overlay:
+    linear-gradient(130deg, transparent 0 42%, rgba(255,255,255,.055) 44%, transparent 50%),
+    radial-gradient(circle at 72% 22%, rgba(255,255,255,.25) 0 2px, transparent 3px),
+    radial-gradient(circle at 42% 62%, rgba(130,95,255,.12), transparent 24rem);
+}
+body[data-game-screen-background="dark-comet"] .content::before { animation: weegus-bg-comet 9s ease-in-out infinite alternate; }
+
+body[data-game-screen-background="neon-silk"] {
+  --game-screen-background:
+    radial-gradient(circle at 20% 24%, rgba(255, 70, 135, .12), transparent 22rem),
+    radial-gradient(circle at 82% 72%, rgba(90, 160, 255, .16), transparent 24rem),
+    linear-gradient(145deg, rgba(8, 6, 16, .94), rgba(13, 10, 24, .84));
+  --game-screen-background-overlay:
+    linear-gradient(105deg, transparent 0 26%, rgba(255, 75, 135, .090) 32%, transparent 42%),
+    linear-gradient(72deg, transparent 0 54%, rgba(80, 160, 255, .095) 60%, transparent 70%);
+}
+body[data-game-screen-background="neon-silk"] .content::before { animation: weegus-bg-silk 15s ease-in-out infinite alternate; }
+
+@keyframes weegus-bg-nebula-drift {
+  from { transform: translate3d(-1.5%, -1%, 0) scale(1.01); opacity: .90; }
+  to { transform: translate3d(1.5%, 1%, 0) scale(1.04); opacity: 1; }
+}
+
+@keyframes weegus-bg-circuit {
+  from { background-position: 0 0, 0 0, center; }
+  to { background-position: 52px 52px, -52px 52px, center; }
+}
+
+@keyframes weegus-bg-stars {
+  from { background-position: 0 0, 0 0, 0 0, 0 0; }
+  to { background-position: -240px 180px, 280px 210px, -310px 230px, 360px -260px; }
+}
+
+@keyframes weegus-bg-aurora {
+  from { transform: translate3d(-1%, -.6%, 0) scale(1.01); filter: saturate(.92); }
+  to { transform: translate3d(1.2%, .8%, 0) scale(1.04); filter: saturate(1.18); }
+}
+@keyframes weegus-bg-sparks {
+  from { background-position: 0 0, 0 0, 0 0; }
+  to { background-position: 160px 90px, 160px 130px, -210px 170px; }
+}
+@keyframes weegus-bg-waves {
+  from { transform: translate3d(0, 1%, 0) scale(1.01); opacity: .72; }
+  to { transform: translate3d(0, -1%, 0) scale(1.035); opacity: 1; }
+}
+@keyframes weegus-bg-pulse-grid {
+  0%, 100% { opacity: .70; filter: saturate(.90); }
+  50% { opacity: 1; filter: saturate(1.24); }
+}
+@keyframes weegus-bg-vortex {
+  from { transform: rotate(0deg) scale(1.05); }
+  to { transform: rotate(360deg) scale(1.05); }
+}
+@keyframes weegus-bg-fog {
+  from { transform: translate3d(-2%, 0, 0) scale(1.02); opacity: .66; }
+  to { transform: translate3d(2%, 0, 0) scale(1.04); opacity: .92; }
+}
+@keyframes weegus-bg-pixel-dust {
+  from { background-position: 0 0, 0 0, 0 0, 0 0; }
+  to { background-position: 70px 70px, -100px 100px, 130px -130px, 34px 34px; }
+}
+@keyframes weegus-bg-prism {
+  from { transform: translate3d(-.8%, 0, 0); opacity: .72; }
+  to { transform: translate3d(.8%, 0, 0); opacity: .96; }
+}
+@keyframes weegus-bg-comet {
+  from { transform: translate3d(-2%, 2%, 0) scale(1.01); opacity: .65; }
+  to { transform: translate3d(2%, -2%, 0) scale(1.04); opacity: .92; }
+}
+@keyframes weegus-bg-silk {
+  from { transform: translate3d(-1.2%, 0, 0) scale(1.01); filter: hue-rotate(0deg); }
+  to { transform: translate3d(1.2%, 0, 0) scale(1.04); filter: hue-rotate(8deg); }
+}
+
+body[data-category-bar-style="segmented-glass"] .category-bar {
+  --category-bar-style-name: segmented-glass;
+}
+
+.content {
+  isolation: isolate;
+  background: var(--game-screen-background);
+}
+
+.content::before {
+  content: "";
+  position: fixed;
+  inset: var(--topbar-height) 0 var(--bottom-height) 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--game-screen-background-overlay);
+  animation: none;
+  will-change: transform, opacity, background-position, filter;
+}
+
+.theme-foundation-section {
+  gap: .74rem;
+}
+
+/* Personnalisation : les thèmes prolongent désormais les couleurs et Weeegus Music. */
+.settings-personalization-theme-content {
+  display: grid;
+  gap: calc(.78rem * var(--app-scale));
+  margin-top: calc(.22rem * var(--app-scale));
+  padding-top: calc(1rem * var(--app-scale));
+  border-top: 1px solid color-mix(in srgb, var(--accent) 26%, rgba(255, 255, 255, .08));
+}
+
+.settings-personalization-theme-header {
+  display: grid;
+  gap: calc(.28rem * var(--app-scale));
+  padding: 0 calc(.12rem * var(--app-scale));
+}
+
+.settings-personalization-theme-header h3,
+.settings-personalization-theme-header p {
+  margin: 0;
+}
+
+.settings-personalization-theme-header h3 {
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1.15;
+}
+
+.settings-personalization-theme-header p {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.42;
+}
+
+/* V0.2.102 — gestion des presets complets personnalisés */
+.theme-custom-presets-section {
+  gap: calc(.74rem * var(--app-scale));
+}
+
+.settings-custom-preset-row,
+.settings-custom-preset-actions {
+  min-width: 0;
+  display: grid;
+  align-items: center;
+  gap: calc(.52rem * var(--app-scale));
+}
+
+.settings-custom-preset-name-row {
+  grid-template-columns: minmax(calc(180px * var(--app-scale)), 1fr) auto;
+}
+
+.settings-custom-preset-actions {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.settings-custom-preset-row input {
+  min-width: 0;
+}
+
+.settings-custom-preset-row button,
+.settings-custom-preset-actions button {
+  min-height: calc(34px * var(--app-scale));
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .settings-custom-preset-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .settings-custom-preset-name-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .settings-custom-preset-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+
+.settings-custom-preset-summary {
+  margin: 0;
+  padding: calc(.62rem * var(--app-scale)) calc(.74rem * var(--app-scale));
+  border: 1px solid color-mix(in srgb, var(--accent) 18%, rgba(255,255,255,.08));
+  border-radius: calc(14px * var(--app-scale));
+  background: rgba(255, 255, 255, .045);
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.42;
+}
+
+body[data-category-bar-style="glass-glider"] .category-bar {
+  --category-bar-style-name: glass-glider;
+}
+
+
+/* V0.3.34 — Paramètres > Thèmes : séparation thèmes complets / éléments individuels. */
+.theme-foundation-section {
+  gap: calc(.72rem * var(--app-scale));
+}
+
+.settings-theme-group-title {
+  margin: calc(.12rem * var(--app-scale)) 0 calc(-.16rem * var(--app-scale));
+  color: color-mix(in srgb, var(--accent) 72%, white 18%);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: .105em;
+  text-transform: uppercase;
+  text-shadow: 0 0 calc(16px * var(--app-scale)) color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+.settings-theme-individual-title {
+  margin-top: calc(.38rem * var(--app-scale));
+  padding-top: calc(.62rem * var(--app-scale));
+  border-top: 1px solid rgba(255,255,255,.075);
+}
+
+.settings-theme-complete-field {
+  border-color: color-mix(in srgb, var(--accent) 24%, rgba(255,255,255,.08)) !important;
+  background:
+    radial-gradient(circle at 0% 0%, color-mix(in srgb, var(--accent) 15%, transparent), transparent 58%),
+    linear-gradient(180deg, rgba(255,255,255,.056), rgba(255,255,255,.026)) !important;
+}
+
+/* V0.3.37 — Pack fonds écran jeux supplémentaires + options supprimées 09/11/14/16. */
+body[data-game-screen-background="lunar-hangar"] {
+  --game-screen-background:
+    linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px) 0 0 / 84px 84px,
+    radial-gradient(circle at 72% 18%, rgba(105,184,255,.22), transparent 34%),
+    linear-gradient(180deg, rgba(13,15,26,.96), rgba(5,6,12,.98));
+  --game-screen-background-overlay:
+    linear-gradient(180deg, rgba(255,255,255,.030), transparent 45%),
+    radial-gradient(circle at 28% 84%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 38%);
+}
+body[data-game-screen-background="lunar-hangar"] .content::before { animation: weegus-bg-slow-pan 28s linear infinite; }
+
+body[data-game-screen-background="plasma-rings"] {
+  --game-screen-background:
+    repeating-radial-gradient(circle at 50% 52%, rgba(117,95,255,.18) 0 2px, transparent 2px 34px),
+    radial-gradient(circle at 50% 54%, rgba(47,191,255,.18), transparent 42%),
+    radial-gradient(circle at 48% 48%, rgba(255,64,100,.12), transparent 58%),
+    #070810;
+  --game-screen-background-overlay: radial-gradient(circle at 50% 50%, transparent 34%, rgba(0,0,0,.38));
+}
+body[data-game-screen-background="plasma-rings"] .content::before { animation: weegus-bg-pulse-soft 8s ease-in-out infinite alternate; }
+
+body[data-game-screen-background="obsidian-rain"] {
+  --game-screen-background:
+    repeating-linear-gradient(100deg, rgba(255,255,255,.050) 0 1px, transparent 1px 12px),
+    linear-gradient(140deg, rgba(117,95,255,.14), transparent 36%, rgba(255,64,100,.10)),
+    #06070d;
+  --game-screen-background-overlay: radial-gradient(circle at 85% 10%, rgba(105,184,255,.14), transparent 36%);
+}
+body[data-game-screen-background="obsidian-rain"] .content::before { background-size: 220px 220px, auto, auto; animation: weegus-bg-rain-diagonal 16s linear infinite; }
+
+body[data-game-screen-background="quantum-drift"] {
+  --game-screen-background:
+    conic-gradient(from 120deg at 45% 55%, rgba(117,95,255,.25), rgba(47,191,255,.10), rgba(255,64,100,.16), rgba(117,95,255,.25)),
+    radial-gradient(circle at 20% 24%, rgba(255,255,255,.08), transparent 28%),
+    #080914;
+  --game-screen-background-overlay: radial-gradient(circle at 60% 70%, rgba(0,0,0,.28), transparent 44%);
+}
+body[data-game-screen-background="quantum-drift"] .content::before { animation: weegus-bg-drift 20s ease-in-out infinite alternate; }
+
+body[data-game-screen-background="ruby-nebula"] {
+  --game-screen-background:
+    radial-gradient(circle at 22% 72%, rgba(255,64,100,.24), transparent 34%),
+    radial-gradient(circle at 74% 24%, rgba(117,95,255,.18), transparent 42%),
+    linear-gradient(160deg, #0d0710, #070811 60%, #13080d);
+  --game-screen-background-overlay: radial-gradient(circle at 50% 50%, transparent 20%, rgba(0,0,0,.28));
+}
+body[data-game-screen-background="ruby-nebula"] .content::before { animation: weegus-bg-fog 18s ease-in-out infinite alternate; }
+
+body[data-game-screen-background="sapphire-void"] {
+  --game-screen-background:
+    radial-gradient(circle at 60% 38%, rgba(47,191,255,.22), transparent 34%),
+    radial-gradient(circle at 34% 68%, rgba(117,95,255,.16), transparent 44%),
+    linear-gradient(180deg, #040914, #03050c);
+  --game-screen-background-overlay:
+    linear-gradient(90deg, rgba(255,255,255,.024) 1px, transparent 1px) 0 0 / 72px 72px;
+}
+body[data-game-screen-background="sapphire-void"] .content::before { animation: weegus-bg-slow-pan 34s linear infinite; }
+
+body[data-game-screen-background="cyber-orbit"] {
+  --game-screen-background:
+    repeating-radial-gradient(circle at 80% 50%, rgba(105,184,255,.20) 0 1px, transparent 1px 28px),
+    linear-gradient(90deg, rgba(117,95,255,.12), transparent 40%, rgba(255,64,100,.10)),
+    #070711;
+  --game-screen-background-overlay: radial-gradient(circle at 80% 50%, rgba(117,95,255,.16), transparent 38%);
+}
+body[data-game-screen-background="cyber-orbit"] .content::before { animation: weegus-bg-orbit 22s linear infinite; }
+
+body[data-game-screen-background="aurora-circuit"] {
+  --game-screen-background:
+    linear-gradient(90deg, transparent 0 48%, rgba(117,95,255,.11) 49% 51%, transparent 52%) 0 0 / 70px 70px,
+    linear-gradient(0deg, transparent 0 48%, rgba(47,191,255,.10) 49% 51%, transparent 52%) 0 0 / 70px 70px,
+    radial-gradient(circle at 22% 30%, rgba(126,217,87,.10), transparent 34%),
+    #060812;
+  --game-screen-background-overlay: linear-gradient(130deg, rgba(117,95,255,.10), transparent 42%, rgba(47,191,255,.08));
+}
+body[data-game-screen-background="aurora-circuit"] .content::before { animation: weegus-bg-pulse-grid 9s ease-in-out infinite; }
+
+body[data-game-screen-background="glitch-embers"] {
+  --game-screen-background:
+    repeating-linear-gradient(0deg, rgba(255,255,255,.030) 0 1px, transparent 1px 5px),
+    radial-gradient(circle at 18% 86%, rgba(255,64,100,.20), transparent 30%),
+    radial-gradient(circle at 82% 18%, rgba(47,191,255,.14), transparent 34%),
+    #07070c;
+  --game-screen-background-overlay: linear-gradient(90deg, rgba(255,64,100,.040), transparent 48%, rgba(47,191,255,.040));
+}
+body[data-game-screen-background="glitch-embers"] .content::before { animation: weegus-bg-glitch-embers 12s steps(2, end) infinite; }
+
+body[data-game-screen-background="violet-depths"] {
+  --game-screen-background:
+    radial-gradient(circle at 50% 92%, rgba(117,95,255,.24), transparent 40%),
+    radial-gradient(circle at 50% 20%, rgba(47,191,255,.08), transparent 46%),
+    linear-gradient(180deg, #090914, #03030a 72%);
+  --game-screen-background-overlay: radial-gradient(circle at 50% 62%, transparent 24%, rgba(0,0,0,.36));
+}
+body[data-game-screen-background="violet-depths"] .content::before { animation: weegus-bg-pulse-soft 11s ease-in-out infinite alternate; }
+
+
+/* V0.4.99 — Fonds écran jeux : retrait du pack peu convaincant, 10 nouvelles variantes animées smooth sans barres ni quadrillage. */
+body[data-game-screen-background="velvet-aurora"] {
+  --game-screen-background:
+    radial-gradient(circle at 18% 24%, rgba(88, 199, 255, .18), transparent 26rem),
+    radial-gradient(circle at 82% 26%, rgba(164, 94, 255, .18), transparent 26rem),
+    radial-gradient(circle at 54% 82%, rgba(255, 88, 146, .12), transparent 30rem),
+    linear-gradient(155deg, rgba(6, 8, 16, .96), rgba(14, 10, 24, .88));
+  --game-screen-background-overlay:
+    radial-gradient(ellipse at 32% 36%, rgba(255,255,255,.04), transparent 42%),
+    linear-gradient(120deg, transparent 0 22%, rgba(126, 214, 255, .08) 40%, transparent 58%),
+    linear-gradient(70deg, transparent 0 38%, rgba(255, 106, 180, .07) 56%, transparent 72%);
+}
+body[data-game-screen-background="velvet-aurora"] .content::before { animation: weegus-bg-aurora-silk 18s ease-in-out infinite alternate; }
+
+body[data-game-screen-background="moon-mist"] {
+  --game-screen-background:
+    radial-gradient(circle at 22% 18%, rgba(205, 226, 255, .12), transparent 20rem),
+    radial-gradient(circle at 74% 70%, rgba(95, 130, 255, .12), transparent 24rem),
+    linear-gradient(160deg, rgba(8, 10, 18, .98), rgba(12, 16, 28, .90));
+  --game-screen-background-overlay:
+    radial-gradient(ellipse at 32% 56%, rgba(255,255,255,.05), transparent 32rem),
+    radial-gradient(ellipse at 68% 44%, rgba(120, 164, 255, .05), transparent 28rem);
+}
+body[data-game-screen-background="moon-mist"] .content::before { animation: weegus-bg-moon-mist 24s ease-in-out infinite alternate; }
+
+
+
+body[data-game-screen-background="astral-lagoon"] {
+  --game-screen-background:
+    radial-gradient(circle at 28% 72%, rgba(52, 195, 255, .16), transparent 26rem),
+    radial-gradient(circle at 76% 28%, rgba(96, 118, 255, .18), transparent 24rem),
+    radial-gradient(circle at 52% 20%, rgba(255, 255, 255, .04), transparent 18rem),
+    linear-gradient(170deg, rgba(4, 14, 22, .98), rgba(5, 9, 20, .92));
+  --game-screen-background-overlay:
+    radial-gradient(ellipse at 50% 88%, rgba(255,255,255,.04), transparent 38rem),
+    radial-gradient(ellipse at 46% 44%, rgba(82, 226, 255, .05), transparent 26rem);
+}
+body[data-game-screen-background="astral-lagoon"] .content::before { animation: weegus-bg-lagoon-breathe 15s ease-in-out infinite alternate; }
+
+
+body[data-game-screen-background="starlight-bloom"] {
+  --game-screen-background:
+    radial-gradient(circle at 24% 30%, rgba(255, 255, 255, .10), transparent 16rem),
+    radial-gradient(circle at 72% 36%, rgba(113, 203, 255, .18), transparent 24rem),
+    radial-gradient(circle at 52% 78%, rgba(169, 116, 255, .18), transparent 28rem),
+    linear-gradient(155deg, rgba(6, 7, 14, .98), rgba(11, 10, 22, .92));
+  --game-screen-background-overlay:
+    radial-gradient(circle at 28% 42%, rgba(255,255,255,.05), transparent 1px),
+    radial-gradient(circle at 64% 54%, rgba(255,255,255,.04), transparent 1px),
+    radial-gradient(circle at 78% 26%, rgba(164, 215, 255, .06), transparent 1px);
+  }
+body[data-game-screen-background="starlight-bloom"] .content::before {
+  background-size: 280px 180px, 340px 220px, 420px 260px;
+  animation: weegus-bg-starlight-bloom 22s linear infinite;
+}
+
+
+body[data-game-screen-background="polar-dream"] {
+  --game-screen-background:
+    radial-gradient(circle at 18% 24%, rgba(178, 244, 255, .12), transparent 18rem),
+    radial-gradient(circle at 74% 28%, rgba(96, 212, 255, .12), transparent 24rem),
+    radial-gradient(circle at 52% 78%, rgba(104, 120, 255, .12), transparent 26rem),
+    linear-gradient(160deg, rgba(6, 14, 18, .98), rgba(8, 11, 22, .92));
+  --game-screen-background-overlay:
+    radial-gradient(ellipse at 42% 48%, rgba(255,255,255,.04), transparent 30rem),
+    radial-gradient(ellipse at 66% 42%, rgba(176, 239, 255, .04), transparent 26rem);
+}
+body[data-game-screen-background="polar-dream"] .content::before { animation: weegus-bg-polar-dream 17s ease-in-out infinite alternate; }
+
+
+@keyframes weegus-bg-slow-pan {
+  from { background-position: 0 0, center, center; }
+  to { background-position: 160px 80px, center, center; }
+}
+@keyframes weegus-bg-pulse-soft {
+  from { opacity: .78; transform: scale(1); }
+  to { opacity: 1; transform: scale(1.035); }
+}
+@keyframes weegus-bg-rain-diagonal {
+  from { background-position: 0 0, center, center; }
+  to { background-position: 220px 440px, center, center; }
+}
+@keyframes weegus-bg-drift {
+  from { filter: hue-rotate(-8deg) saturate(1.02); transform: scale(1); }
+  to { filter: hue-rotate(10deg) saturate(1.12); transform: scale(1.045); }
+}
+@keyframes weegus-bg-orbit {
+  from { filter: hue-rotate(0deg); transform: rotate(0deg) scale(1.02); }
+  to { filter: hue-rotate(18deg); transform: rotate(1deg) scale(1.04); }
+}
+@keyframes weegus-bg-glitch-embers {
+  0%, 100% { transform: translate(0,0); filter: none; }
+  16% { transform: translate(1px,-1px); filter: hue-rotate(8deg); }
+  32% { transform: translate(-1px,1px); }
+  56% { transform: translate(0,0); filter: saturate(1.16); }
+}
+
+
+@keyframes weegus-bg-aurora-silk {
+  from { opacity: .72; transform: scale(1) translate3d(-1.5%, -1%, 0); filter: saturate(1); }
+  to { opacity: 1; transform: scale(1.04) translate3d(1.6%, 1.4%, 0); filter: saturate(1.12) hue-rotate(8deg); }
+}
+@keyframes weegus-bg-moon-mist {
+  from { opacity: .68; transform: scale(1) translate3d(-1%, 0, 0); }
+  to { opacity: .96; transform: scale(1.03) translate3d(1.4%, -1.2%, 0); filter: brightness(1.05); }
+}
+@keyframes weegus-bg-lagoon-breathe {
+  from { opacity: .72; transform: scale(1) translateY(0); }
+  to { opacity: 1; transform: scale(1.05) translateY(-1.6%); filter: saturate(1.08); }
+}
+@keyframes weegus-bg-starlight-bloom {
+  /* Transform + opacity uniquement : animation composée par le GPU, sans repeindre
+     tout le fond à chaque image (fluidité du défilement). */
+  0% { transform: translate3d(0, 0, 0); opacity: .54; }
+  50% { transform: translate3d(28px, 12px, 0); opacity: .88; }
+  100% { transform: translate3d(0, 0, 0); opacity: .64; }
+}
+@keyframes weegus-bg-polar-dream {
+  from { opacity: .72; transform: scale(1) translate3d(0, 0, 0); filter: hue-rotate(-6deg); }
+  to { opacity: 1; transform: scale(1.03) translate3d(1.1%, -1.2%, 0); filter: hue-rotate(6deg) brightness(1.06); }
+}

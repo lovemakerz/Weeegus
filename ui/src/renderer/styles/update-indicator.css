@@ -1,0 +1,141 @@
+/* V0.4.57 — signal premium de mise à jour sur le bouton À propos. */
+
+#topAboutButton.has-update {
+  --update-green: #71f36a;
+  --update-green-bright: #c6ff9c;
+  position: relative;
+  isolation: isolate;
+  overflow: visible !important;
+  border-color: color-mix(in srgb, var(--update-green) 72%, rgba(255,255,255,.18)) !important;
+  box-shadow:
+    0 0 0 1px rgba(113, 243, 106, .14),
+    0 0 15px rgba(76, 236, 91, .32),
+    0 8px 20px rgba(26, 116, 52, .22),
+    inset 0 1px 0 rgba(255,255,255,.16) !important;
+  animation: about-update-breathe 1.9s ease-in-out infinite;
+}
+
+#topAboutButton.has-update::before {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  z-index: 2;
+  padding: 2px;
+  border-radius: 13px;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg 218deg,
+    rgba(113, 243, 106, .12) 238deg,
+    var(--update-green) 265deg,
+    #ffffff 282deg,
+    var(--update-green-bright) 298deg,
+    rgba(113, 243, 106, .20) 320deg,
+    transparent 340deg 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  animation: about-update-orbit 1.55s linear infinite;
+  filter: drop-shadow(0 0 5px rgba(113, 243, 106, .72));
+}
+
+#topAboutButton.has-update::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  z-index: 4;
+  width: 9px;
+  height: 9px;
+  border: 2px solid rgba(11, 18, 14, .88);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #efffe8 0 17%, var(--update-green-bright) 28%, var(--update-green) 58%, #18b94a 100%);
+  box-shadow:
+    0 0 0 2px rgba(113, 243, 106, .18),
+    0 0 10px rgba(113, 243, 106, .92);
+  pointer-events: none;
+  animation: about-update-dot 1.2s ease-in-out infinite;
+}
+
+#topAboutButton.has-update .about-glyph {
+  position: relative;
+  z-index: 3;
+  color: #f7fff5;
+  text-shadow:
+    0 1px 2px rgba(0,0,0,.28),
+    0 0 8px rgba(113, 243, 106, .42);
+}
+
+#topAboutButton.has-update:hover,
+#topAboutButton.has-update:focus-visible {
+  border-color: rgba(166, 255, 143, .92) !important;
+  box-shadow:
+    0 0 0 1px rgba(148, 255, 130, .28),
+    0 0 24px rgba(76, 236, 91, .55),
+    0 10px 25px rgba(20, 128, 51, .30),
+    inset 0 1px 0 rgba(255,255,255,.22) !important;
+}
+
+#topAboutButton.has-update:hover::before,
+#topAboutButton.has-update:focus-visible::before {
+  animation-duration: .85s;
+  filter: drop-shadow(0 0 7px rgba(150, 255, 132, .88));
+}
+
+.toast.toast-update-available {
+  border-color: rgba(113, 243, 106, .68);
+  background:
+    radial-gradient(circle at 18% 0%, rgba(178, 255, 147, .16), transparent 48%),
+    rgba(10, 48, 22, .94);
+  color: #9dff82;
+  box-shadow:
+    0 0 0 1px rgba(113, 243, 106, .10),
+    0 0 26px rgba(76, 236, 91, .34),
+    inset 0 1px 0 rgba(255,255,255,.10);
+  text-shadow: 0 0 9px rgba(113, 243, 106, .28);
+}
+
+.toast.toast-update-available::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  margin-right: .48rem;
+  border-radius: 50%;
+  background: #86ff72;
+  box-shadow: 0 0 9px rgba(113, 243, 106, .90);
+  animation: about-update-dot 1.2s ease-in-out infinite;
+}
+
+@keyframes about-update-orbit {
+  to { transform: rotate(1turn); }
+}
+
+@keyframes about-update-breathe {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.12); }
+}
+
+@keyframes about-update-dot {
+  0%, 100% { transform: scale(.82); opacity: .72; }
+  50% { transform: scale(1.14); opacity: 1; }
+}
+
+body.reduce-motion #topAboutButton.has-update,
+body.reduce-motion #topAboutButton.has-update::before,
+body.reduce-motion #topAboutButton.has-update::after,
+body.reduce-motion .toast.toast-update-available::before {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #topAboutButton.has-update,
+  #topAboutButton.has-update::before,
+  #topAboutButton.has-update::after,
+  .toast.toast-update-available::before {
+    animation: none !important;
+  }
+}

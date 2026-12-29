@@ -1,0 +1,192 @@
+
+
+
+
+
+
+body[data-favorite-style="neon-heart"] .fav-button.on {
+  color: #fff;
+  background:
+    radial-gradient(circle at 35% 25%, rgba(255,255,255,.32), transparent 32%),
+    linear-gradient(135deg, #ff4b8a, color-mix(in srgb, var(--accent) 62%, #ff4b8a));
+  border-color: color-mix(in srgb, #ff8ab6 78%, white 12%);
+  box-shadow:
+    0 10px 26px color-mix(in srgb, #ff4b8a 48%, transparent),
+    0 0 18px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+
+
+
+
+
+
+body[data-favorite-style="clean-badge"] .fav-button.on {
+  color: color-mix(in srgb, var(--danger) 88%, white 12%);
+  background: rgba(12, 12, 18, .76);
+  border-color: color-mix(in srgb, var(--danger) 54%, rgba(255,255,255,.18));
+  box-shadow:
+    0 6px 18px rgba(0,0,0,.36),
+    inset 0 0 0 1px rgba(255,255,255,.04);
+}
+
+/* V0.4.78 — 20 styles favoris supplémentaires (cœurs + étoiles).
+   Les variantes “fav-star-*” réutilisent automatiquement l’étoile sur le bouton
+   favori, la catégorie Favoris et l’état vide correspondant. */
+
+body[data-favorite-style^="fav-"] {
+  --fav-primary: #ff4d6d;
+  --fav-secondary: #ff9e80;
+  --fav-tertiary: #ffd6e0;
+  --fav-aura-opacity: .86;
+  --fav-overlay-opacity: .66;
+  --fav-button-radius: 999px;
+  --fav-card-outline: color-mix(in srgb, var(--fav-primary) 56%, rgba(255,255,255,.18));
+  --fav-button-text: #fff;
+}
+
+body[data-favorite-style="fav-rose-glace"] {
+  --fav-primary: #ff7fb9; --fav-secondary: #ffb7d9; --fav-tertiary: #fff2fb; --fav-aura-opacity: .78; --fav-overlay-opacity: .58;
+}
+body[data-favorite-style="fav-sunset-heart"] {
+  --fav-primary: #ff7a45; --fav-secondary: #ffcb66; --fav-tertiary: #ffe8b2; --fav-aura-opacity: .84; --fav-overlay-opacity: .62;
+}
+body[data-favorite-style="fav-gold-luxe"] {
+  --fav-primary: #d9aa2b; --fav-secondary: #f7df7b; --fav-tertiary: #fff6d1; --fav-aura-opacity: .80; --fav-overlay-opacity: .56;
+}
+body[data-favorite-style="fav-emerald-orbit"] {
+  --fav-primary: #1fd68a; --fav-secondary: #7cf3bd; --fav-tertiary: #dafeed; --fav-aura-opacity: .84; --fav-overlay-opacity: .60;
+}
+body[data-favorite-style="fav-aqua-wave"] {
+  --fav-primary: #38c9ff; --fav-secondary: #90ecff; --fav-tertiary: #e0fbff; --fav-aura-opacity: .84; --fav-overlay-opacity: .60;
+}
+body[data-favorite-style="fav-cyan-neon"] {
+  --fav-primary: #00d8ff; --fav-secondary: #7ef4ff; --fav-tertiary: #e0feff; --fav-aura-opacity: .90; --fav-overlay-opacity: .70;
+}
+body[data-favorite-style="fav-sapphire-shield"] {
+  --fav-primary: #4f7dff; --fav-secondary: #93b4ff; --fav-tertiary: #e5eeff; --fav-aura-opacity: .82; --fav-overlay-opacity: .58;
+}
+body[data-favorite-style="fav-violet-dream"] {
+  --fav-primary: #8d63ff; --fav-secondary: #c79bff; --fav-tertiary: #f2e8ff; --fav-aura-opacity: .84; --fav-overlay-opacity: .62;
+}
+body[data-favorite-style="fav-plasma-burst"] {
+  --fav-primary: #ca54ff; --fav-secondary: #ff92f1; --fav-tertiary: #ffe0fb; --fav-aura-opacity: .90; --fav-overlay-opacity: .72;
+}
+body[data-favorite-style="fav-star-gold"] {
+  --fav-primary: #d8ae2b; --fav-secondary: #f6df77; --fav-tertiary: #fff8d8; --fav-aura-opacity: .84; --fav-overlay-opacity: .60; --fav-button-radius: 14px;
+}
+body[data-favorite-style="fav-star-neon"] {
+  --fav-primary: #50ffb8; --fav-secondary: #96ffe4; --fav-tertiary: #ecfff8; --fav-aura-opacity: .90; --fav-overlay-opacity: .72; --fav-button-radius: 14px;
+}
+body[data-favorite-style="fav-star-cosmic"] {
+  --fav-primary: #7e6dff; --fav-secondary: #f07fff; --fav-tertiary: #fde3ff; --fav-aura-opacity: .92; --fav-overlay-opacity: .70; --fav-button-radius: 14px;
+}
+body[data-favorite-style="fav-star-arcade"] {
+  --fav-primary: #33d6ff; --fav-secondary: #ff59b6; --fav-tertiary: #fff1a8; --fav-aura-opacity: .90; --fav-overlay-opacity: .74; --fav-button-radius: 12px;
+}
+body[data-favorite-style="fav-star-ruby"] {
+  --fav-primary: #ff4d6d; --fav-secondary: #ff8aa0; --fav-tertiary: #ffe5ec; --fav-aura-opacity: .90; --fav-overlay-opacity: .70; --fav-button-radius: 14px;
+}
+body[data-favorite-style="fav-star-sunset"] {
+  --fav-primary: #ff8b42; --fav-secondary: #ffd166; --fav-tertiary: #fff0c7; --fav-aura-opacity: .88; --fav-overlay-opacity: .68; --fav-button-radius: 14px;
+}
+body[data-favorite-style="fav-star-lime"] {
+  --fav-primary: #93e93a; --fav-secondary: #d8ff74; --fav-tertiary: #f4ffd8; --fav-aura-opacity: .86; --fav-overlay-opacity: .64; --fav-button-radius: 14px;
+}
+body[data-favorite-style="fav-star-aqua"] {
+  --fav-primary: #33d7ff; --fav-secondary: #8ff2ff; --fav-tertiary: #e3fdff; --fav-aura-opacity: .90; --fav-overlay-opacity: .70; --fav-button-radius: 14px;
+}
+body[data-favorite-style="fav-star-sapphire"] {
+  --fav-primary: #4b78ff; --fav-secondary: #97b5ff; --fav-tertiary: #ebf1ff; --fav-aura-opacity: .88; --fav-overlay-opacity: .66; --fav-button-radius: 14px;
+}
+body[data-favorite-style="fav-star-amethyst"] {
+  --fav-primary: #9a63ff; --fav-secondary: #cda6ff; --fav-tertiary: #f4eaff; --fav-aura-opacity: .90; --fav-overlay-opacity: .70; --fav-button-radius: 14px;
+}
+body[data-favorite-style="fav-star-rose"] {
+  --fav-primary: #ff63b6; --fav-secondary: #ffaad9; --fav-tertiary: #ffe8f4; --fav-aura-opacity: .90; --fav-overlay-opacity: .70; --fav-button-radius: 14px;
+}
+body[data-favorite-style="fav-star-whitefire"] {
+  --fav-primary: #f4f7ff; --fav-secondary: #cfe6ff; --fav-tertiary: #ffffff; --fav-aura-opacity: .82; --fav-overlay-opacity: .56; --fav-button-radius: 14px; --fav-button-text: #1b2333;
+}
+
+
+
+
+
+
+
+body[data-favorite-style^="fav-"] .fav-button.on {
+  color: var(--fav-button-text);
+  border-color: color-mix(in srgb, var(--fav-tertiary) 74%, white 8%);
+  border-radius: var(--fav-button-radius);
+  background:
+    radial-gradient(circle at 34% 24%, rgba(255,255,255,.34), transparent 30%),
+    linear-gradient(135deg, var(--fav-primary), color-mix(in srgb, var(--fav-secondary) 72%, var(--fav-primary)) 60%, var(--fav-tertiary));
+  box-shadow:
+    0 10px 24px color-mix(in srgb, var(--fav-primary) 36%, transparent),
+    0 0 18px color-mix(in srgb, var(--fav-secondary) 20%, transparent);
+}
+
+
+body[data-favorite-style="fav-star-arcade"] .fav-button.on {
+  background:
+    radial-gradient(circle at 34% 24%, rgba(255,255,255,.32), transparent 30%),
+    linear-gradient(135deg, var(--fav-primary), var(--fav-secondary) 58%, var(--fav-tertiary));
+}
+
+/* V0.4.85 — cohérence chromatique de la catégorie Favoris pour tous les styles personnalisés, cœur et étoile. */
+body[data-favorite-style^="fav-"] .category-pill[data-category-id="favorites"],
+body[data-favorite-style^="fav-"] .category-segment-group .category-pill[data-category-id="favorites"] {
+  color: color-mix(in srgb, var(--fav-primary) 72%, white 28%) !important;
+  border-color: color-mix(in srgb, var(--fav-primary) 52%, rgba(255,255,255,.12)) !important;
+  background:
+    radial-gradient(circle at 30% 20%, color-mix(in srgb, var(--fav-tertiary) 22%, transparent), transparent 34%),
+    linear-gradient(135deg,
+      color-mix(in srgb, var(--fav-primary) 20%, transparent),
+      color-mix(in srgb, var(--fav-secondary) 12%, transparent) 56%,
+      rgba(255,255,255,.05)) !important;
+  box-shadow:
+    0 10px 24px color-mix(in srgb, var(--fav-primary) 18%, transparent),
+    inset 0 1px 0 rgba(255,255,255,.10) !important;
+}
+
+body[data-favorite-style^="fav-"] .category-pill[data-category-id="favorites"]::before,
+body[data-favorite-style^="fav-"] .category-segment-group .category-pill[data-category-id="favorites"]::before {
+  opacity: .82 !important;
+  background: linear-gradient(135deg,
+    color-mix(in srgb, var(--fav-primary) 56%, transparent),
+    color-mix(in srgb, var(--fav-secondary) 28%, transparent) 58%,
+    transparent 100%) !important;
+}
+
+body[data-favorite-style^="fav-"] .category-pill[data-category-id="favorites"] strong,
+body[data-favorite-style^="fav-"] .category-segment-group .category-pill[data-category-id="favorites"] strong {
+  color: color-mix(in srgb, var(--fav-primary) 76%, white 24%) !important;
+  text-shadow: 0 0 .72em color-mix(in srgb, var(--fav-primary) 28%, transparent);
+}
+
+body[data-favorite-style^="fav-"] .category-pill[data-category-id="favorites"]:hover,
+body[data-favorite-style^="fav-"] .category-pill[data-category-id="favorites"].active,
+body[data-favorite-style^="fav-"] .category-segment-group .category-pill[data-category-id="favorites"]:hover,
+body[data-favorite-style^="fav-"] .category-segment-group .category-pill[data-category-id="favorites"].active {
+  color: var(--fav-button-text, #fff) !important;
+  border-color: color-mix(in srgb, var(--fav-tertiary) 64%, white 8%) !important;
+  background:
+    radial-gradient(circle at 34% 22%, rgba(255,255,255,.24), transparent 28%),
+    linear-gradient(135deg,
+      color-mix(in srgb, var(--fav-primary) 82%, transparent),
+      color-mix(in srgb, var(--fav-secondary) 70%, var(--fav-primary)) 60%,
+      color-mix(in srgb, var(--fav-tertiary) 64%, transparent)) !important;
+  box-shadow:
+    0 12px 30px color-mix(in srgb, var(--fav-primary) 28%, transparent),
+    0 0 18px color-mix(in srgb, var(--fav-secondary) 18%, transparent),
+    inset 0 1px 0 rgba(255,255,255,.16) !important;
+}
+
+body[data-favorite-style^="fav-"] .category-pill[data-category-id="favorites"]:hover strong,
+body[data-favorite-style^="fav-"] .category-pill[data-category-id="favorites"].active strong,
+body[data-favorite-style^="fav-"] .category-segment-group .category-pill[data-category-id="favorites"]:hover strong,
+body[data-favorite-style^="fav-"] .category-segment-group .category-pill[data-category-id="favorites"].active strong {
+  color: var(--fav-button-text, #fff) !important;
+  text-shadow: 0 0 .82em color-mix(in srgb, var(--fav-tertiary) 18%, transparent);
+}

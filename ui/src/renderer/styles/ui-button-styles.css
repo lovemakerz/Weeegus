@@ -1,0 +1,213 @@
+/* V0.2.119 — Styles Boutons UI.
+   Chargé après scaling.css pour être la dernière couche visuelle des boutons d'interface.
+   Le réglage est piloté par body/html[data-ui-button-style] et reste purement apparence. */
+
+:root {
+  --ui-button-style-radius: 999px;
+  --ui-button-style-bg: rgba(255,255,255,.052);
+  --ui-button-style-border: var(--border);
+  --ui-button-style-shadow: inset 0 1px 0 rgba(255,255,255,.055);
+  --ui-button-style-hover-bg: rgba(255,255,255,.088);
+  --ui-button-style-hover-border: color-mix(in srgb, var(--accent) 44%, var(--border));
+}
+
+:where(
+  body[data-ui-button-style="soft-bubbles"],
+  body[data-ui-button-style="clean-outline"],
+  html[data-ui-button-style="soft-bubbles"] body,
+  html[data-ui-button-style="clean-outline"] body
+) :is(
+  .topbar-round-button,
+  .integrated-controls .window-control,
+  .round-action.add-action,
+  .primary-button,
+  .ghost-button,
+  .icon-button,
+  .settings-nav-button,
+  .settings-color-reset,
+  .settings-save-button,
+  .settings-cancel-button,
+  .scale-reset,
+  .dev-reset
+) {
+  transition:
+    transform .18s var(--ease),
+    color .18s var(--ease),
+    background .18s var(--ease),
+    border-color .18s var(--ease),
+    box-shadow .18s var(--ease),
+    filter .18s var(--ease) !important;
+}
+
+/* Soft bubbles : volontairement visible, rond, premium et accentué. */
+:where(body[data-ui-button-style="soft-bubbles"], html[data-ui-button-style="soft-bubbles"] body) :is(
+  .topbar-round-button,
+  .integrated-controls .window-control,
+  .round-action.add-action,
+  .primary-button,
+  .ghost-button,
+  .icon-button,
+  .settings-nav-button,
+  .settings-color-reset,
+  .settings-save-button,
+  .settings-cancel-button,
+  .scale-reset,
+  .dev-reset
+) {
+  border-radius: 999px !important;
+  color: color-mix(in srgb, var(--text) 92%, white 8%) !important;
+  border-color: color-mix(in srgb, var(--accent) 26%, rgba(255,255,255,.16)) !important;
+  background:
+    radial-gradient(circle at 28% 16%, rgba(255,255,255,.22), transparent 48%),
+    radial-gradient(circle at 74% 92%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 62%),
+    rgba(255,255,255,.072) !important;
+  box-shadow:
+    0 calc(9px * var(--app-scale)) calc(22px * var(--app-scale)) rgba(0,0,0,.20),
+    0 0 calc(18px * var(--app-scale)) color-mix(in srgb, var(--accent) 13%, transparent),
+    inset 0 1px 0 rgba(255,255,255,.16) !important;
+}
+
+:where(body[data-ui-button-style="soft-bubbles"], html[data-ui-button-style="soft-bubbles"] body) :is(
+  .topbar-round-button:hover,
+  .integrated-controls .window-control:hover,
+  .round-action.add-action:hover,
+  .primary-button:hover,
+  .ghost-button:hover,
+  .icon-button:hover,
+  .settings-nav-button:hover,
+  .settings-color-reset:hover,
+  .settings-save-button:hover,
+  .settings-cancel-button:hover,
+  .scale-reset:hover,
+  .dev-reset:hover
+) {
+  transform: translateY(calc(-1px * var(--app-scale))) scale(1.018) !important;
+  color: #fff !important;
+  border-color: color-mix(in srgb, var(--accent) 50%, rgba(255,255,255,.20)) !important;
+  background:
+    radial-gradient(circle at 28% 16%, rgba(255,255,255,.30), transparent 50%),
+    linear-gradient(135deg,
+      color-mix(in srgb, var(--accent) 26%, rgba(255,255,255,.080)),
+      color-mix(in srgb, var(--accent-2) 24%, rgba(255,255,255,.050))
+    ) !important;
+  box-shadow:
+    0 calc(13px * var(--app-scale)) calc(30px * var(--app-scale)) rgba(0,0,0,.24),
+    0 0 calc(28px * var(--app-scale)) color-mix(in srgb, var(--accent) 24%, transparent),
+    inset 0 1px 0 rgba(255,255,255,.22) !important;
+}
+
+:where(body[data-ui-button-style="soft-bubbles"], html[data-ui-button-style="soft-bubbles"] body) :is(
+  .topbar-round-button.about-top-button,
+  .topbar-round-button.settings-top-button,
+  .round-action.add-action,
+  .primary-button,
+  .settings-save-button
+) {
+  border-color: color-mix(in srgb, var(--accent) 46%, rgba(255,255,255,.22)) !important;
+  background:
+    radial-gradient(circle at 30% 17%, rgba(255,255,255,.28), transparent 49%),
+    linear-gradient(135deg,
+      color-mix(in srgb, var(--accent) 76%, white 8%),
+      color-mix(in srgb, var(--accent-2) 74%, black 2%)
+    ) !important;
+  box-shadow:
+    0 calc(11px * var(--app-scale)) calc(27px * var(--app-scale)) color-mix(in srgb, var(--accent) 26%, rgba(0,0,0,.16)),
+    inset 0 1px 0 rgba(255,255,255,.23) !important;
+}
+
+:where(body[data-ui-button-style="soft-bubbles"], html[data-ui-button-style="soft-bubbles"] body) .topbar-round-button.about-top-button {
+  border-color: rgba(96,190,255,.42) !important;
+  background:
+    radial-gradient(circle at 30% 17%, rgba(255,255,255,.30), transparent 49%),
+    linear-gradient(135deg, rgba(67,168,255,.88), rgba(45,102,225,.76)) !important;
+}
+
+:where(body[data-ui-button-style="soft-bubbles"], html[data-ui-button-style="soft-bubbles"] body) .integrated-controls .window-control.close:hover {
+  background:
+    radial-gradient(circle at 30% 17%, rgba(255,255,255,.25), transparent 50%),
+    rgba(222,54,76,.92) !important;
+  border-color: rgba(255,112,132,.55) !important;
+}
+
+:where(body[data-ui-button-style="soft-bubbles"], html[data-ui-button-style="soft-bubbles"] body) .settings-nav-button.active {
+  border-color: color-mix(in srgb, var(--accent) 58%, rgba(255,255,255,.20)) !important;
+  background:
+    radial-gradient(circle at 24% 16%, rgba(255,255,255,.20), transparent 48%),
+    color-mix(in srgb, var(--accent) 24%, rgba(255,255,255,.060)) !important;
+}
+
+/* Clean outline : contraste net, plus plat, angles modérés, glow minimal. */
+:where(body[data-ui-button-style="clean-outline"], html[data-ui-button-style="clean-outline"] body) :is(
+  .topbar-round-button,
+  .integrated-controls .window-control,
+  .round-action.add-action,
+  .primary-button,
+  .ghost-button,
+  .icon-button,
+  .settings-nav-button,
+  .settings-color-reset,
+  .settings-save-button,
+  .settings-cancel-button,
+  .scale-reset,
+  .dev-reset
+) {
+  border-radius: calc(7px * var(--app-scale)) !important;
+  color: color-mix(in srgb, var(--text) 82%, var(--muted)) !important;
+  border-color: rgba(255,255,255,.13) !important;
+  background: rgba(255,255,255,.018) !important;
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--accent) 16%, transparent) !important;
+  filter: none !important;
+}
+
+:where(body[data-ui-button-style="clean-outline"], html[data-ui-button-style="clean-outline"] body) :is(
+  .topbar-round-button:hover,
+  .integrated-controls .window-control:hover,
+  .round-action.add-action:hover,
+  .primary-button:hover,
+  .ghost-button:hover,
+  .icon-button:hover,
+  .settings-nav-button:hover,
+  .settings-color-reset:hover,
+  .settings-save-button:hover,
+  .settings-cancel-button:hover,
+  .scale-reset:hover,
+  .dev-reset:hover
+) {
+  transform: none !important;
+  color: #fff !important;
+  border-color: color-mix(in srgb, var(--accent) 52%, rgba(255,255,255,.18)) !important;
+  background: color-mix(in srgb, var(--accent) 7%, rgba(255,255,255,.022)) !important;
+  box-shadow:
+    inset 0 -1px 0 color-mix(in srgb, var(--accent) 34%, transparent),
+    0 calc(7px * var(--app-scale)) calc(18px * var(--app-scale)) rgba(0,0,0,.12) !important;
+}
+
+:where(body[data-ui-button-style="clean-outline"], html[data-ui-button-style="clean-outline"] body) :is(
+  .topbar-round-button.about-top-button,
+  .topbar-round-button.settings-top-button,
+  .round-action.add-action,
+  .primary-button,
+  .settings-save-button
+) {
+  border-color: color-mix(in srgb, var(--accent) 40%, rgba(255,255,255,.14)) !important;
+  background: rgba(255,255,255,.020) !important;
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--accent) 28%, transparent) !important;
+}
+
+:where(body[data-ui-button-style="clean-outline"], html[data-ui-button-style="clean-outline"] body) .topbar-round-button.about-top-button {
+  border-color: rgba(96,190,255,.34) !important;
+  box-shadow: inset 0 -1px 0 rgba(96,190,255,.20) !important;
+}
+
+:where(body[data-ui-button-style="clean-outline"], html[data-ui-button-style="clean-outline"] body) .integrated-controls .window-control.close:hover {
+  color: #fff !important;
+  background: rgba(222,54,76,.86) !important;
+  border-color: rgba(255,112,132,.46) !important;
+  box-shadow: none !important;
+}
+
+:where(body[data-ui-button-style="clean-outline"], html[data-ui-button-style="clean-outline"] body) .settings-nav-button.active {
+  color: #fff !important;
+  border-color: color-mix(in srgb, var(--accent) 52%, rgba(255,255,255,.18)) !important;
+  background: color-mix(in srgb, var(--accent) 10%, rgba(255,255,255,.018)) !important;
+}

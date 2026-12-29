@@ -1,0 +1,90 @@
+/* V0.4.234 — aide ponctuelle du zoom des cartes. Elle reste au-dessus des
+   écrans de bibliothèque et de launchers jusqu'au premier Ctrl + molette,
+   puis son état est mémorisé localement et elle ne revient plus. */
+.game-scale-hint {
+  position: fixed;
+  top: calc(var(--topbar-height, 52px) + clamp(16px, 2.4vh, 34px));
+  left: 50%;
+  z-index: 75;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  min-width: min(360px, calc(100vw - 32px));
+  padding: 10px 18px 11px;
+  box-sizing: border-box;
+  border: 1px solid color-mix(in srgb, var(--accent, #6c63ff) 52%, rgba(255,255,255,.18));
+  border-radius: 18px;
+  color: #fff;
+  background:
+    radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--accent, #6c63ff) 24%, transparent), transparent 70%),
+    linear-gradient(145deg, rgba(18,16,29,.86), rgba(8,8,14,.80));
+  box-shadow:
+    0 14px 34px rgba(0,0,0,.34),
+    0 0 18px color-mix(in srgb, var(--accent, #6c63ff) 34%, transparent),
+    0 0 42px color-mix(in srgb, var(--accent-2, #8a2be2) 22%, transparent),
+    inset 0 1px rgba(255,255,255,.08);
+  backdrop-filter: blur(12px);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -8px) scale(.985);
+  transition: opacity .22s ease, transform .22s ease;
+}
+
+.game-scale-hint[hidden] { display: none !important; }
+
+.game-scale-hint.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+  animation: game-scale-hint-float 2.4s ease-in-out infinite;
+}
+
+.game-scale-hint strong {
+  color: #fff;
+  font-size: clamp(15px, 1.35vw, 21px);
+  font-weight: 700;
+  letter-spacing: .11em;
+  text-transform: uppercase;
+  text-shadow:
+    0 0 7px rgba(255,255,255,.48),
+    0 0 16px color-mix(in srgb, var(--accent, #6c63ff) 78%, transparent),
+    0 0 30px color-mix(in srgb, var(--accent-2, #8a2be2) 44%, transparent);
+}
+
+.game-scale-hint span {
+  color: rgba(249,247,255,.94);
+  font-size: clamp(12px, 1.08vw, 17px);
+  font-weight: 700;
+  letter-spacing: .012em;
+  text-align: center;
+  text-shadow:
+    0 1px 3px rgba(0,0,0,.92),
+    0 0 9px rgba(0,0,0,.94),
+    0 0 15px color-mix(in srgb, var(--accent, #6c63ff) 52%, transparent);
+}
+
+@keyframes game-scale-hint-float {
+  0%, 100% { transform: translate(-50%, 0) scale(1); }
+  50% { transform: translate(-50%, 3px) scale(1.006); }
+}
+
+body.search-view-active .game-scale-hint,
+body.home-view-active .game-scale-hint,
+body.radio-view-active .game-scale-hint,
+body.settings-live-preview .game-scale-hint {
+  opacity: 0;
+  visibility: hidden;
+}
+
+body.reduce-motion .game-scale-hint.is-visible { animation: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .game-scale-hint.is-visible { animation: none !important; }
+}
+
+@media (max-width: 640px) {
+  .game-scale-hint {
+    top: calc(var(--topbar-height, 52px) + 10px);
+    min-width: min(310px, calc(100vw - 20px));
+    padding: 8px 13px 9px;
+  }
+}
