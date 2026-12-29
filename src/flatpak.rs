@@ -154,6 +154,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(unix)]
     fn host_tool_outside_flatpak_uses_which() {
         if is_flatpak() {
             return;
