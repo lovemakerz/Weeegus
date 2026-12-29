@@ -87,7 +87,7 @@ l'utilisateur : « secondaire, plus tard »).
 
 ### Lancement Linux (parité Faugus — testé unitairement + smoke natif)
 - Moteurs : Auto, UMU-Launcher (`umu-run`), Proton direct (`python3 <proton>/proton run`), Wine, Linux natif,
-  Steam. Détection des builds Proton (Steam utilisateur/Flatpak/système, `steamapps/common`, Heroic, Lutris,
+  Steam. Détection des builds Proton (Steam utilisateur/système, `steamapps/common`, Heroic, Lutris,
   `/usr/share/steam/compatibilitytools.d`), dédoublonnage, choix par jeu.
 - Préfixe par jeu (`<données>/prefixes/<id>`) ou personnalisé, `WINEPREFIX`/`STEAM_COMPAT_DATA_PATH`.
 - Variables `GAMEID`, `PROTONPATH`, `PROTON_PREFER_SDL`, `PROTON_ENABLE_WAYLAND`, `PROTON_USE_WOW64`,

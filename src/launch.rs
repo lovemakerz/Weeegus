@@ -275,7 +275,8 @@ pub fn detect_wines() -> Vec<(String, String)> {
     let mut out: Vec<(String, String)> = Vec::new();
     let mut seen: Vec<String> = Vec::new();
     for name in ["wine", "wine64", "wine-stable", "wine-cachyos"] {
-        if let Some(s) = crate::flatpak::host_tool(name) {
+        if let Ok(p) = which::which(name) {
+            let s = p.to_string_lossy().to_string();
             if !seen.contains(&s) {
                 seen.push(s.clone());
                 out.push((name.to_string(), s));
@@ -346,15 +347,20 @@ fn find_wine(selector: &str) -> Option<String> {
         if p.is_file() {
             return Some(sel);
         }
-        return crate::flatpak::host_tool(&sel);
+        if let Ok(found) = which::which(&sel) {
+            return Some(found.to_string_lossy().to_string());
+        }
+        return None;
     }
-    crate::flatpak::host_tool("wine")
-        .or_else(|| crate::flatpak::host_tool("wine64"))
+    which::which("wine")
+        .or_else(|_| which::which("wine64"))
+        .ok()
+        .map(|p| p.to_string_lossy().to_string())
         .or_else(|| detect_wines().into_iter().next().map(|(_, p)| p))
 }
 
 pub fn has_umu() -> bool {
-    crate::flatpak::host_tool("umu-run").is_some() || Path::new("/usr/bin/umu-run").exists()
+    which::which("umu-run").is_ok() || Path::new("/usr/bin/umu-run").exists()
 }
 
 // ---------------------------------------------------------------------------
@@ -470,33 +476,15 @@ fn lsfg_standard_layer_dirs() -> Vec<PathBuf> {
 }
 
 /// Couches privées (ex. runtime `mpv-lsfg` ou autre dossier utilisateur contenant `implicit/`).
-fn lsfg_host_data_homes() -> Vec<PathBuf> {
-    let mut homes: Vec<PathBuf> = Vec::new();
-    if let Some(data_home) = std::env::var_os("XDG_DATA_HOME")
+fn lsfg_private_layer_dirs() -> Vec<PathBuf> {
+    let data_home = std::env::var_os("XDG_DATA_HOME")
         .filter(|v| !v.is_empty())
         .map(PathBuf::from)
         .filter(|p| p.is_absolute())
-    {
-        homes.push(data_home);
-    } else if let Some(home) = dirs::home_dir() {
-        homes.push(home.join(".local").join("share"));
-    }
-    // Dans un Flatpak, XDG_DATA_HOME pointe vers ~/.var/app/<id>/data : les couches LSFG-VK
-    // installées côté hôte restent dans ~/.local/share (accessible via --filesystem=home).
-    if crate::flatpak::is_flatpak() {
-        if let Some(home) = dirs::home_dir() {
-            let host = home.join(".local").join("share");
-            if !homes.contains(&host) {
-                homes.push(host);
-            }
-        }
-    }
-    homes
-}
-
-fn lsfg_private_dirs_in(data_home: &Path) -> Vec<PathBuf> {
+        .or_else(|| dirs::home_dir().map(|h| h.join(".local").join("share")));
+    let Some(data_home) = data_home else { return Vec::new(); };
     let mut dirs = vec![data_home.join("mpv-lsfg").join("runtime-current").join("implicit")];
-    if let Ok(rd) = std::fs::read_dir(data_home) {
+    if let Ok(rd) = std::fs::read_dir(&data_home) {
         let mut children: Vec<PathBuf> = rd.flatten().map(|e| e.path()).filter(|p| p.is_dir()).collect();
         children.sort();
         for child in children {
@@ -516,15 +504,6 @@ fn lsfg_private_dirs_in(data_home: &Path) -> Vec<PathBuf> {
                 }
             }
         }
-    }
-    dirs
-}
-
-/// Couches privées (ex. runtime `mpv-lsfg` ou autre dossier utilisateur contenant `implicit/`).
-fn lsfg_private_layer_dirs() -> Vec<PathBuf> {
-    let mut dirs: Vec<PathBuf> = Vec::new();
-    for data_home in lsfg_host_data_homes() {
-        dirs.extend(lsfg_private_dirs_in(&data_home));
     }
     let mut unique: Vec<PathBuf> = Vec::new();
     for dir in dirs {
@@ -641,7 +620,7 @@ pub fn linux_environment_info(paths: &StoragePaths) -> Value {
     let protons = detect_protons();
     let wines = detect_wines();
     let selected_default = protons.first().cloned();
-    let umu = crate::flatpak::host_tool("umu-run");
+    let umu = which::which("umu-run").ok().map(|p| p.to_string_lossy().to_string());
     let lossless_dll = detect_lossless_dll();
     let lossless_layer = detect_lsfg_layer();
     let lossless_dll_path = lossless_dll.as_ref().map(|p| p.to_string_lossy().to_string()).unwrap_or_default();
@@ -656,11 +635,11 @@ pub fn linux_environment_info(paths: &StoragePaths) -> Value {
         "wines": wines.iter().map(|(n, p)| json!({ "name": n, "path": p })).collect::<Vec<_>>(),
         "umuRun": umu,
         "umuAvailable": umu.is_some(),
-        "mangohud": crate::flatpak::host_tool("mangohud"),
-        "gamemoderun": crate::flatpak::host_tool("gamemoderun"),
-        "systemdInhibit": crate::flatpak::host_tool("systemd-inhibit"),
-        "winetricks": crate::flatpak::host_tool("winetricks"),
-        "protontricks": crate::flatpak::host_tool("protontricks"),
+        "mangohud": which::which("mangohud").ok().map(|p| p.to_string_lossy().to_string()),
+        "gamemoderun": which::which("gamemoderun").ok().map(|p| p.to_string_lossy().to_string()),
+        "systemdInhibit": which::which("systemd-inhibit").ok().map(|p| p.to_string_lossy().to_string()),
+        "winetricks": which::which("winetricks").ok().map(|p| p.to_string_lossy().to_string()),
+        "protontricks": which::which("protontricks").ok().map(|p| p.to_string_lossy().to_string()),
         "steamRoot": steam_root_for_proton().map(|p| p.to_string_lossy().to_string()),
         "prefixBase": paths.prefixes_dir.to_string_lossy(),
         "gpus": detect_gpus(),
@@ -879,21 +858,21 @@ pub fn build_linux_spec(paths: &StoragePaths, game: &Value, game_id: &str) -> Re
     // Wrappers système
     let mut final_wrappers: Vec<String> = Vec::new();
     if get_bool(&profile, "noSleep") {
-        if let Some(inhibit) = crate::flatpak::host_tool("systemd-inhibit") {
-            final_wrappers.push(inhibit);
+        if let Ok(inhibit) = which::which("systemd-inhibit") {
+            final_wrappers.push(inhibit.to_string_lossy().to_string());
             final_wrappers.push("--what=sleep:idle".into());
             final_wrappers.push("--why=Weeegus Launcher — jeu en cours".into());
             final_wrappers.push("--".into());
         }
     }
     if get_bool(&profile, "gamemode") {
-        if let Some(gm) = crate::flatpak::host_tool("gamemoderun") {
-            final_wrappers.push(gm);
+        if let Ok(gm) = which::which("gamemoderun") {
+            final_wrappers.push(gm.to_string_lossy().to_string());
         }
     }
     if get_bool(&profile, "mangohud") {
-        if let Some(mh) = crate::flatpak::host_tool("mangohud") {
-            final_wrappers.push(mh);
+        if let Ok(mh) = which::which("mangohud") {
+            final_wrappers.push(mh.to_string_lossy().to_string());
         } else {
             env.insert("MANGOHUD".into(), "1".into());
         }
@@ -904,7 +883,7 @@ pub fn build_linux_spec(paths: &StoragePaths, game: &Value, game_id: &str) -> Re
     match launch_type.as_str() {
         "steam-url" => {
             // steam://rungameid/... : ouvrir via Steam (ou xdg-open)
-            let steam = crate::flatpak::host_tool("steam");
+            let steam = which::which("steam").ok().map(|p| p.to_string_lossy().to_string());
             if let Some(steam) = steam {
                 spec.program = steam;
                 spec.args = vec![target.clone()];
@@ -983,7 +962,7 @@ pub fn build_linux_spec(paths: &StoragePaths, game: &Value, game_id: &str) -> Re
             }
             let prefix = resolve_prefix(paths, &profile, game_id);
             let protons = detect_protons();
-            let umu_bin = crate::flatpak::host_tool("umu-run");
+            let umu_bin = which::which("umu-run").ok().map(|p| p.to_string_lossy().to_string());
 
             let mut effective_runner = runner.clone();
             if effective_runner == "native" {
@@ -1043,8 +1022,8 @@ pub fn build_linux_spec(paths: &StoragePaths, game: &Value, game_id: &str) -> Re
                     }
                     let proton_script = Path::new(&proton.path).join("proton");
                     if proton_script.is_file() {
-                        if let Some(py) = crate::flatpak::host_tool("python3") {
-                            spec.program = py;
+                        if let Some(py) = which::which("python3").ok() {
+                            spec.program = py.to_string_lossy().to_string();
                             spec.args = vec![proton_script.to_string_lossy().to_string(), "run".into(), target.clone()];
                         } else {
                             spec.program = proton_script.to_string_lossy().to_string();
@@ -1238,28 +1217,7 @@ pub fn spawn_spec(spec: LaunchSpec, paths: &StoragePaths, game_id: &str) -> Resu
 
     // Commande externe : URL, protocole, raccourci → ouverture système (xdg-open / ShellExecute)
     if matches!(spec.mode, "external-url" | "shell-open-path" | "steam-url") {
-        let target = if spec.mode == "steam-url" && spec.resolved_target.contains("://") {
-            spec.resolved_target.clone()
-        } else if !spec.resolved_target.is_empty() {
-            spec.resolved_target.clone()
-        } else {
-            spec.args.first().cloned().unwrap_or_default()
-        };
         let program_ok = spec.mode == "steam-url" && !spec.program.contains("://") && Path::new(&spec.program).exists();
-        if crate::flatpak::is_flatpak() {
-            // Dans le sandbox : Steam, URL et protocoles sont ouverts sur l'hôte.
-            let mut c = if spec.mode == "steam-url" && !spec.program.contains("://") {
-                crate::flatpak::host_command(&spec.program, &spec.args, &spec.env, &spec.env_remove, None)
-            } else {
-                let mut cmd = std::process::Command::new("flatpak-spawn");
-                cmd.args(["--host", "xdg-open", &target]);
-                cmd
-            };
-            scrub_child_environment(&mut c);
-            c.stdin(std::process::Stdio::null()).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null());
-            c.spawn().map_err(|e| format!("Lancement impossible : {}", e))?;
-            return Ok((0, None, description));
-        }
         if program_ok {
             let mut c = std::process::Command::new(&spec.program);
             scrub_child_environment(&mut c);
@@ -1271,31 +1229,30 @@ pub fn spawn_spec(spec: LaunchSpec, paths: &StoragePaths, game_id: &str) -> Resu
             }
             c.spawn().map_err(|e| format!("Lancement impossible : {}", e))?;
         } else {
+            let target = if spec.mode == "steam-url" && spec.resolved_target.contains("://") {
+                spec.resolved_target.clone()
+            } else if !spec.resolved_target.is_empty() {
+                spec.resolved_target.clone()
+            } else {
+                spec.args.first().cloned().unwrap_or_default()
+            };
             open::that_detached(&target).map_err(|e| format!("Ouverture impossible : {}", e))?;
         }
         return Ok((0, None, description));
     }
 
-    let mut cmd;
-    if crate::flatpak::is_flatpak() {
-        // Les jeux et outils (UMU, Proton, Wine, wrappers) tournent sur l'hôte, pas dans le sandbox.
-        let host_cwd = spec.cwd.clone().filter(|dir| Path::new(dir).is_dir());
-        cmd = crate::flatpak::host_command(&spec.program, &spec.args, &spec.env, &spec.env_remove, host_cwd.as_deref());
-        scrub_child_environment(&mut cmd);
-    } else {
-        cmd = std::process::Command::new(&spec.program);
-        scrub_child_environment(&mut cmd);
-        cmd.args(&spec.args);
-        for key in &spec.env_remove {
-            cmd.env_remove(key);
-        }
-        for (k, v) in &spec.env {
-            cmd.env(k, v);
-        }
-        if let Some(cwd) = &spec.cwd {
-            if Path::new(cwd).is_dir() {
-                cmd.current_dir(cwd);
-            }
+    let mut cmd = std::process::Command::new(&spec.program);
+    scrub_child_environment(&mut cmd);
+    cmd.args(&spec.args);
+    for key in &spec.env_remove {
+        cmd.env_remove(key);
+    }
+    for (k, v) in &spec.env {
+        cmd.env(k, v);
+    }
+    if let Some(cwd) = &spec.cwd {
+        if Path::new(cwd).is_dir() {
+            cmd.current_dir(cwd);
         }
     }
     cmd.stdin(std::process::Stdio::null());
@@ -1398,7 +1355,7 @@ pub fn prefix_action(paths: &StoragePaths, game_id: &str, prefix_value: &str, pr
     match action {
         "open" => {
             let _ = std::fs::create_dir_all(&prefix);
-            crate::flatpak::open_target(&prefix.to_string_lossy()).map_err(|e| format!("i18n:game.linux.error.openFolder|{}", e))?;
+            open::that_detached(&prefix).map_err(|e| format!("i18n:game.linux.error.openFolder|{}", e))?;
             Ok(json!({ "ok": true, "prefix": prefix.to_string_lossy() }))
         }
         "delete" => {
@@ -1421,12 +1378,12 @@ pub fn prefix_action(paths: &StoragePaths, game_id: &str, prefix_value: &str, pr
                 let _ = std::fs::create_dir_all(&prefix);
                 let protons = detect_protons();
                 let proton = find_proton_by_name_or_path(proton_selector, &protons).or_else(|| protons.first().cloned());
-                let umu = crate::flatpak::host_tool("umu-run");
+                let umu = which::which("umu-run").ok().map(|p| p.to_string_lossy().to_string());
                 let wine = find_wine("");
                 let mut env: HashMap<String, String> = HashMap::new();
                 let (program, cmd_args): (String, Vec<String>) = match action {
                     "winetricks" => {
-                        let wt = crate::flatpak::host_tool("winetricks").ok_or_else(|| "i18n:game.linux.error.winetricksMissing".to_string())?;
+                        let wt = which::which("winetricks").map(|p| p.to_string_lossy().to_string()).ok().ok_or_else(|| "i18n:game.linux.error.winetricksMissing".to_string())?;
                         let mut wt_args: Vec<String> = Vec::new();
                         if args.trim() == "-q" || args.trim().split_whitespace().any(|a| a == "-q" || a == "--unattended") {
                             wt_args.push("-q".into());
@@ -1467,16 +1424,9 @@ pub fn prefix_action(paths: &StoragePaths, game_id: &str, prefix_value: &str, pr
                 if let Some(parent) = log.parent() {
                     let _ = std::fs::create_dir_all(parent);
                 }
-                let mut cmd = if crate::flatpak::is_flatpak() {
-                    let mut c = crate::flatpak::host_command(&program, &cmd_args, &env, &[], None);
-                    scrub_child_environment(&mut c);
-                    c
-                } else {
-                    let mut c = std::process::Command::new(&program);
-                    scrub_child_environment(&mut c);
-                    c.args(&cmd_args).envs(&env);
-                    c
-                };
+                let mut cmd = std::process::Command::new(&program);
+                scrub_child_environment(&mut cmd);
+                cmd.args(&cmd_args).envs(&env);
                 if let Ok(f) = std::fs::OpenOptions::new().create(true).append(true).open(&log) {
                     if let Ok(f2) = f.try_clone() {
                         cmd.stdout(std::process::Stdio::from(f));

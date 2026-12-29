@@ -60,12 +60,12 @@
 
 ### 5. Launchers Linux : nettoyage + ajout de Lutris et Faugus
 - `src/providers.rs` :
-  - `scan_lutris()` : lit `~/.local/share/lutris/games/*.yml` (et XDG/Flatpak), parse YAML minimal
+  - `scan_lutris()` : lit `~/.local/share/lutris/games/*.yml` (et XDG), parse YAML minimal
     (`name`, `slug`, `runner`, `directory`, `game.exe/args/prefix/working_dir`, `wine.prefix`), reprend
     les runners wine/linux/proton/winesteam, copie la cover Lutris si présente, expose le profil Linux
     (préfixe, runner, GAMEID stable `umu-lutris-<slug>`), lancement `exe` ou `native`.
   - `scan_faugus()` : lit `~/.local/share/faugus-launcher/games.json` (nouveau chemin), l'ancien
-    `~/.config/faugus-launcher/games.json` et le Flatpak ; reprend `gameid/title/path/prefix/
+    `~/.config/faugus-launcher/games.json` ; reprend `gameid/title/path/prefix/
     launch_arguments/game_arguments/runner/cover/banner`, crée le profil Linux (préfixe, UMU, GAMEID
     `umu-<id>`), utilise la cover Faugus si trouvée.
   - `scan_all` sous Linux : liste active `steam, heroic, lutris, faugus, recomplauncher` uniquement ;

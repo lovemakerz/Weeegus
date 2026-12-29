@@ -505,7 +505,7 @@
         }
 
         if (!info.updateAvailable) {
-          // Canal géré en dehors de l'application (Flatpak, gestionnaire de paquets) : on informe sans jamais proposer d'installation.
+          // Canal géré en dehors de l'application (gestionnaire de paquets) : on informe sans jamais proposer d'installation.
           if (info.managedBy && info.messageKey) {
             setAboutStatus(info, 'muted');
             if (!automatic) toast?.(translateServiceMessage(info, 'update.upToDate'), 'success');

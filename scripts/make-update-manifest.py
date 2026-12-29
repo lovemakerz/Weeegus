@@ -10,7 +10,7 @@ Exemple :
       --output dist/update/version.json
 
 Le manifeste produit est multi-paquets : l'application choisit le paquet correspondant à son canal
-d'installation (tarball, AppImage, zip Windows) et Flatpak / les paquets système ne téléchargent rien.
+d'installation (tarball, AppImage, zip Windows) et les paquets système ne téléchargent rien.
 """
 import argparse
 import datetime as dt

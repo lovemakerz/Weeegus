@@ -44,14 +44,14 @@
 ### 4. Nouveaux launchers Linux : Quiver Launcher et Decomp Buddy
 - `src/providers.rs` :
   - **`scan_quiver()`** (id `quiver`) : lit `installs.json`, `library.json`, `apps-folder.json` dans
-    `~/.local/share/com.quiverlauncher.app` (XDG, Flatpak `~/.var/app/com.quiverlauncher.QuiverLauncher/...`,
+    `~/.local/share/com.quiverlauncher.app` (XDG, `~/.var/app/com.quiverlauncher.QuiverLauncher/...`,
     legacy `QuiverLauncher`). Reprend les apps installées (dossier `dir`/`apps/<folder>`, `launch.executable`,
     `program`, `executables`, recherche d'exécutable dans le dossier), les apps locales (`local.kind=program/folder`),
     les runners `direct`/`wine`/`proton` (chemin Proton, préfixe, `STEAM_COMPAT_DATA_PATH` via notre moteur),
     la commande de lancement Quiver (`launch.command` → `linux.launchArgs`), `wine` + `.exe` → lancement UMU/Proton.
     Titre : `overrides.name`, `local.name`, `slug`, dossier ou id.
   - **`scan_decompbuddy()`** (id `decompbuddy`) : lit `~/.config/Decomp Buddy/settings.json` (et
-    `decomp-buddy`, Flatpak `com.tanookistudios.decompbuddy`), dossiers `installDir` (défaut
+    `decomp-buddy`, `com.tanookistudios.decompbuddy`), dossiers `installDir` (défaut
     `~/Games/Decomp Buddy`), `transferDir`/`outDir` (défaut `~/Downloads/Transfer to PC`), `Console Games`,
     `libraryFolders`. Parcourt chaque dossier contenant `decomp-buddy.json`, reprend `displayName` /
     `plan.game_title`, `launchArgs`, cible Windows → exécutable `.exe` (UMU/Proton) ou cible Linux →

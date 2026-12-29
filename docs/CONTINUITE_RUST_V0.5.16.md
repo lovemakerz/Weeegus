@@ -9,27 +9,21 @@
 ## 0. Nouveauté V0.5.16 — mise à jour Linux réparée, distribution tarball + AppImage
 
 ### Demande utilisateur
-« Comment distribuer notre projet Weeegus ? Comment on “rentre” dans les logiciels Flatpak ? Notre système
-de mise à jour doit être complètement HS pour la version Linux, je pense… il faudra voir comment la mettre
-en place. »
+« Comment distribuer notre projet Weeegus ? Notre système de mise à jour doit être complètement HS pour
+la version Linux, je pense… il faudra voir comment la mettre en place. »
 
 Décisions prises par l'utilisateur :
-- nouveau dépôt public dédié au Rust, avec licence (nom retenu : `lovemakerz/Weeegus` → ID Flatpak
-  `io.github.lovemakerz.Weeegus`) ;
-- priorité : **mise à jour + tarball/AppImage d'abord**, Flatpak ensuite ;
-- canal Flatpak : **auto-hébergé puis Flathub**.
-
-Cette version livre la phase 1 (mise à jour Linux + chaîne de publication). Le Flatpak (manifeste,
-métadonnées, adaptation sandbox) reste la phase 2.
+- nouveau dépôt public dédié au Rust, avec licence (nom retenu : `lovemakerz/Weeegus`) ;
+- priorité : **mise à jour + tarball/AppImage d'abord**.
 
 ### Audit de départ (constaté)
-- Seul livrable Linux : tarball + `install-linux.sh` (dépôt local), aucune AppImage/`.deb`/Flatpak produite.
+- Seul livrable Linux : tarball + `install-linux.sh` (dépôt local), aucune AppImage/`.deb` produite.
 - `updates.rs` n'acceptait sous Linux que `linux-rust-tar-gz` / `linux-appimage`, alors que `version.json`
   indiquait `package_type: "source"` sans `download_url` ni `sha256`.
 - Les URL interrogeaient les releases du dépôt **Electron** (`lovemakerz/Weeegus_Launcher`) : stable = v0.4.288
   (`weeegus-electron`, paquet Windows), beta = URL inexistante (HTTP 404).
 - `install()` Linux retournait toujours « installation automatique pas encore activée ».
-- UI : textes Windows (`updater.exe`, « Autorisation Windows »), aucune détection Flatpak/AppImage/système.
+- UI : textes Windows (`updater.exe`, « Autorisation Windows »), aucune détection AppImage/système.
 - CI figée en V0.5.8 (noms codés en dur), sans publication ; `build-release.sh` sans manifeste de MAJ.
 
 ### Ce qui a été intégré
@@ -41,11 +35,10 @@ métadonnées, adaptation sandbox) reste la phase 2.
    - **manifeste multi-paquets** : `packages.linux-tarball`, `packages.linux-appimage`,
      `packages.windows-zip` (type, nom de fichier, URL, SHA-256, taille, CRC32) ; l'application choisit le
      paquet correspondant à son canal d'installation ;
-   - **détection du canal d'installation** : `flatpak` (`/.flatpak-info` ou `FLATPAK_ID`), `appimage`
-     (`APPIMAGE`), `portable`, `tarball` (binaire sous le dossier utilisateur), `system` (hors dossier
-     utilisateur), `dev` (`target/debug|release`), `windows` ;
-   - **Flatpak et paquets système** : `updateAvailable` forcé à faux, `managedBy` renseigné, message dédié
-     (`update.managedByFlatpak` / `update.managedBySystem`), aucun téléchargement ni installation in-app ;
+   - **détection du canal d'installation** : `appimage` (`APPIMAGE`), `portable`, `tarball` (binaire sous
+     le dossier utilisateur), `system` (hors dossier utilisateur), `dev` (`target/debug|release`), `windows` ;
+   - **paquets système** : `updateAvailable` forcé à faux, `managedBy` renseigné, message dédié
+     (`update.managedBySystem`), aucun téléchargement ni installation in-app ;
    - **téléchargement** : HTTPS obligatoire, SHA-256 vérifié, nom de fichier assaini, extension selon le type
      de paquet, **écriture d'une empreinte de référence** `<paquet>.sha256` à côté du fichier téléchargé ;
    - **installation Linux réelle** :
@@ -65,7 +58,7 @@ métadonnées, adaptation sandbox) reste la phase 2.
 
 2. **Interface** (`ui/src/renderer/ui/updateDialog.js`) :
    - `normalizeInfo` transporte `fileName`, `installChannel`, `managedBy` ;
-   - canal géré (Flatpak / système) : message informatif dans « À propos », aucune notification automatique,
+   - canal géré (système) : message informatif dans « À propos », aucune notification automatique,
      aucun dialogue d'installation ;
    - le dialogue d'élévation Windows n'est plus demandé que sous Windows (`window.weegus.platform === 'windows'`) ;
    - les messages d'échec/statut viennent du `messageKey` renvoyé par le backend (archive invalide, empreinte,
@@ -73,11 +66,11 @@ métadonnées, adaptation sandbox) reste la phase 2.
 
 3. **Traductions** : 13 clés ajoutées ou reformulées dans les **14 langues** (fr, en, es, de, pt-BR, it, pl, tr,
    ru, uk, cs, zh-CN, ja, ko) : `about.updates.description` neutralisé (plus de `updater.exe`/ZIP Windows),
-   `update.packageUnavailable` neutralisé, et nouvelles clés `update.managedByFlatpak`, `update.managedBySystem`,
+   `update.packageUnavailable` neutralisé, et nouvelles clés `update.managedBySystem`,
    `update.packageMissingForChannel`, `update.packageIncomplete`, `update.installDevBuild`,
    `update.installArchiveMissing`, `update.installArchiveInvalid`, `update.installChecksumMissing`,
    `update.installChecksumMismatch`, `update.installWriteFailed`, `update.installSuccessRestart`.
-   `catalogs.js` régénéré ; `scripts/check-locales.py` : **1220 clés × 14 langues**, 939 clés utilisées.
+   `catalogs.js` régénéré ; `scripts/check-locales.py` : **1219 clés × 14 langues**, 939 clés utilisées.
 
 4. **Chaîne de publication** :
    - `scripts/make-update-manifest.py` : génère `version.json` (multi-paquets) depuis les artefacts, avec SHA-256,
@@ -110,10 +103,10 @@ métadonnées, adaptation sandbox) reste la phase 2.
 ### Vérifications
 - `cargo test` : **47 réussis / 0 échec** — 20 bibliothèque, 6 fournisseurs, 3 lancement, **18 nouveaux tests
   mise à jour** (comparaison de versions, classification des canaux, sélection du paquet tarball/AppImage/
-  Windows, canaux gérés Flatpak/système, paquet manquant ou incomplet, mauvais `app`/canal, extraction
+  Windows, canal géré système, paquet manquant ou incomplet, mauvais `app`/canal, extraction
   d'archive avec rejet de traversée et de binaire non-ELF, vérification d'empreinte, réécriture `.desktop`,
   remplacement atomique, URL des manifestes).
-- `python3 scripts/check-locales.py` : 1220 clés × 14 langues, 939 clés utilisées, OK.
+- `python3 scripts/check-locales.py` : 1219 clés × 14 langues, 939 clés utilisées, OK.
 - `scripts/make-update-manifest.py` : manifeste généré et relu (structure multi-paquets conforme).
 - `scripts/build-release.sh --channel stable` (avec `cargo-tauri` 2.13.1 installé dans `/tmp/opencode/tauri-cli`,
   hors projet) : tarball V0.5.16 + archive source + **AppImage** + manifeste multi-paquets (tarball + AppImage)
@@ -142,9 +135,6 @@ métadonnées, adaptation sandbox) reste la phase 2.
 - **Windows** : le chemin `updater.exe` est inchangé (absent de cette édition) ; les nouveaux champs du
   manifeste (`windows-zip`, `windows-rust-zip`) sont couverts par les tests unitaires mais aucun build Windows
   n'a été lancé ici.
-- **Flatpak** : phase 2 non commencée (manifeste, `metainfo.xml`, `cargo-sources.json`, permissions, adaptation
-  du lancement des jeux dans le sandbox, dépôt auto-hébergé puis Flathub). La détection `flatpak` et le message
-  « géré par Flatpak » sont déjà en place.
 
 ### Livrables V0.5.16
 - `dist/Weeegus_Rust_V0.5.16_Linux_x86_64.tar.gz`

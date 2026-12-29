@@ -514,13 +514,13 @@ async fn dispatch(app: &AppHandle, state: &Arc<AppState>, channel: &str, args: &
             } else {
                 let dir = state.paths.update_dir();
                 let _ = std::fs::create_dir_all(&dir);
-                let _ = crate::flatpak::open_target(&dir.to_string_lossy());
+                let _ = open::that_detached(&dir);
             }
             Ok(json!(true))
         }
         "weegus:update:open-log" => {
             let log = state.paths.update_dir().join("update.log");
-            if log.exists() { reveal_in_folder(&log); } else { let _ = crate::flatpak::open_target(&state.paths.update_dir().to_string_lossy()); }
+            if log.exists() { reveal_in_folder(&log); } else { let _ = open::that_detached(state.paths.update_dir()); }
             Ok(json!(true))
         }
 
@@ -530,13 +530,13 @@ async fn dispatch(app: &AppHandle, state: &Arc<AppState>, channel: &str, args: &
             if !url.to_ascii_lowercase().starts_with("https://") {
                 return Err("Lien externe non autorisé.".into());
             }
-            crate::flatpak::open_target(&url).map_err(|e| format!("Ouverture du lien impossible : {}", e))?;
+            open::that_detached(&url).map_err(|e| format!("Ouverture du lien impossible : {}", e))?;
             Ok(json!(true))
         }
         "weegus:shell:open-data-folder" => {
             let root = state.paths.portable_root.clone();
             let _ = std::fs::create_dir_all(&root);
-            let _ = crate::flatpak::open_target(&root.to_string_lossy());
+            let _ = open::that_detached(&root);
             Ok(state.data.get_paths())
         }
         "weegus:shell:show-item" => {
@@ -545,7 +545,7 @@ async fn dispatch(app: &AppHandle, state: &Arc<AppState>, channel: &str, args: &
             let path = lexical_normalize(Path::new(&target));
             if !path.exists() { return Ok(json!(false)); }
             if path.is_dir() {
-                let ok = crate::flatpak::open_target(&path.to_string_lossy()).is_ok();
+                let ok = open::that_detached(&path).is_ok();
                 Ok(json!(ok))
             } else {
                 reveal_in_folder(&path);
@@ -639,7 +639,7 @@ fn reveal_in_folder(path: &Path) {
     #[cfg(not(target_os = "windows"))]
     {
         if let Some(parent) = path.parent() {
-            let _ = crate::flatpak::open_target(&parent.to_string_lossy());
+            let _ = open::that_detached(parent);
         }
     }
 }
@@ -1416,15 +1416,9 @@ fn spawn_shell_hook(command: &str, logs_dir: &Path, label: &str) {
     let log_path = log_dir.join(format!("{}.log", sanitize_file_component(label)));
     #[cfg(not(target_os = "windows"))]
     {
-        let mut c = if crate::flatpak::is_flatpak() {
-            crate::flatpak::host_command("sh", &["-c".to_string(), cmd.clone()], &std::collections::HashMap::new(), &[], None)
-        } else {
-            let mut c = std::process::Command::new("sh");
-            c.args(["-c", &cmd]);
-            c
-        };
+        let mut c = std::process::Command::new("sh");
         crate::launch::scrub_child_environment(&mut c);
-        c.stdin(std::process::Stdio::null());
+        c.args(["-c", &cmd]).stdin(std::process::Stdio::null());
         if let Ok(f) = std::fs::OpenOptions::new().create(true).append(true).open(&log_path) {
             if let Ok(f2) = f.try_clone() {
                 c.stdout(std::process::Stdio::from(f));

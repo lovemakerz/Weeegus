@@ -1,9 +1,9 @@
 /target
 /dist
 /gen
-.flatpak-builder
 *.tmp
 *.log
+__pycache__/
 .DS_Store
 
 # Interface : seul hls.js embarqué est versionné

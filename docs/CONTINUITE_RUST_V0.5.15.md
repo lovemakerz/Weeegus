@@ -26,7 +26,7 @@ définir le chemin manuellement. »
    - **mode de présentation** : VSync/FIFO (défaut), Mailbox, Immediate ;
    - ligne de statut en direct : DLL + couche LSFG-VK détectées / manquantes (vert ou avertissement).
 2. **Détection automatique de la DLL** (`src/launch.rs`, `detect_lossless_dll`) :
-   - parcourt les racines Steam connues (native, `~/.steam`, Flatpak Steam, `/usr/share/steam`…) puis les
+   - parcourt les racines Steam connues (native, `~/.steam`, `/usr/share/steam`…) puis les
      bibliothèques déclarées dans `steamapps/libraryfolders.vdf` (autres disques inclus) ;
    - cherche `steamapps/common/Lossless Scaling/lsfg-vk.dll` (attendu par LSFG-VK 2.x) puis
      `Lossless.dll` (LSFG-VK 1.x / Faugus) ;

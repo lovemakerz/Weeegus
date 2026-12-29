@@ -1,7 +1,6 @@
 //! Service de mise à jour (canal stable/beta, vérification du manifeste, téléchargement vérifié).
 //!
 //! Chaque canal de distribution garde la main sur ses mises à jour :
-//! - `flatpak` : géré par Flatpak (Flathub ou dépôt auto-hébergé) → aucun téléchargement in-app ;
 //! - `tarball` / `portable` : auto-remplacement du binaire (archive `.tar.gz` signée par SHA-256) ;
 //! - `appimage` : auto-remplacement du fichier AppImage ;
 //! - `system` (paquet `.deb`/`.rpm`/AUR installé hors du dossier utilisateur) : géré par le gestionnaire de paquets ;
@@ -20,7 +19,6 @@ pub const UPDATE_REPO: &str = "lovemakerz/Weeegus";
 /// Identifiant attendu dans le champ `app` du manifeste.
 pub const APP_ID: &str = "weeegus-rust";
 
-pub const CHANNEL_FLATPAK: &str = "flatpak";
 pub const CHANNEL_APPIMAGE: &str = "appimage";
 pub const CHANNEL_TARBALL: &str = "tarball";
 pub const CHANNEL_PORTABLE: &str = "portable";
@@ -70,15 +68,11 @@ pub fn manifest_url(channel: &str) -> String {
 
 /// Détermine le canal d'installation à partir d'observations (fonction pure, testable).
 pub fn classify_install_channel(
-    flatpak_info: bool,
     appimage_env: Option<&str>,
     portable: bool,
     exe: &Path,
     home: Option<&Path>,
 ) -> &'static str {
-    if flatpak_info {
-        return CHANNEL_FLATPAK;
-    }
     if appimage_env.map(|v| !v.trim().is_empty()).unwrap_or(false) {
         return CHANNEL_APPIMAGE;
     }
@@ -120,12 +114,10 @@ pub fn install_channel() -> &'static str {
     }
     let exe = std::env::current_exe().ok();
     let exe_path = exe.as_deref().unwrap_or_else(|| Path::new("weeegus"));
-    let flatpak = Path::new("/.flatpak-info").is_file()
-        || std::env::var_os("FLATPAK_ID").map(|v| !v.is_empty()).unwrap_or(false);
     let appimage = std::env::var("APPIMAGE").ok();
     let portable = is_portable_launch(exe_path);
     let home = dirs::home_dir();
-    classify_install_channel(flatpak, appimage.as_deref(), portable, exe_path, home.as_deref())
+    classify_install_channel(appimage.as_deref(), portable, exe_path, home.as_deref())
 }
 
 /// Clé du paquet à télécharger dans le manifeste pour un canal donné.
@@ -221,10 +213,10 @@ pub fn evaluate_manifest(manifest: &Value, requested_channel: &str, current_vers
     });
 
     // Canaux dont les mises à jour sont gérées en dehors de l'application : on informe, on ne télécharge jamais.
-    if install_channel == CHANNEL_FLATPAK || install_channel == CHANNEL_SYSTEM {
+    if install_channel == CHANNEL_SYSTEM {
         payload["updateAvailable"] = json!(false);
         payload["managedBy"] = json!(install_channel);
-        payload["messageKey"] = json!(if install_channel == CHANNEL_FLATPAK { "update.managedByFlatpak" } else { "update.managedBySystem" });
+        payload["messageKey"] = json!("update.managedBySystem");
         return payload;
     }
 
@@ -346,9 +338,8 @@ fn platform_channel() -> &'static str {
 
 pub async fn download(app: &AppHandle, state: &Arc<AppState>, info: Value) -> Result<Value, String> {
     let channel = platform_channel();
-    if channel == CHANNEL_FLATPAK || channel == CHANNEL_SYSTEM {
-        let key = if channel == CHANNEL_FLATPAK { "update.managedByFlatpak" } else { "update.managedBySystem" };
-        return Ok(json!({ "ok": false, "managedBy": channel, "messageKey": key, "message": "" }));
+    if channel == CHANNEL_SYSTEM {
+        return Ok(json!({ "ok": false, "managedBy": channel, "messageKey": "update.managedBySystem", "message": "" }));
     }
     let url = get_str(&info, "downloadUrl");
     let version = get_str(&info, "latestVersion").trim().to_string();
@@ -761,9 +752,8 @@ pub fn install(app: &AppHandle, state: &Arc<AppState>, file_path: String, _optio
         let _ = &path;
         let channel = install_channel();
         match channel {
-            CHANNEL_FLATPAK | CHANNEL_SYSTEM => {
-                let key = if channel == CHANNEL_FLATPAK { "update.managedByFlatpak" } else { "update.managedBySystem" };
-                return Ok(json!({ "ok": false, "managedBy": channel, "messageKey": key, "message": "" }));
+            CHANNEL_SYSTEM => {
+                return Ok(json!({ "ok": false, "managedBy": channel, "messageKey": "update.managedBySystem", "message": "" }));
             }
             CHANNEL_DEV => {
                 return Ok(json!({

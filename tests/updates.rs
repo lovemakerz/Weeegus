@@ -65,13 +65,12 @@ fn compare_versions_orders_numeric_segments() {
 fn classify_install_channel_covers_all_channels() {
     let home = Path::new("/home/alice");
     let user_bin = Path::new("/home/alice/.local/bin/weeegus");
-    assert_eq!(classify_install_channel(true, Some("/tmp/x.AppImage"), true, user_bin, Some(home)), "flatpak");
-    assert_eq!(classify_install_channel(false, Some("/tmp/x.AppImage"), false, user_bin, Some(home)), "appimage");
-    assert_eq!(classify_install_channel(false, Some("  "), false, user_bin, Some(home)), "tarball");
-    assert_eq!(classify_install_channel(false, None, true, user_bin, Some(home)), "portable");
-    assert_eq!(classify_install_channel(false, None, false, Path::new("/home/alice/src/weeegus/target/release/weeegus"), Some(home)), "dev");
-    assert_eq!(classify_install_channel(false, None, false, Path::new("/usr/bin/weeegus"), Some(home)), "system");
-    assert_eq!(classify_install_channel(false, None, false, Path::new("/opt/weeegus/weeegus"), Some(home)), "system");
+    assert_eq!(classify_install_channel(Some("/tmp/x.AppImage"), false, user_bin, Some(home)), "appimage");
+    assert_eq!(classify_install_channel(Some("  "), false, user_bin, Some(home)), "tarball");
+    assert_eq!(classify_install_channel(None, true, user_bin, Some(home)), "portable");
+    assert_eq!(classify_install_channel(None, false, Path::new("/home/alice/src/weeegus/target/release/weeegus"), Some(home)), "dev");
+    assert_eq!(classify_install_channel(None, false, Path::new("/usr/bin/weeegus"), Some(home)), "system");
+    assert_eq!(classify_install_channel(None, false, Path::new("/opt/weeegus/weeegus"), Some(home)), "system");
 }
 
 #[test]
@@ -80,7 +79,6 @@ fn package_keys_match_expected_types() {
     assert_eq!(package_key_for_channel("portable"), Some("linux-tarball"));
     assert_eq!(package_key_for_channel("appimage"), Some("linux-appimage"));
     assert_eq!(package_key_for_channel("windows"), Some("windows-zip"));
-    assert_eq!(package_key_for_channel("flatpak"), None);
     assert_eq!(package_key_for_channel("system"), None);
     assert_eq!(expected_package_type("linux-tarball"), "linux-rust-tar-gz");
     assert_eq!(expected_package_type("linux-appimage"), "linux-appimage");
@@ -137,17 +135,14 @@ fn evaluate_manifest_reports_up_to_date_and_ahead_of_channel() {
 }
 
 #[test]
-fn evaluate_manifest_flatpak_and_system_never_offer_download() {
-    for channel in ["flatpak", "system"] {
-        let result = evaluate_manifest(&sample_manifest(), "stable", "0.5.15", channel);
-        assert_eq!(result["ok"], true, "canal {}", channel);
-        assert_eq!(result["updateAvailable"], false, "canal {}", channel);
-        assert_eq!(result["downloadReady"], false, "canal {}", channel);
-        assert_eq!(result["managedBy"], channel);
-        let expected_key = if channel == "flatpak" { "update.managedByFlatpak" } else { "update.managedBySystem" };
-        assert_eq!(result["messageKey"], expected_key);
-        assert_eq!(result["latestVersion"], "0.6.0");
-    }
+fn evaluate_manifest_system_never_offers_download() {
+    let result = evaluate_manifest(&sample_manifest(), "stable", "0.5.15", "system");
+    assert_eq!(result["ok"], true);
+    assert_eq!(result["updateAvailable"], false);
+    assert_eq!(result["downloadReady"], false);
+    assert_eq!(result["managedBy"], "system");
+    assert_eq!(result["messageKey"], "update.managedBySystem");
+    assert_eq!(result["latestVersion"], "0.6.0");
 }
 
 #[test]

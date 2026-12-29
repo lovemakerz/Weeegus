@@ -42,7 +42,7 @@ leur configuration Linux/Proton restent gérés par le launcher d'origine.
 | Option | Détail |
 |---|---|
 | Moteur | `Auto` (UMU + Proton recommandé), `UMU-Launcher`, `Proton direct`, `Wine`, `Linux natif`, `Steam` |
-| Build Proton | détection automatique : `compatibilitytools.d` (Steam utilisateur, Flatpak, `/usr/share/steam`), `steamapps/common/Proton*`, Heroic, Lutris + builds « Latest » ; choix par jeu |
+| Build Proton | détection automatique : `compatibilitytools.d` (Steam utilisateur, `/usr/share/steam`), `steamapps/common/Proton*`, Heroic, Lutris + builds « Latest » ; choix par jeu |
 | Préfixe Wine | préfixe dédié par jeu (`<données>/prefixes/<jeu>`) ou chemin personnalisé (`~/...` accepté) |
 | Arguments de lancement | variables d'environnement, wrappers, syntaxe `%command%` (ex. `PROTON_LOG=1 gamemoderun %command%`) |
 | Arguments du jeu | champ « Arguments de lancement » existant |
@@ -125,6 +125,10 @@ cargo test
 python3 scripts/check-locales.py
 ```
 
+**Livrable Linux** : l'**AppImage** (`dist/Weeegus_Rust_V*_x86_64.AppImage`, publiée dans les releases GitHub)
+est le format de distribution recommandé ; le tarball ci-dessous reste disponible pour une installation
+utilisateur classique.
+
 Installation utilisateur (réversible, sans root) :
 
 ```bash
@@ -133,32 +137,10 @@ Installation utilisateur (réversible, sans root) :
 ./scripts/uninstall-linux.sh          # retire uniquement l'application (les données sont conservées)
 ```
 
-### Flatpak (Linux)
-
-```bash
-# Bundle autonome (installé dans le sandbox Flatpak)
-flatpak install --user dist/flatpak/Weeegus_Rust_V*_x86_64.flatpak
-
-# Dépôt auto-hébergé (mises à jour automatiques avec flatpak update)
-flatpak remote-add --user --if-not-exists weeegus \
-  https://lovemakerz.github.io/Weeegus/repo/io.github.lovemakerz.Weeegus.flatpakrepo
-flatpak install --user weeegus io.github.lovemakerz.Weeegus
-
-# Construction locale (runtime org.gnome.Platform//51 + SDK + rust-stable//26.08 requis)
-scripts/build-flatpak.sh --local
-```
-
-Dans le sandbox, les jeux et outils de l'hôte (Steam, UMU, Proton, Wine, MangoHud, GameMode, winetricks)
-sont lancés sur l'hôte via `flatpak-spawn --host` ; les préfixes restent dans `~/Weeegus/Prefixes`. Les
-données Weeegus sont dans `~/.var/app/io.github.lovemakerz.Weeegus/data/Weeegus` (non migrées
-automatiquement depuis `~/.local/share/Weeegus`) et les mises à jour sont gérées par Flatpak. Détails :
-`flatpak/README.md`.
-
 Construction des livrables :
 
 ```bash
 ./scripts/build-release.sh                  # tarball Linux, archive source, AppImage (si cargo-tauri), manifeste de mise à jour, SHA256SUMS
-./scripts/build-flatpak.sh                  # dépôt ostree, bundle .flatpak et .flatpakrepo (flatpak-builder)
 ./scripts/publish-release.sh --channel stable   # publication GitHub Releases (gh authentifié)
 ```
 
@@ -197,11 +179,9 @@ weeegus-rust/
 │   ├── survival.rs          # Règles Survival + état signé HMAC
 │   ├── steam_shortcuts.rs   # shortcuts.vdf binaire, comptes, artworks Steam
 │   ├── updates.rs           # Canaux stable/beta, manifeste multi-paquets, téléchargement vérifié, installation Linux
-│   ├── flatpak.rs           # Sandbox Flatpak : outils de l'hôte, flatpak-spawn --host, ouvertures
 │   ├── window.rs            # État fenêtre, dispositions LIVE/modal
 │   └── paths.rs / atomic.rs / util.rs / state.rs
 ├── ui/                      # Interface (HTML/CSS/JS, 14 langues) + pont `weegus-shim.js`
-├── flatpak/                 # Manifeste Flatpak, metainfo AppStream, .desktop, cargo-sources.json, flathub.json
 ├── tests/                   # Tests d'intégration Rust (données, sauvegarde, lancement, médias, mise à jour)
 ├── scripts/                 # Installation Linux, build de release, publication, lancement dev
 ├── docs/                    # Continuité et notes de version
@@ -214,13 +194,12 @@ les commandes Rust (`weegus_ipc`) et les événements Tauri. Les ajouts Rust-onl
 
 ## 6. Tests et validation
 
-- `cargo test` : **50 tests** — données/réglages/migrations, CRUD jeux + profil Linux, sauvegarde ZIP
+- `cargo test` : **47 tests** — données/réglages/migrations, CRUD jeux + profil Linux, sauvegarde ZIP
   aller-retour et rejet d'archive corrompue, parseurs Steam/Heroic/RecompLauncher, lancement natif et
-  commandes Proton/UMU, covers animées, radio/médias, mise à jour (comparaison de versions, canaux
-  d'installation Flatpak/AppImage/tarball/système/développement, manifeste multi-paquets, extraction
-  d'archive contrôlée, empreinte SHA-256, remplacement atomique) et Flatpak (commande `flatpak-spawn --host`
-  avec environnement/dossier de travail, résolution des outils de l'hôte).
-- `python3 scripts/check-locales.py` : **1220 clés × 14 langues**, 939 clés utilisées vérifiées.
+  commandes Proton/UMU, covers animées, radio/médias, et mise à jour (comparaison de versions, canaux
+  d'installation AppImage/tarball/système/développement, manifeste multi-paquets, extraction
+  d'archive contrôlée, empreinte SHA-256, remplacement atomique).
+- `python3 scripts/check-locales.py` : **1219 clés × 14 langues**, 939 clés utilisées vérifiées.
 - Validations en conditions réelles (Linux Wayland, RTX 3090) :
   - performances : grille de 73–77 jeux à 54–60 i/s après conversion des médias en vignettes statiques
     (cache `source-artworks` 610 Mo → 25 Mo), accueil ~60 i/s, catégories 54–61 i/s, radio 57–60 i/s ;
@@ -237,13 +216,9 @@ les commandes Rust (`weegus_ipc`) et les événements Tauri. Les ajouts Rust-onl
   - suppressions sécurisées : les 3 choix testés sur jeux factices ; les canaux destructeurs refusent les
     jeux provenant d'un launcher ;
   - mise à jour : manifeste public, paquets tarball et AppImage vérifiés (URL, tailles, SHA-256),
-    installation/extraction testées unitairement ;
-  - Flatpak : build `flatpak-builder` sous GNOME 51, lancement dans le sandbox (WebKitGTK, correctif
-    vblank 119,99 Hz), résolution des outils de l'hôte via `flatpak-spawn --host` (steam, umu-run, wine,
-    mangohud), ajout d'un dépôt non signé (`GPGVerify=false`) et installation depuis le bundle.
+    installation/extraction testées unitairement.
 - **Non testés ici** : exécution réelle de la version Windows (compilation CI Linux + Windows validée),
-  lancement réel d'un `.exe` via UMU/Proton (nécessite un jeu), lancement d'un jeu depuis l'interface
-  Flatpak et dialogue de fichiers GTK dans le sandbox, ajout de raccourci Steam sur un vrai compte,
+  lancement réel d'un `.exe` via UMU/Proton (nécessite un jeu), ajout de raccourci Steam sur un vrai compte,
   glisser-déposer natif sous Wayland, clic réel « Télécharger et installer » avec redémarrage automatique.
 
 ## 7. Limites connues
@@ -258,14 +233,9 @@ les commandes Rust (`weegus_ipc`) et les événements Tauri. Les ajouts Rust-onl
   le scraping principal (5 familles, covers animées) fonctionne.
 - **Mise à jour** : automatique pour l'installation par tarball (`~/.local/bin/weeegus`) et pour l'AppImage
   (téléchargement HTTPS vérifié SHA-256 + empreinte de référence, remplacement atomique, redémarrage) ;
-  Flatpak et paquets système sont mis à jour par leur gestionnaire et l'application l'indique sans rien
+  Les paquets système sont mis à jour par leur gestionnaire et l'application l'indique sans rien
   télécharger. Une version de développement (`target/release`) refuse l'installation automatique.
   Sous Windows, l'installation automatique des mises à jour n'est pas encore disponible.
-- **Flatpak** : les jeux et outils de l'hôte nécessitent la permission `org.freedesktop.Flatpak`
-  (`flatpak-spawn --host`) et les chemins hôte (`--filesystem=home`, `/mnt`, `/run/media`) ; les données
-  Weeegus vivent dans `~/.var/app/io.github.lovemakerz.Weeegus/data/Weeegus` sans migration automatique
-  depuis `~/.local/share/Weeegus`. Le dépôt auto-hébergé n'est pas signé GPG (`GPGVerify=false`). La
-  soumission Flathub reste à faire (PR rédigée par le mainteneur).
 - **Options Faugus non reprises** : AddApp (`addapp.bat`), Discord RPC (champ conservé mais inactif),
   synchronisation cloud, téléchargement automatique des builds Proton (la détection des builds installés
   fonctionne). Le préfixe par défaut est `~/Weeegus/Prefixes/<jeu>` (non configurable globalement dans l'UI
