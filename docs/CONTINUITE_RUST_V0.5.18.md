@@ -74,8 +74,15 @@ tout vérifier. »
   3 lancement, 18 mise à jour).
 - Reproduction avant correctif : AppImage V0.5.16, sonde Live → `WebKitWebProcess` SIGSEGV
   (`coredump` 1499498, thread `webaudioSrcTask`).
-- Après correctif : AppImage V0.5.18 construite sur Ubuntu 22.04 (artefact CI) → testée sur CachyOS,
-  mode Live activé sans crash ni erreur GStreamer (voir résultat ci-dessous).
+- Après correctif : AppImage V0.5.18 (173 464 056 octets) construite sur Ubuntu 22.04 par la CI
+  (`workflow_dispatch` run 52508999627, job Linux en succès ; 244 plugins GStreamer embarqués dont
+  `autodetect`, `matroska`, `vpx`, `app`, `coreelements`, `playback`, `pulseaudio` ; hook AppRun
+  `GST_PLUGIN_SYSTEM_PATH_1_0=$APPDIR/usr/lib/gstreamer-1.0` + scanner embarqué).
+- Test de l'AppImage V0.5.18 sur CachyOS avec la même sonde Live : `AFTER_LIVE` → classes
+  `settings-live-preview workspace-settings-preview` actives, processus `WebKitWebProcess` toujours vivant
+  après 33 s (aucun SIGSEGV, aucun nouveau coredump), aucune erreur GStreamer dans le journal, plus de
+  message « radio:visualizer — Failed to start the audio device » ; l'environnement du processus WebKit
+  utilise bien `$APPDIR/usr/lib/gstreamer-1.0` et le scanner embarqués.
 - `python3 scripts/check-locales.py` : 1219 clés × 14 langues OK.
 
 ### Limites / non testé
