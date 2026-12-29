@@ -1,6 +1,6 @@
 {
   "app": "weeegus-rust",
-  "version": "0.5.19",
+  "version": "0.5.20",
   "reference_windows_version": "0.4.295",
   "channel": "stable",
   "platforms": [
@@ -11,6 +11,6 @@
   "default_theme_reset_version": "0.4.257",
   "package_type": "source",
   "release_date": "2026-12-29",
-  "notes": "Version native Rust de Weeegus Launcher — Linux + Windows. V0.5.19 : AppImage reconstruite sur CachyOS/Arch (WebKitGTK 2.54.5 + plugins GStreamer embarqués via bundleMediaFramework) — corrige la lenteur extrême de la 0.5.18 construite sur Ubuntu 22.04 (WebKitGTK 2.44, ~10 i/s) tout en gardant le correctif du mode Live ; chemins de plugins GStreamer fusionnés (variables versionnées et non versionnées) ; mémorisation fiable de la fenêtre : taille, état maximisé, position (X11), sauvegarde à la fermeture, lors d'une mise à jour et à la sortie du mode Live/des modales (les dimensions Live/maximisées ne remplacent plus les dimensions normales).",
+  "notes": "Version native Rust de Weeegus Launcher — Linux + Windows. V0.5.20 : repli « artworks officiels Steam » quand SteamGridDB ne fournit aucun média (fiche sans assets ou jeu absent de SteamGridDB) — découverte via AppID Steam (API SteamCMD library_assets_full, appdetails, chemins CDN historiques) pour cover/hero/header/logo/icône ; corrige notamment Aim Assault (AppID 3047310, 0 artwork SteamGridDB) et les jeux récents/absents de SteamGridDB ; ajouté au scraping automatique, au scraping en lot et au navigateur d'artworks (source « Steam Original »).",
   "license": "MIT"
 }

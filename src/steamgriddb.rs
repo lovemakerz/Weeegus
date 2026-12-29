@@ -14,6 +14,8 @@ use tauri::AppHandle;
 
 const API_BASE: &str = "https://www.steamgriddb.com/api/v2";
 const STEAM_STORE_SEARCH: &str = "https://store.steampowered.com/api/storesearch/";
+const STEAM_APP_DETAILS: &str = "https://store.steampowered.com/api/appdetails/";
+const STEAMCMD_INFO_API: &str = "https://api.steamcmd.net/v1/info";
 const SGDB_DEFAULT_KEY: &str = "6a797914ed13a13d4092b3eaefd86147";
 const MAX_DOWNLOAD_BYTES: usize = 96 * 1024 * 1024;
 const ARTWORK_KINDS: [&str; 5] = ["cover", "hero", "header", "logo", "icon"];
@@ -777,6 +779,22 @@ async fn resolve_best_game(client: &reqwest::Client, api_key: &str, names: &[Str
         }
         return ResolvedGame::Matched { search_name: name.clone(), game: ranked[0].clone() };
     }
+    // Repli : jeu absent de SteamGridDB mais présent sur le Steam Store (les artworks
+    // officiels Steam pourront être récupérés via l'AppID Steam).
+    for name in names {
+        if let Some((appid, store_name)) = steam_store_best_match(client, name).await {
+            return ResolvedGame::Matched {
+                search_name: name.clone(),
+                game: json!({
+                    "id": "",
+                    "name": store_name,
+                    "_steamAppid": appid,
+                    "steamAppid": appid,
+                    "types": ["steam"]
+                }),
+            };
+        }
+    }
     ResolvedGame::NotFound
 }
 
@@ -799,20 +817,32 @@ async fn steam_appid_for_game(client: &reqwest::Client, game: &Value, forced: &s
     if name.is_empty() {
         return String::new();
     }
-    let query = clean_artwork_query_name(&name, true);
-    let items = steam_store_search(client, &name, 10).await;
-    let mut ranked: Vec<Value> = items;
-    ranked.sort_by(|a, b| score_game_candidate(&query, &get_str(b, "name")).partial_cmp(&score_game_candidate(&query, &get_str(a, "name"))).unwrap_or(std::cmp::Ordering::Equal));
-    if let Some(best) = ranked.first() {
-        let score = score_game_candidate(&query, &get_str(best, "name"));
-        if score >= 86.0 || normalized_names_equal(&query, &get_str(best, "name")) {
-            let id = get_str(best, "id");
-            if !id.is_empty() && id.chars().all(|c| c.is_ascii_digit()) {
-                return id;
-            }
-        }
+    steam_store_best_match(client, &name).await.map(|(id, _)| id).unwrap_or_default()
+}
+
+/// Meilleure correspondance Steam Store pour un titre (AppID + nom officiel).
+async fn steam_store_best_match(client: &reqwest::Client, title: &str) -> Option<(String, String)> {
+    let query = clean_artwork_query_name(title, true);
+    if query.is_empty() {
+        return None;
     }
-    String::new()
+    let mut ranked = steam_store_search(client, title, 10).await;
+    if ranked.is_empty() {
+        return None;
+    }
+    ranked.sort_by(|a, b| score_game_candidate(&query, &get_str(b, "name")).partial_cmp(&score_game_candidate(&query, &get_str(a, "name"))).unwrap_or(std::cmp::Ordering::Equal));
+    let best = ranked.first()?;
+    let name = get_str(best, "name");
+    let id = get_str(best, "id");
+    if id.is_empty() || !id.chars().all(|c| c.is_ascii_digit()) {
+        return None;
+    }
+    let score = score_game_candidate(&query, &name);
+    if score >= 86.0 || normalized_names_equal(&query, &name) {
+        Some((id, name))
+    } else {
+        None
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -965,6 +995,10 @@ fn endpoint_query(kind: &str, prefer_animated: bool, animated_branch: bool, dims
 
 async fn fetch_assets_for_kind(client: &reqwest::Client, api_key: &str, kind: &str, game_id: &str, prefer_animated: bool) -> Result<Value, String> {
     let Some(endpoint) = endpoint_for(kind) else { return Ok(json!({ "assets": [], "animatedCandidates": 0, "animatedLookupTried": false })) };
+    if game_id.trim().is_empty() {
+        // Jeu résolu uniquement via le Steam Store (absent de SteamGridDB) : pas d'appel SGDB.
+        return Ok(json!({ "assets": [], "animatedCandidates": 0, "animatedLookupTried": false }));
+    }
     let gid = percent_encoding::utf8_percent_encode(game_id, percent_encoding::NON_ALPHANUMERIC).to_string();
     if kind == "cover" && prefer_animated {
         let mut fallback_safe: Vec<Value> = Vec::new();
@@ -1180,7 +1214,8 @@ async fn download_artwork(client: &reqwest::Client, asset: &Value, kind: &str, g
     let id = { let i = get_str(asset, "id"); if i.is_empty() { format!("{:x}", now_ms()) } else { i.chars().filter(|c| c.is_ascii_alphanumeric() || *c == '-' || *c == '_').collect() } };
     let unique = format!("{:08x}", rand::random::<u32>());
     let animated_flag = if kind == "cover" && asset_is_animated(asset) { "animated-" } else { "" };
-    let output_path = output_dir.join(format!("{}-sgdb-{}{}-{}{}", kind, animated_flag, id, unique, ext));
+    let source_tag = if get_str(asset, "source") == "steam_original" { "steam" } else { "sgdb" };
+    let output_path = output_dir.join(format!("{}-{}-{}{}-{}{}", kind, source_tag, animated_flag, id, unique, ext));
     std::fs::write(&output_path, &bytes).map_err(|e| format!("Écriture artwork impossible : {}", e))?;
     Ok(output_path)
 }
@@ -1216,6 +1251,222 @@ fn eligible_kinds(existing: &Value, replace_existing: bool, refresh_steam_origin
         }
     }
     kinds
+}
+
+// ---------------------------------------------------------------------------
+// Artworks officiels Steam (repli quand SteamGridDB n'a aucun média)
+// ---------------------------------------------------------------------------
+
+fn steam_original_dimensions(kind: &str, url: &str) -> (f64, f64) {
+    let lower = url.split(['?', '#']).next().unwrap_or(url).rsplit('/').next().unwrap_or("").to_lowercase();
+    let two_x = lower.contains("_2x");
+    match kind {
+        "cover" => if two_x || lower.contains("600x900") { (600.0, 900.0) } else { (300.0, 450.0) },
+        "hero" => if two_x { (3840.0, 1240.0) } else { (1920.0, 620.0) },
+        "header" => if two_x { (920.0, 430.0) } else { (460.0, 215.0) },
+        "icon" => (184.0, 184.0),
+        _ => (0.0, 0.0),
+    }
+}
+
+fn steam_original_mime(url: &str) -> &'static str {
+    let lower = url.split(['?', '#']).next().unwrap_or(url).to_lowercase();
+    if lower.ends_with(".png") { "image/png" }
+    else if lower.ends_with(".ico") { "image/x-icon" }
+    else if lower.ends_with(".webp") { "image/webp" }
+    else if lower.ends_with(".svg") { "image/svg+xml" }
+    else { "image/jpeg" }
+}
+
+fn push_steam_asset(map: &mut HashMap<String, Vec<Value>>, seen: &mut HashMap<String, Vec<String>>, kind: &str, appid: &str, url: &str, origin: &str) {
+    if !ARTWORK_KINDS.contains(&kind) {
+        return;
+    }
+    let clean = url.trim().replace("&amp;", "&");
+    let lower = clean.to_lowercase();
+    if !lower.starts_with("https://") || !lower.contains(".steamstatic.com/") {
+        return;
+    }
+    let urls = seen.entry(kind.to_string()).or_default();
+    if urls.iter().any(|u| u == &clean) {
+        return;
+    }
+    urls.push(clean.clone());
+    let (width, height) = steam_original_dimensions(kind, &clean);
+    let digest = format!("{:08x}", crc32fast::hash(clean.as_bytes()));
+    map.entry(kind.to_string()).or_default().push(json!({
+        "id": format!("steam-original-{}-{}-{}-{}", appid, kind, origin, digest),
+        "kind": kind,
+        "url": clean,
+        "source": "steam_original",
+        "origin": origin,
+        "mime": steam_original_mime(&clean),
+        "type": "static",
+        "width": width,
+        "height": height,
+        "score": if origin == "legacy" { 0 } else { 50 },
+        "animated": false,
+        "nsfw": false,
+        "humor": false
+    }));
+}
+
+/// Valeurs d'un nœud Steam (`{ "english": "hash/fichier.jpg" }` ou chaîne) : langues préférées d'abord.
+fn ordered_steam_lang_paths(value: &Value) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    let mut push = |raw: &str| {
+        let text = raw.trim();
+        if !text.is_empty() && !out.iter().any(|v| v == text) {
+            out.push(text.to_string());
+        }
+    };
+    match value {
+        Value::String(s) => push(s),
+        Value::Object(map) => {
+            for lang in ["french", "english", "schinese", "tchinese", "german", "spanish", "brazilian"] {
+                if let Some(Value::String(s)) = map.get(lang) {
+                    push(s);
+                }
+            }
+            for item in map.values() {
+                if let Value::String(s) = item {
+                    push(s);
+                }
+            }
+        }
+        _ => {}
+    }
+    out
+}
+
+fn steam_store_item_url(appid: &str, relative: &str) -> String {
+    let clean = relative.trim();
+    if clean.starts_with("https://") {
+        clean.to_string()
+    } else {
+        format!("https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/{}/{}", appid, clean.trim_start_matches('/'))
+    }
+}
+
+/// Extrait les artworks officiels du payload `api.steamcmd.net/v1/info/{appid}`
+/// (`common.library_assets_full` : capsule/cover, hero, header, logo + header_image + icônes).
+pub(crate) fn collect_steamcmd_assets(payload: &Value, appid: &str, map: &mut HashMap<String, Vec<Value>>, seen: &mut HashMap<String, Vec<String>>) {
+    let data = payload.get("data").unwrap_or(payload);
+    let app_owned = data.get(appid).cloned().or_else(|| payload.get(appid).cloned());
+    let fallback = payload.clone();
+    let app = app_owned.as_ref().unwrap_or(&fallback);
+    let Some(common) = app.get("common") else { return };
+    if let Some(full) = common.get("library_assets_full") {
+        let mappings: [(&str, &[&str]); 4] = [
+            ("cover", &["library_capsule", "library_600x900"]),
+            ("hero", &["library_hero"]),
+            ("header", &["library_header"]),
+            ("logo", &["library_logo"]),
+        ];
+        for (kind, keys) in mappings {
+            for key in keys {
+                let Some(node) = full.get(*key) else { continue };
+                if let Some(text) = node.as_str() {
+                    push_steam_asset(map, seen, kind, appid, &steam_store_item_url(appid, text), "steamcmd");
+                    continue;
+                }
+                for variant in ["image2x", "image"] {
+                    if let Some(value) = node.get(variant) {
+                        for rel in ordered_steam_lang_paths(value) {
+                            let url = steam_store_item_url(appid, &rel);
+                            push_steam_asset(map, seen, kind, appid, &url, &format!("steamcmd-{}-{}", key, variant));
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if let Some(header) = common.get("header_image") {
+        for rel in ordered_steam_lang_paths(header) {
+            let url = steam_store_item_url(appid, &rel);
+            push_steam_asset(map, seen, "header", appid, &url, "steamcmd-header-image");
+        }
+    }
+    if let Some(hash) = common.get("clienticon").and_then(|v| v.as_str()).map(str::trim).filter(|s| !s.is_empty()) {
+        let url = format!("https://cdn.cloudflare.steamstatic.com/steamcommunity/public/images/apps/{}/{}.ico", appid, hash);
+        push_steam_asset(map, seen, "icon", appid, &url, "steamcmd-clienticon");
+    }
+    if let Some(hash) = common.get("icon").and_then(|v| v.as_str()).map(str::trim).filter(|s| !s.is_empty()) {
+        let url = format!("https://cdn.cloudflare.steamstatic.com/steamcommunity/public/images/apps/{}/{}.jpg", appid, hash);
+        push_steam_asset(map, seen, "icon", appid, &url, "steamcmd-icon");
+    }
+}
+
+/// Extrait header + arrière-plan (hero) du payload `store.steampowered.com/api/appdetails`.
+pub(crate) fn collect_appdetails_assets(payload: &Value, appid: &str, map: &mut HashMap<String, Vec<Value>>, seen: &mut HashMap<String, Vec<String>>) {
+    let Some(data) = payload.get(appid).and_then(|v| v.get("data")) else { return };
+    for (field, kind) in [("header_image", "header"), ("background_raw", "hero"), ("background", "hero"), ("capsule_imagev5", "header")] {
+        if let Some(url) = data.get(field).and_then(|v| v.as_str()) {
+            push_steam_asset(map, seen, kind, appid, url, &format!("appdetails-{}", field));
+        }
+    }
+}
+
+fn steam_original_file_names(kind: &str) -> &'static [&'static str] {
+    match kind {
+        "cover" => &[
+            "library_capsule_2x.jpg", "library_capsule.jpg", "library_600x900_2x.jpg", "library_600x900.jpg",
+            "library_capsule_2x.png", "library_capsule.png", "library_600x900_2x.png", "library_600x900.png",
+        ],
+        "hero" => &["library_hero_2x.jpg", "library_hero.jpg", "library_hero_2x.png", "library_hero.png"],
+        "header" => &[
+            "library_header_2x.jpg", "library_header.jpg", "library_header_2x.png", "library_header.png",
+            "header_2x.jpg", "header.jpg", "header_2x.png", "header.png",
+            "capsule_616x353_2x.jpg", "capsule_616x353.jpg",
+        ],
+        "logo" => &["library_logo_2x.png", "library_logo.png", "logo_2x.png", "logo.png", "library_logo_2x.svg", "library_logo.svg", "logo_2x.svg", "logo.svg"],
+        "icon" => &["clienticon.ico", "icon.ico", "clienticon.png", "icon.png"],
+        _ => &[],
+    }
+}
+
+/// Chemins historiques sans hash (CDN Steam) : dernier recours pour les jeux anciens ou
+/// dont les assets ne sont pas exposés par l'API SteamCMD.
+fn add_legacy_steam_assets(appid: &str, map: &mut HashMap<String, Vec<Value>>, seen: &mut HashMap<String, Vec<String>>) {
+    for kind in ARTWORK_KINDS {
+        for name in steam_original_file_names(kind) {
+            let shared = format!("https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/{}/{}", appid, name);
+            push_steam_asset(map, seen, kind, appid, &shared, "legacy");
+            let cdn = format!("https://cdn.cloudflare.steamstatic.com/steam/apps/{}/{}", appid, name);
+            push_steam_asset(map, seen, kind, appid, &cdn, "legacy");
+        }
+    }
+}
+
+/// Découvre les artworks officiels Steam d'un AppID : API SteamCMD + appdetails + chemins historiques.
+pub(crate) async fn discover_steam_official_assets(client: &reqwest::Client, appid: &str) -> HashMap<String, Vec<Value>> {
+    let id = appid.trim();
+    let mut map: HashMap<String, Vec<Value>> = HashMap::new();
+    let mut seen: HashMap<String, Vec<String>> = HashMap::new();
+    if id.is_empty() || !id.chars().all(|c| c.is_ascii_digit()) {
+        return map;
+    }
+    let details_url = format!("{}?appids={}&l=english&cc=US", STEAM_APP_DETAILS, id);
+    let steamcmd_url = format!("{}/{}", STEAMCMD_INFO_API, id);
+    let details_fut = async {
+        let resp = client.get(&details_url).send().await.ok()?;
+        if !resp.status().is_success() { return None; }
+        resp.json::<Value>().await.ok()
+    };
+    let steamcmd_fut = async {
+        let resp = client.get(&steamcmd_url).send().await.ok()?;
+        if !resp.status().is_success() { return None; }
+        resp.json::<Value>().await.ok()
+    };
+    let (details, steamcmd) = tokio::join!(details_fut, steamcmd_fut);
+    if let Some(payload) = steamcmd {
+        collect_steamcmd_assets(&payload, id, &mut map, &mut seen);
+    }
+    if let Some(payload) = details {
+        collect_appdetails_assets(&payload, id, &mut map, &mut seen);
+    }
+    add_legacy_steam_assets(id, &mut map, &mut seen);
+    map
 }
 
 // ---------------------------------------------------------------------------
@@ -1273,7 +1524,12 @@ pub async fn scrape_steamgriddb(state: &Arc<AppState>, payload: Value) -> Result
         let n = get_str(&game, "name");
         if !n.is_empty() { n } else if !game_name.is_empty() { game_name.clone() } else if !clean_title.is_empty() { clean_title.clone() } else { search_name.clone() }
     };
-    let resolved_steam_appid = steam_appid_for_game(&client, &game, &steam_appid).await;
+    let mut resolved_steam_appid = steam_appid_for_game(&client, &game, &steam_appid).await;
+    if resolved_steam_appid.is_empty() && !search_name.trim().is_empty() {
+        if let Some((id, _)) = steam_store_best_match(&client, &search_name).await {
+            resolved_steam_appid = id;
+        }
+    }
     let sgdb_game_id = get_str(&game, "id");
 
     let mut assignments = Map::new();
@@ -1344,6 +1600,34 @@ pub async fn scrape_steamgriddb(state: &Arc<AppState>, payload: Value) -> Result
         }.await;
         if let Err(e) = result {
             errors.insert(kind.clone(), json!(e));
+        }
+    }
+
+    // Repli « artworks officiels Steam » : quand SteamGridDB ne fournit aucun média
+    // (ex. Aim Assault : fiche SGDB existante mais 0 grid/hero/logo/icon), on récupère
+    // les assets officiels du Steam Store via l'AppID Steam.
+    let missing: Vec<String> = kinds.iter().filter(|k| !assignments.contains_key(*k)).cloned().collect();
+    if !missing.is_empty() && !resolved_steam_appid.is_empty() {
+        let official = discover_steam_official_assets(&client, &resolved_steam_appid).await;
+        for kind in &missing {
+            let assets = official.get(kind).cloned().unwrap_or_default();
+            if assets.is_empty() {
+                continue;
+            }
+            let count = assets.iter().filter(|a| asset_is_safe(a)).count();
+            let previous = get_f64(&Value::Object(candidates.clone()), kind).unwrap_or(0.0) as usize;
+            candidates.insert(kind.clone(), json!(previous.max(count)));
+            let (_, path, err) = download_best_available(&client, assets, kind, &official_name, &cache_dir, false, asset_offset).await;
+            if !path.is_empty() {
+                assignments.insert(kind.clone(), json!(path));
+                sources.insert(kind.clone(), json!("steam_original"));
+                errors.remove(kind);
+                if kind == "cover" {
+                    errors.remove("coverStaticFallback");
+                }
+            } else if let Some(e) = err {
+                errors.entry(kind.clone()).or_insert(json!(e));
+            }
         }
     }
 
@@ -1424,7 +1708,12 @@ pub async fn browse_steamgriddb(state: &Arc<AppState>, payload: Value) -> Result
         if !n.is_empty() { n } else { clean_title.clone() }
     };
     let sgdb_game_id = get_str(&game, "id");
-    let resolved_steam_appid = steam_appid_for_game(&client, &game, &steam_appid).await;
+    let mut resolved_steam_appid = steam_appid_for_game(&client, &game, &steam_appid).await;
+    if resolved_steam_appid.is_empty() && !search_name.trim().is_empty() {
+        if let Some((id, _)) = steam_store_best_match(&client, &search_name).await {
+            resolved_steam_appid = id;
+        }
+    }
     let mut all_assets: Vec<Value> = Vec::new();
     if kind == "cover" && prefer_animated {
         if let Ok(fetched) = fetch_assets_for_kind(&client, &api_key, &kind, &sgdb_game_id, true).await {
@@ -1435,21 +1724,38 @@ pub async fn browse_steamgriddb(state: &Arc<AppState>, payload: Value) -> Result
     if let Ok(fetched) = fetch_assets_for_kind(&client, &api_key, &kind, &sgdb_game_id, false).await {
         all_assets.extend(fetched.get("assets").and_then(|v| v.as_array()).cloned().unwrap_or_default());
     }
-    let ranked = ranked_assets(all_assets, &kind, prefer_animated);
+    // Artworks officiels Steam ajoutés après les créations SteamGridDB (comme dans la
+    // version Windows/Electron : « View Original Steam Assets »).
+    let sgdb_ranked = ranked_assets(all_assets, &kind, prefer_animated);
+    let official_ranked = if resolved_steam_appid.is_empty() {
+        Vec::new()
+    } else {
+        let official = discover_steam_official_assets(&client, &resolved_steam_appid).await;
+        ranked_assets(official.get(&kind).cloned().unwrap_or_default(), &kind, false)
+    };
+    let ranked = unique_assets(sgdb_ranked.into_iter().chain(official_ranked).collect());
     let total = ranked.len();
     let start = offset.min(total);
-    let end = (start + limit).min(total);
     let cache_dir = state.paths.cache_dir.clone();
     let mut results: Vec<Value> = Vec::new();
     let mut errors: Vec<String> = Vec::new();
-    for asset in &ranked[start..end] {
+    // Certains chemins officiels historiques n'existent pas (404) : on continue au-delà de la
+    // première page jusqu'à obtenir `limit` résultats valides (ou épuiser un nombre d'essais borné).
+    let max_attempts = (limit * 4).max(limit);
+    let mut cursor = start;
+    let mut attempts = 0usize;
+    while cursor < total && results.len() < limit && attempts < max_attempts {
+        let asset = &ranked[cursor];
+        cursor += 1;
+        attempts += 1;
         match download_artwork(&client, asset, &kind, &official_name, &cache_dir).await {
             Ok(path) => {
                 let dim = asset.get("dimensions");
+                let source = if get_str(asset, "source") == "steam_original" { "steam_original" } else { "steamgriddb" };
                 results.push(json!({
                     "path": path.to_string_lossy(),
                     "assetId": get_str(asset, "id"),
-                    "source": "steamgriddb",
+                    "source": source,
                     "url": get_str(asset, "url"),
                     "mime": get_str(asset, "mime"),
                     "width": get_f64(asset, "width").or_else(|| dim.and_then(|d| get_f64(d, "width"))).unwrap_or(0.0),
@@ -1460,6 +1766,7 @@ pub async fn browse_steamgriddb(state: &Arc<AppState>, payload: Value) -> Result
             Err(e) => errors.push(e),
         }
     }
+    let end = cursor;
     let release_date = { let d = get_str(&game, "release_date"); if d.is_empty() { get_str(&game, "releaseDate") } else { d } };
     Ok(json!({
         "ok": true,
@@ -1616,6 +1923,13 @@ pub async fn scrape_all_media(app: &AppHandle, state: &Arc<AppState>, store_id: 
             if n.is_empty() { title.clone() } else { n }
         };
         let gid = get_str(&game, "id");
+        let mut resolved_steam_appid = steam_appid_for_game(&client, &game, "").await;
+        if resolved_steam_appid.is_empty() {
+            if let Some((id, _)) = steam_store_best_match(&client, &search_title).await {
+                resolved_steam_appid = id;
+            }
+        }
+        let mut official_assets: Option<HashMap<String, Vec<Value>>> = None;
         let mut assignments = Map::new();
         for kind in &kinds {
             if control.is_cancelled() {
@@ -1681,6 +1995,23 @@ pub async fn scrape_all_media(app: &AppHandle, state: &Arc<AppState>, store_id: 
                     chosen_path = downloaded.1;
                 } else {
                     last_error = downloaded.2;
+                }
+            }
+            if chosen_path.is_empty() && !resolved_steam_appid.is_empty() {
+                if official_assets.is_none() {
+                    official_assets = Some(discover_steam_official_assets(&client, &resolved_steam_appid).await);
+                }
+                let assets = official_assets.as_ref().and_then(|m| m.get(kind)).cloned().unwrap_or_default();
+                if !assets.is_empty() {
+                    let downloaded = match cancellable(&control, download_best_available(&client, assets, kind, &official_name, &cache_dir, false, 0)).await {
+                        Some(v) => v,
+                        None => { cancelled = true; break 'jobs; }
+                    };
+                    if !downloaded.1.is_empty() {
+                        chosen_path = downloaded.1;
+                    } else if last_error.is_none() {
+                        last_error = downloaded.2;
+                    }
                 }
             }
             if !chosen_path.is_empty() {
@@ -1861,5 +2192,96 @@ mod inspect_drop_tests {
         assert_eq!(get_str(&v, "gameNameSource"), "FOLDER");
         let v = crate::handlers::inspect_launch_file("/mnt/Jeux/Hades II/Hades II.exe");
         assert_eq!(get_str(&v, "suggestedTitle"), "Hades II");
+    }
+}
+
+
+#[cfg(test)]
+mod steam_official_tests {
+    use super::*;
+
+    #[test]
+    fn steamcmd_payload_maps_official_asset_kinds() {
+        let payload = json!({
+            "data": {
+                "3047310": {
+                    "common": {
+                        "library_assets_full": {
+                            "library_capsule": {
+                                "image": {"english": "64fdb3cb9368fe5d3492adfd89cb0433f4169ba8/library_600x900.jpg"},
+                                "image2x": {"english": "64fdb3cb9368fe5d3492adfd89cb0433f4169ba8/library_600x900_2x.jpg"}
+                            },
+                            "library_hero": {"image": {"english": "6633a7b96901014a9bd42cbdafa03bfa4b89078f/library_hero.jpg"}},
+                            "library_header": {"image": {"english": "814cdd4aad25292481ac42e8cf7bec3ff4c13503/library_header.jpg"}},
+                            "library_logo": {"image": {"english": "745511b793e86245178875e236d2ebb44ff60c77/logo.png"}}
+                        },
+                        "header_image": {"english": "814cdd4aad25292481ac42e8cf7bec3ff4c13503/header.jpg"},
+                        "clienticon": "02949a61f552c8970510a5530512a4ac58a42333"
+                    }
+                }
+            }
+        });
+        let mut map = HashMap::new();
+        let mut seen = HashMap::new();
+        collect_steamcmd_assets(&payload, "3047310", &mut map, &mut seen);
+        for kind in ["cover", "hero", "header", "logo", "icon"] {
+            let list = map.get(kind).cloned().unwrap_or_default();
+            assert!(!list.is_empty(), "aucun asset officiel pour {}", kind);
+            for asset in &list {
+                let url = get_str(asset, "url");
+                assert!(url.starts_with("https://") && url.contains(".steamstatic.com/"), "URL invalide: {}", url);
+                assert_eq!(get_str(asset, "source"), "steam_original");
+                assert_ne!(asset["score"], 0);
+            }
+        }
+        let cover = map.get("cover").unwrap();
+        assert!(cover.iter().any(|a| get_str(a, "url").contains("64fdb3cb9368fe5d3492adfd89cb0433f4169ba8/library_600x900_2x.jpg")));
+        assert_eq!(get_f64(&cover[0], "width"), Some(600.0));
+        assert_eq!(get_f64(&cover[0], "height"), Some(900.0));
+        let icon_urls: Vec<String> = map.get("icon").unwrap().iter().map(|a| get_str(a, "url")).collect();
+        assert!(icon_urls.iter().any(|u| u.ends_with("02949a61f552c8970510a5530512a4ac58a42333.ico")));
+    }
+
+    #[test]
+    fn appdetails_payload_maps_header_and_hero() {
+        let payload = json!({
+            "3047310": {
+                "success": true,
+                "data": {
+                    "header_image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3047310/814cdd/header.jpg?t=1",
+                    "background_raw": "https://store.akamai.steamstatic.com/images/storepagebackground/app/3047310?t=1",
+                    "capsule_image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3047310/x/capsule_231x87.jpg"
+                }
+            }
+        });
+        let mut map = HashMap::new();
+        let mut seen = HashMap::new();
+        collect_appdetails_assets(&payload, "3047310", &mut map, &mut seen);
+        assert_eq!(map.get("header").map(|v| v.len()), Some(1));
+        assert!(map.get("hero").map(|v| !v.is_empty()).unwrap_or(false));
+        assert!(map.get("cover").is_none());
+    }
+
+    #[test]
+    fn official_steam_assets_rank_discovered_before_legacy() {
+        let mut map = HashMap::new();
+        let mut seen = HashMap::new();
+        push_steam_asset(&mut map, &mut seen, "cover", "3047310", "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3047310/64fdb3cb/library_600x900_2x.jpg", "steamcmd-library_capsule-image2x");
+        add_legacy_steam_assets("3047310", &mut map, &mut seen);
+        let ranked = ranked_assets(map.get("cover").cloned().unwrap_or_default(), "cover", false);
+        assert!(get_str(&ranked[0], "url").contains("/store_item_assets/steam/apps/3047310/64fdb3cb/"), "le chemin découvert doit passer avant les chemins legacy : {}", get_str(&ranked[0], "url"));
+    }
+
+    #[test]
+    #[ignore = "réseau requis : découvre les artworks officiels Steam de Aim Assault (AppID 3047310)"]
+    fn live_discover_steam_official_assets_for_aim_assault() {
+        let rt = tokio::runtime::Builder::new_multi_thread().enable_all().build().unwrap();
+        let map = rt.block_on(async {
+            let client = http_client();
+            discover_steam_official_assets(&client, "3047310").await
+        });
+        for kind in ["cover", "hero", "header", "logo"] {
+            assert!(!map.get(kind).map(|v| v.is_empty()).unwrap_or(true), "aucun candidat officiel pour {}", kind);
+        }
     }
 }

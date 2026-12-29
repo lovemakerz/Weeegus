@@ -28,8 +28,9 @@
   Riot/Xbox/itch) sont retirés. Cache `cache/source-discovery.json`, favoris/masquage/alias, ajout à la
   bibliothèque, médias.
 - **Artworks** : SteamGridDB (recherche, choix, scraping cover/hero/header/logo/icon, covers animées
-  priorisées), cache local, aperçus, extraction d'icônes `.ico`/`.exe` (ressources PE), fonds animés V3
-  (poster WebP + WebM VP9 via ffmpeg).
+  priorisées) et **repli sur les artworks officiels Steam** (AppID Steam : SteamCMD `library_assets_full`,
+  `appdetails`, CDN historique) quand SteamGridDB ne fournit rien, cache local, aperçus, extraction
+  d'icônes `.ico`/`.exe` (ressources PE), fonds animés V3 (poster WebP + WebM VP9 via ffmpeg).
 - **Raccourcis Steam** : lecture/écriture binaire `shortcuts.vdf`, comptes Steam, artworks `grid/`.
 
 ## 2. Spécificités Linux (parité Faugus Launcher)
@@ -210,7 +211,7 @@ les commandes Rust (`weegus_ipc`) et les événements Tauri. Les ajouts Rust-onl
 
 ## 6. Tests et validation
 
-- `cargo test` : **48 tests** — données/réglages/migrations, CRUD jeux + profil Linux, sauvegarde ZIP
+- `cargo test` : **51 tests** — données/réglages/migrations, CRUD jeux + profil Linux, sauvegarde ZIP
   aller-retour et rejet d'archive corrompue, parseurs Steam/Heroic/RecompLauncher, lancement natif et
   commandes Proton/UMU, covers animées, radio/médias, et mise à jour (comparaison de versions, canaux
   d'installation AppImage/tarball/système/développement, manifeste multi-paquets, extraction
@@ -250,8 +251,8 @@ les commandes Rust (`weegus_ipc`) et les événements Tauri. Les ajouts Rust-onl
 - **Fournisseurs Windows natifs** (Epic, GOG, Amazon, EA, Ubisoft, Xbox, Battle.net, Rockstar, Riot, itch) :
   non pris en charge ; Steam, Heroic (Epic/GOG/Amazon) et RecompLauncher fonctionnent. Les tuiles restent
   visibles avec le bouton « Découvrir ce launcher ».
-- **SteamGridDB** : le repli « artworks Steam officiels » et les logos SVG complexes ne sont pas repris ;
-  le scraping principal (5 familles, covers animées) fonctionne.
+- **Artworks** : les logos SVG complexes ne sont pas repris ; le scraping SteamGridDB (5 familles,
+  covers animées) et le repli sur les artworks officiels Steam (cover/hero/header/logo/icône) fonctionnent.
 - **Position de fenêtre sous Wayland** : le protocole Wayland ne permet pas à une application de lire ou
   fixer sa position globale (c'est le compositeur KWin qui place la fenêtre). La taille, l'état maximisé
   et (sous X11/XWayland) la position sont mémorisés ; sous Wayland, la position est choisie par KWin.

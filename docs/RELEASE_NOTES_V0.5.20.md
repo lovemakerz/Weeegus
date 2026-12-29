@@ -1,0 +1,4 @@
+- Repli « artworks officiels Steam » : quand SteamGridDB ne fournit aucun média (fiche sans artwork comme Aim Assault, ou jeu absent de SteamGridDB), Weeegus récupère les visuels officiels Steam via l'AppID Steam (API SteamCMD `library_assets_full`, `appdetails`, CDN historique) — cover, hero, header, logo et icône.
+- Corrige Aim Assault (AppID Steam 3047310, fiche SteamGridDB 5462579 sans aucun grid/hero/logo/icon) : cover, hero, header, logo et icône sont désormais trouvés automatiquement (source « Steam Original »).
+- Repli intégré au scraping automatique (ajout/édition de jeu), au scraping en lot et au navigateur d'artworks ; le navigateur saute les chemins CDN indisponibles (404) au lieu de renvoyer une page vide.
+- Résolution : les jeux absents de SteamGridDB mais présents sur le Steam Store sont retrouvés par recherche Steam Store (AppID + nom officiel).
