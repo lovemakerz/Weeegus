@@ -1127,7 +1127,7 @@ pub fn build_windows_spec(paths: &StoragePaths, game: &Value, game_id: &str) -> 
         args: game_args,
         env: HashMap::new(),
         env_remove: vec![],
-        cwd,
+        cwd: cwd.clone(),
         mode: "spawn",
         prefix: None,
         resolved_target: target.clone(),
@@ -1559,6 +1559,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(target_os = "linux")]
     fn linux_spec_injects_lossless_environment_when_available() {
         if detect_lossless_dll().is_none() || detect_lsfg_layer().is_none() {
             return; // environnement sans Lossless Scaling / LSFG-VK : test ignoré
