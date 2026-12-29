@@ -4687,7 +4687,7 @@ dependencies = [
 
 [[package]]
 name = "weeegus"
-version = "0.5.21"
+version = "0.5.22"
 dependencies = [
  "anyhow",
  "axum",

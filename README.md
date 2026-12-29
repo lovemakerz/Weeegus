@@ -85,6 +85,8 @@ Autres comportements Linux :
   confirmation avec chemins affichés et protections (dossier personnel, données Weeegus, liens symboliques) ;
 - radio : proxy HTTP local en flux (direct + HLS/m3u8 réécrit, playlists M3U/PLS, métadonnées) ;
 - démarrage **direct** : pas de splash vidéo → lancement plus rapide ;
+- **lancement au démarrage** : l'option « Général → Lancement au démarrage » crée ou retire le fichier XDG
+  `~/.config/autostart/weeegus.desktop` (cible l'AppImage ou le binaire installé, mis à jour à chaque lancement) ;
 - **médias sans gel** : en AppImage, les greffons GStreamer sont copiés vers un cache stable et le registre
   GStreamer est préchauffé en arrière-plan au démarrage (chemin de montage de l'AppImage différent à chaque
   lancement) — plus de blocage de plusieurs secondes au premier Live, à l'Easter Egg 2 de « À propos » ou au
@@ -215,7 +217,7 @@ les commandes Rust (`weegus_ipc`) et les événements Tauri. Les ajouts Rust-onl
 
 ## 6. Tests et validation
 
-- `cargo test` : **52 tests** — données/réglages/migrations, CRUD jeux + profil Linux, sauvegarde ZIP
+- `cargo test` : **54 tests** — données/réglages/migrations, CRUD jeux + profil Linux, sauvegarde ZIP
   aller-retour et rejet d'archive corrompue, parseurs Steam/Heroic/RecompLauncher, lancement natif et
   commandes Proton/UMU, covers animées, radio/médias, et mise à jour (comparaison de versions, canaux
   d'installation AppImage/tarball/système/développement, manifeste multi-paquets, extraction

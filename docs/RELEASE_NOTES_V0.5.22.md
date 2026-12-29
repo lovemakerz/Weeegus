@@ -1,0 +1,4 @@
+- « Lancement au démarrage » fonctionne désormais sous Linux : cocher l'option crée `~/.config/autostart/weeegus.desktop` (cible l'AppImage elle-même ou le binaire installé), la décocher le retire, et le chemin est resynchronisé à chaque lancement (utile après une mise à jour de l'AppImage).
+- Suppression de la mention « Windows » dans le libellé et l'aide du réglage, dans les 14 langues : « Lancement au démarrage » / « Ajoute ou retire Weeegus des applications lancées automatiquement avec votre session. »
+- « Réduire au lancement d'un jeu » et « Fermer au lancement d'un jeu » restent actifs sous Linux (comportement inchangé).
+- Inclut les V0.5.21 (médias sans gel en AppImage) et V0.5.20 (repli artworks officiels Steam pour Aim Assault et les jeux sans médias SteamGridDB).

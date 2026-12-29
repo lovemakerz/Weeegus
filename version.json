@@ -1,6 +1,6 @@
 {
   "app": "weeegus-rust",
-  "version": "0.5.21",
+  "version": "0.5.22",
   "reference_windows_version": "0.4.295",
   "channel": "stable",
   "platforms": [
@@ -11,6 +11,6 @@
   "default_theme_reset_version": "0.4.257",
   "package_type": "source",
   "release_date": "2026-12-29",
-  "notes": "Version native Rust de Weeegus Launcher — Linux + Windows. V0.5.21 : supprime les gels de plusieurs secondes au premier média en AppImage (premier clic sur Live, image Easter Egg 2 dans « À propos », sons et radio) — greffons GStreamer copiés vers un dossier stable, registre dédié et préchauffage en arrière-plan au démarrage ; inclut aussi le repli « artworks officiels Steam » de la V0.5.20 (Aim Assault et jeux sans artworks SteamGridDB).",
+  "notes": "Version native Rust de Weeegus Launcher — Linux + Windows. V0.5.22 : le réglage « Lancement au démarrage » fonctionne désormais sous Linux (fichier XDG ~/.config/autostart/weeegus.desktop, cible l'AppImage ou le binaire installé, synchronisé à chaque lancement) et le libellé « Windows » est retiré dans les 14 langues. Inclut la V0.5.21 (médias sans gel en AppImage : cache GStreamer stable + préchauffage) et la V0.5.20 (repli artworks officiels Steam pour Aim Assault et les jeux sans médias SteamGridDB).",
   "license": "MIT"
 }

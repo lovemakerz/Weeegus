@@ -1027,6 +1027,23 @@ pub fn run() {
             let handle = app.handle().clone();
             app.manage(state_for_setup.clone());
             crate::dialogs::set_last_dir_file(state_for_setup.paths.cache_dir.join("dialog-last-dir.txt"));
+            // Linux : applique l'option « Lancement au démarrage » (et met à jour le chemin de
+            // l'AppImage après une mise à jour ou un déplacement du fichier).
+            #[cfg(target_os = "linux")]
+            {
+                let startup_enabled = {
+                    let _g = state_for_setup.data_lock.lock().unwrap();
+                    state_for_setup
+                        .data
+                        .load()
+                        .ok()
+                        .and_then(|data| data.pointer("/settings/general/launchAtWindowsStartup").map(truthy))
+                        .unwrap_or(false)
+                };
+                if startup_enabled {
+                    crate::handlers::apply_startup_setting(true);
+                }
+            }
             create_main_window(&handle, &state_for_setup);
             Ok(())
         });

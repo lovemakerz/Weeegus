@@ -599,7 +599,89 @@ fn system_locale() -> String {
     "en-US".to_string()
 }
 
-fn apply_startup_setting(enabled: bool) {
+#[cfg(target_os = "linux")]
+/// Chemin du fichier XDG Autostart de Weeegus (`~/.config/autostart/weeegus.desktop`).
+fn linux_autostart_file() -> Option<PathBuf> {
+    let base = std::env::var_os("XDG_CONFIG_HOME")
+        .filter(|v| !v.is_empty())
+        .map(PathBuf::from)
+        .filter(|p| p.is_absolute())
+        .or_else(|| dirs::home_dir().map(|h| h.join(".config")))?;
+    Some(base.join("autostart").join("weeegus.desktop"))
+}
+
+/// Cible lancée à l'ouverture de session : l'AppImage elle-même (le binaire monté dans
+/// `/tmp/.mount_…` est éphémère) ou le binaire installé.
+#[cfg(target_os = "linux")]
+fn linux_autostart_target() -> Option<PathBuf> {
+    if let Some(raw) = std::env::var_os("APPIMAGE").filter(|v| !v.is_empty()) {
+        let path = PathBuf::from(raw);
+        if path.is_absolute() {
+            return Some(path);
+        }
+        if let Ok(cwd) = std::env::current_dir() {
+            return Some(cwd.join(path));
+        }
+    }
+    let exe = std::env::current_exe().ok()?;
+    Some(std::fs::canonicalize(&exe).unwrap_or(exe))
+}
+
+/// Échappe une valeur `Exec=` selon la spécification Desktop Entry (guillemets doubles,
+/// caractères réservés échappés, `%` doublé pour ne pas être interprété comme code de champ).
+#[cfg(target_os = "linux")]
+fn desktop_exec_quote(path: &str) -> String {
+    let mut out = String::with_capacity(path.len() + 2);
+    out.push('"');
+    for ch in path.chars() {
+        match ch {
+            '\\' | '"' | '`' | '$' => {
+                out.push('\\');
+                out.push(ch);
+            }
+            '%' => out.push_str("%%"),
+            _ => out.push(ch),
+        }
+    }
+    out.push('"');
+    out
+}
+
+#[cfg(target_os = "linux")]
+fn linux_autostart_desktop_content(exec: &Path) -> String {
+    format!(
+        "[Desktop Entry]\nType=Application\nName=Weeegus Launcher\nName[fr]=Weeegus Launcher\nComment=Weeegus game launcher\nComment[fr]=Lanceur de jeux Weeegus\nExec={}\nIcon=weeegus\nTerminal=false\nCategories=Game;\nStartupNotify=true\nStartupWMClass=weeegus\nX-GNOME-Autostart-enabled=true\n",
+        desktop_exec_quote(&exec.to_string_lossy())
+    )
+}
+
+/// Crée, met à jour ou supprime le fichier d'autostart Linux (fonction purement fichier, testable).
+#[cfg(target_os = "linux")]
+fn write_linux_autostart(dir: &Path, enabled: bool, exec: Option<&Path>) -> std::io::Result<()> {
+    let path = dir.join("weeegus.desktop");
+    if !enabled {
+        return match std::fs::remove_file(&path) {
+            Ok(()) => Ok(()),
+            Err(err) if err.kind() == std::io::ErrorKind::NotFound => Ok(()),
+            Err(err) => Err(err),
+        };
+    }
+    let exec = exec.ok_or_else(|| std::io::Error::new(std::io::ErrorKind::NotFound, "exécutable Weeegus introuvable"))?;
+    std::fs::create_dir_all(dir)?;
+    let tmp = dir.join(format!(".weeegus.desktop.tmp-{}", std::process::id()));
+    let content = linux_autostart_desktop_content(exec);
+    if let Err(err) = std::fs::write(&tmp, content) {
+        let _ = std::fs::remove_file(&tmp);
+        return Err(err);
+    }
+    if let Err(err) = std::fs::rename(&tmp, &path) {
+        let _ = std::fs::remove_file(&tmp);
+        return Err(err);
+    }
+    Ok(())
+}
+
+pub(crate) fn apply_startup_setting(enabled: bool) {
     #[cfg(target_os = "windows")]
     {
         let _ = enabled;
@@ -616,9 +698,51 @@ fn apply_startup_setting(enabled: bool) {
         };
         let _ = status;
     }
-    #[cfg(not(target_os = "windows"))]
+    #[cfg(target_os = "linux")]
+    {
+        let Some(file) = linux_autostart_file() else { return };
+        let Some(dir) = file.parent() else { return };
+        let target = linux_autostart_target();
+        if let Err(err) = write_linux_autostart(dir, enabled, target.as_deref()) {
+            eprintln!("[weeegus] démarrage automatique Linux : {}", err);
+        }
+    }
+    #[cfg(not(any(target_os = "windows", target_os = "linux")))]
     {
         let _ = enabled;
+    }
+}
+
+#[cfg(all(test, target_os = "linux"))]
+mod linux_autostart_tests {
+    use super::*;
+
+    #[test]
+    fn desktop_exec_quote_escapes_desktop_entry_special_characters() {
+        assert_eq!(desktop_exec_quote("/home/user/Weeegus.AppImage"), "\"/home/user/Weeegus.AppImage\"");
+        assert_eq!(
+            desktop_exec_quote("/mnt/SSD JEUX/we\"e$g`us\\app%f.AppImage"),
+            "\"/mnt/SSD JEUX/we\\\"e\\$g\\`us\\\\app%%f.AppImage\""
+        );
+    }
+
+    #[test]
+    fn linux_autostart_writes_valid_desktop_file_and_removes_it() {
+        let dir = std::env::temp_dir().join(format!("weeegus-autostart-test-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let exec = Path::new("/home/user/Applications/Weeegus Launcher.AppImage");
+        write_linux_autostart(&dir, true, Some(exec)).unwrap();
+        let path = dir.join("weeegus.desktop");
+        let content = std::fs::read_to_string(&path).unwrap();
+        assert!(content.starts_with("[Desktop Entry]\n"));
+        assert!(content.contains("Type=Application\n"));
+        assert!(content.contains("Exec=\"/home/user/Applications/Weeegus Launcher.AppImage\"\n"), "Exec incorrect: {content}");
+        assert!(content.contains("X-GNOME-Autostart-enabled=true\n"));
+        assert!(!content.contains("Windows"));
+        write_linux_autostart(&dir, false, None).unwrap();
+        assert!(!path.exists(), "le fichier autostart doit être supprimé");
+        write_linux_autostart(&dir, false, None).unwrap();
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }
 
