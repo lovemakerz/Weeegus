@@ -5,11 +5,6 @@ on:
     branches: [main, master, rust]
   pull_request:
   workflow_dispatch:
-    inputs:
-      build_appimage:
-        description: Construire aussi l'AppImage (tauri-cli, WebKitGTK + GStreamer embarqués)
-        type: boolean
-        default: false
 
 jobs:
   linux:
@@ -21,23 +16,14 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libsoup-3.0-dev librsvg2-dev \
-            build-essential curl wget file pkg-config libssl-dev patchelf \
-            gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-libav gstreamer1.0-tools ffmpeg
+            build-essential curl wget file pkg-config libssl-dev \
+            gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-libav ffmpeg
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - name: Tests Rust
         run: cargo test --locked
-      - name: Outil AppImage (tauri-cli)
-        if: ${{ inputs.build_appimage == true }}
-        run: cargo install tauri-cli --version "^2" --locked
       - name: Livrables Linux + manifeste de mise à jour
-        shell: bash
-        run: |
-          if [ "${{ inputs.build_appimage }}" = "true" ]; then
-            scripts/build-release.sh --skip-tests
-          else
-            scripts/build-release.sh --skip-tests --skip-appimage
-          fi
+        run: scripts/build-release.sh --skip-tests --skip-appimage
       - uses: actions/upload-artifact@v4
         with:
           name: weeegus-linux-deliverables
@@ -46,12 +32,6 @@ jobs:
             dist/Weeegus_Rust_V*_Source.zip
             dist/Weeegus_Rust_V*_SHA256SUMS.txt
             dist/update/version.json
-      - name: Artefact AppImage (Ubuntu 22.04)
-        if: ${{ inputs.build_appimage == true }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: weeegus-linux-appimage
-          path: dist/Weeegus_Rust_V*_x86_64.AppImage
 
   windows:
     name: Windows — tests + build release

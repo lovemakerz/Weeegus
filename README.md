@@ -127,9 +127,10 @@ python3 scripts/check-locales.py
 
 **Livrable Linux** : l'**AppImage** (`dist/Weeegus_Rust_V*_x86_64.AppImage`, publiée dans les releases GitHub)
 est le format de distribution recommandé ; le tarball ci-dessous reste disponible pour une installation
-utilisateur classique. L'AppImage est construite sur Ubuntu 22.04 avec WebKitGTK 4.1 et les plugins GStreamer
-embarqués (`bundleMediaFramework`) : elle fonctionne sur les distributions disposant de glibc ≥ 2.35
-(Ubuntu 22.04+, Debian 12+, Fedora, Arch/CachyOS, SteamOS) sans installer WebKitGTK ni GStreamer.
+utilisateur classique. L'AppImage est construite sur CachyOS/Arch avec WebKitGTK 4.1 (2.54.5) et les plugins GStreamer
+embarqués (`bundleMediaFramework`) : elle fonctionne sur les distributions disposant de glibc ≥ 2.44
+(CachyOS/Arch et distributions récentes) sans installer WebKitGTK ni GStreamer. Le build Ubuntu 22.04
+(WebKitGTK 2.44) s'est révélé beaucoup trop lent (~10 i/s) et n'est pas utilisé.
 
 Installation utilisateur (réversible, sans root) :
 
@@ -202,6 +203,11 @@ les commandes Rust (`weegus_ipc`) et les événements Tauri. Les ajouts Rust-onl
   d'installation AppImage/tarball/système/développement, manifeste multi-paquets, extraction
   d'archive contrôlée, empreinte SHA-256, remplacement atomique).
 - `python3 scripts/check-locales.py` : **1219 clés × 14 langues**, 939 clés utilisées vérifiées.
+- **Fenêtre** : taille, état maximisé et position (X11) mémorisés dans `data/window_state.json` ;
+  sauvegarde à la fermeture, lors d'une mise à jour et à la sortie du mode Live / des modales ; les
+  dimensions du mode Live ou maximisé ne remplacent jamais les dimensions normales. Sous Wayland, la
+  position globale est gérée par le compositeur (non lisible/imposable par l'application) : la taille
+  et l'état maximisé sont mémorisés, la position l'est sous X11/XWayland.
 - Validations en conditions réelles (Linux Wayland, RTX 3090) :
   - performances : grille de 73–77 jeux à 54–60 i/s après conversion des médias en vignettes statiques
     (cache `source-artworks` 610 Mo → 25 Mo), accueil ~60 i/s, catégories 54–61 i/s, radio 57–60 i/s ;
@@ -233,6 +239,9 @@ les commandes Rust (`weegus_ipc`) et les événements Tauri. Les ajouts Rust-onl
   visibles avec le bouton « Découvrir ce launcher ».
 - **SteamGridDB** : le repli « artworks Steam officiels » et les logos SVG complexes ne sont pas repris ;
   le scraping principal (5 familles, covers animées) fonctionne.
+- **Position de fenêtre sous Wayland** : le protocole Wayland ne permet pas à une application de lire ou
+  fixer sa position globale (c'est le compositeur KWin qui place la fenêtre). La taille, l'état maximisé
+  et (sous X11/XWayland) la position sont mémorisés ; sous Wayland, la position est choisie par KWin.
 - **Mise à jour** : automatique pour l'installation par tarball (`~/.local/bin/weeegus`) et pour l'AppImage
   (téléchargement HTTPS vérifié SHA-256 + empreinte de référence, remplacement atomique, redémarrage) ;
   Les paquets système sont mis à jour par leur gestionnaire et l'application l'indique sans rien

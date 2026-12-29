@@ -635,6 +635,8 @@ fn spawn_restart_after_exit(exe: PathBuf, pid: u32) {
 
 #[cfg(not(target_os = "windows"))]
 fn schedule_app_exit(app: &AppHandle) {
+    // Mémorise la fenêtre avant le redémarrage provoqué par une mise à jour.
+    let _ = crate::handlers::flush_window_state(app);
     let handle = app.clone();
     std::thread::spawn(move || {
         std::thread::sleep(std::time::Duration::from_millis(700));

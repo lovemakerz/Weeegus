@@ -1,6 +1,6 @@
 {
   "app": "weeegus-rust",
-  "version": "0.5.18",
+  "version": "0.5.19",
   "reference_windows_version": "0.4.295",
   "channel": "stable",
   "platforms": [
@@ -11,6 +11,6 @@
   "default_theme_reset_version": "0.4.257",
   "package_type": "source",
   "release_date": "2026-12-29",
-  "notes": "Version native Rust de Weeegus Launcher — Linux + Windows. V0.5.18 : correction du plantage de l'AppImage en mode Live (WebKitWebProcess SIGSEGV dans le thread audio GStreamer) — nettoyage des variables GST_PLUGIN_SYSTEM_PATH héritées d'AppRun quand leurs dossiers sont absents, prise en compte des chemins GStreamer versionnés, et AppImage construite sur Ubuntu 22.04 avec bundleMediaFramework (WebKitGTK 4.1 et plugins GStreamer embarqués). Intègre la V0.5.16 (mise à jour Linux, AppImage).",
+  "notes": "Version native Rust de Weeegus Launcher — Linux + Windows. V0.5.19 : AppImage reconstruite sur CachyOS/Arch (WebKitGTK 2.54.5 + plugins GStreamer embarqués via bundleMediaFramework) — corrige la lenteur extrême de la 0.5.18 construite sur Ubuntu 22.04 (WebKitGTK 2.44, ~10 i/s) tout en gardant le correctif du mode Live ; chemins de plugins GStreamer fusionnés (variables versionnées et non versionnées) ; mémorisation fiable de la fenêtre : taille, état maximisé, position (X11), sauvegarde à la fermeture, lors d'une mise à jour et à la sortie du mode Live/des modales (les dimensions Live/maximisées ne remplacent plus les dimensions normales).",
   "license": "MIT"
 }

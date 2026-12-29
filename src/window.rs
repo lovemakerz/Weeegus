@@ -4,6 +4,7 @@ use crate::state::AppState;
 use crate::util::*;
 use once_cell::sync::Lazy;
 use serde_json::{json, Value};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
 use tauri::{AppHandle, Manager, PhysicalPosition, PhysicalSize, Position, Size, WebviewWindow};
 
@@ -30,6 +31,7 @@ static LAYOUT: Lazy<Mutex<LayoutState>> = Lazy::new(|| {
         modal: None,
         paused: false,
         last_normal: None,
+        maximized: false,
     })
 });
 
@@ -37,13 +39,43 @@ struct LayoutState {
     live: Option<LiveState>,
     modal: Option<ModalFitState>,
     paused: bool,
+    /// Dernières dimensions/position « normales » (jamais celles du mode Live, modal ou maximisé).
     last_normal: Option<Bounds>,
+    /// Dernier état maximisé connu (persisté avec last_normal).
+    maximized: bool,
 }
 
 struct LiveState {
     original: Bounds,
     original_min: (f64, f64),
     was_resizable: bool,
+    was_maximized: bool,
+}
+
+/// Demande d'agrandissement (maximisé) mémorisée, appliquée après l'affichage de la fenêtre.
+static PENDING_STARTUP_MAXIMIZE: AtomicBool = AtomicBool::new(false);
+
+pub fn request_startup_maximize() {
+    PENDING_STARTUP_MAXIMIZE.store(true, Ordering::SeqCst);
+}
+
+pub fn take_startup_maximize() -> bool {
+    PENDING_STARTUP_MAXIMIZE.swap(false, Ordering::SeqCst)
+}
+
+/// Vrai si la session graphique est Wayland (le compositeur gère la position globale :
+/// un client Wayland ne peut ni lire ni fixer sa position à l'écran).
+fn session_is_wayland() -> bool {
+    if let Ok(backend) = std::env::var("GDK_BACKEND") {
+        let b = backend.to_ascii_lowercase();
+        if b.contains("wayland") {
+            return true;
+        }
+        if b.split(',').any(|p| p.trim() == "x11") {
+            return false;
+        }
+    }
+    std::env::var_os("WAYLAND_DISPLAY").map(|v| !v.is_empty()).unwrap_or(false)
 }
 
 struct ModalRequest {
@@ -63,22 +95,56 @@ fn main_window(app: &AppHandle) -> Option<WebviewWindow> {
     app.get_webview_window("main")
 }
 
+fn monitor_area(monitor: &tauri::Monitor) -> MonitorArea {
+    let scale = monitor.scale_factor();
+    let pos = monitor.position();
+    let size = monitor.size();
+    MonitorArea {
+        x: pos.x as f64 / scale,
+        y: pos.y as f64 / scale,
+        width: size.width as f64 / scale,
+        height: size.height as f64 / scale,
+    }
+}
+
 fn monitor_for(window: &WebviewWindow) -> MonitorArea {
     let monitor = window.current_monitor().ok().flatten().or_else(|| window.primary_monitor().ok().flatten());
     match monitor {
-        Some(m) => {
-            let scale = m.scale_factor();
-            let pos = m.position();
-            let size = m.size();
-            MonitorArea {
-                x: pos.x as f64 / scale,
-                y: pos.y as f64 / scale,
-                width: size.width as f64 / scale,
-                height: size.height as f64 / scale,
-            }
-        }
+        Some(m) => monitor_area(&m),
         None => MonitorArea { x: 0.0, y: 0.0, width: 1920.0, height: 1080.0 },
     }
+}
+
+fn primary_monitor_area(app: &AppHandle) -> MonitorArea {
+    match app.primary_monitor().ok().flatten() {
+        Some(m) => monitor_area(&m),
+        None => MonitorArea { x: 0.0, y: 0.0, width: 1920.0, height: 1080.0 },
+    }
+}
+
+/// Moniteur contenant le centre de la fenêtre (sinon le plus proche).
+fn monitor_for_bounds(app: &AppHandle, bounds: &Bounds) -> MonitorArea {
+    let monitors: Vec<MonitorArea> = app
+        .available_monitors()
+        .map(|list| list.iter().map(monitor_area).collect())
+        .unwrap_or_default();
+    if monitors.is_empty() {
+        return primary_monitor_area(app);
+    }
+    let cx = bounds.x + bounds.width / 2.0;
+    let cy = bounds.y + bounds.height / 2.0;
+    if let Some(found) = monitors.iter().find(|m| cx >= m.x && cx <= m.x + m.width && cy >= m.y && cy <= m.y + m.height) {
+        return found.clone();
+    }
+    monitors
+        .iter()
+        .min_by(|a, b| {
+            let da = ((a.x + a.width / 2.0) - cx).powi(2) + ((a.y + a.height / 2.0) - cy).powi(2);
+            let db = ((b.x + b.width / 2.0) - cx).powi(2) + ((b.y + b.height / 2.0) - cy).powi(2);
+            da.partial_cmp(&db).unwrap_or(std::cmp::Ordering::Equal)
+        })
+        .cloned()
+        .unwrap_or_else(|| primary_monitor_area(app))
 }
 
 pub fn current_bounds(window: &WebviewWindow) -> Bounds {
@@ -102,7 +168,10 @@ fn set_min_size_logical(window: &WebviewWindow, w: f64, h: f64) {
 }
 
 fn apply_bounds(window: &WebviewWindow, b: &Bounds) {
-    let _ = window.set_position(Position::Logical(tauri::LogicalPosition::new(b.x.max(0.0), b.y.max(0.0))));
+    // Wayland ne permet pas à un client de fixer sa position globale ; on ne restaure que la taille.
+    if !session_is_wayland() && b.valid_position {
+        let _ = window.set_position(Position::Logical(tauri::LogicalPosition::new(b.x, b.y)));
+    }
     let _ = window.set_size(Size::Logical(tauri::LogicalSize::new(b.width.max(1.0), b.height.max(1.0))));
 }
 
@@ -125,7 +194,7 @@ fn clamp_number(value: Option<f64>, min: f64, max: f64, fallback: f64) -> f64 {
 // ---------------------------------------------------------------------------
 
 pub fn default_window_state() -> Value {
-    json!({ "width": 960, "height": 650, "x": null, "y": null })
+    json!({ "width": 960, "height": 650, "x": null, "y": null, "maximized": false })
 }
 
 fn clamp_to_work_area(monitor: &MonitorArea, state: &Value) -> Value {
@@ -162,88 +231,174 @@ fn clamp_to_work_area(monitor: &MonitorArea, state: &Value) -> Value {
     }
 }
 
+/// Charge l'état de fenêtre (borné au moniteur principal, avant création de la fenêtre).
 pub fn load_window_state(app: &AppHandle, state: &AppState) -> Value {
-    let monitor = main_window(app).map(|w| monitor_for(&w)).unwrap_or(MonitorArea { x: 0.0, y: 0.0, width: 1920.0, height: 1080.0 });
+    let monitor = primary_monitor_area(app);
     let raw = std::fs::read_to_string(&state.paths.window_state_file)
         .ok()
         .and_then(|r| serde_json::from_str::<Value>(&r).ok())
         .unwrap_or_else(default_window_state);
-    clamp_to_work_area(&monitor, &raw)
+    let maximized = raw.get("maximized").and_then(|v| v.as_bool()).unwrap_or(false);
+    let mut clamped = clamp_to_work_area(&monitor, &raw);
+    clamped["maximized"] = json!(maximized);
+    // Wayland : la position globale n'est ni lisible ni imposable par l'application.
+    if session_is_wayland() {
+        clamped["x"] = Value::Null;
+        clamped["y"] = Value::Null;
+    }
+    clamped
 }
 
-pub fn save_window_state(app: &AppHandle, state: &AppState, bounds: &Bounds) {
-    if !bounds.valid_position {
+/// Enregistre l'état de fenêtre : dimensions/position normales + indicateur maximisé.
+/// Sur Wayland, x/y sont écrits à null (position gérée par le compositeur) ; sur X11, la
+/// position est bornée au moniteur contenant la fenêtre.
+pub fn save_window_state_ex(app: &AppHandle, state: &AppState, bounds: &Bounds, maximized: bool) {
+    if bounds.width < 1.0 || bounds.height < 1.0 {
         return;
     }
-    let monitor = main_window(app).map(|w| monitor_for(&w)).unwrap_or(MonitorArea { x: 0.0, y: 0.0, width: 1920.0, height: 1080.0 });
-    let clamped = clamp_to_work_area(
-        &monitor,
-        &json!({ "width": bounds.width, "height": bounds.height, "x": bounds.x, "y": bounds.y }),
-    );
+    let wayland = session_is_wayland();
+    if !wayland && !bounds.valid_position {
+        return;
+    }
+    let monitor = if wayland {
+        main_window(app).map(|w| monitor_for(&w)).unwrap_or_else(|| primary_monitor_area(app))
+    } else {
+        monitor_for_bounds(app, bounds)
+    };
+    let input = if wayland {
+        json!({ "width": bounds.width, "height": bounds.height, "x": null, "y": null })
+    } else {
+        json!({ "width": bounds.width, "height": bounds.height, "x": bounds.x, "y": bounds.y })
+    };
+    let mut clamped = clamp_to_work_area(&monitor, &input);
+    clamped["maximized"] = json!(maximized);
     let _ = crate::atomic::write_json_atomic(&state.paths.window_state_file, &clamped);
 }
 
+pub fn save_window_state(app: &AppHandle, state: &AppState, bounds: &Bounds) {
+    save_window_state_ex(app, state, bounds, false);
+}
+
+/// Initialise l'état mémoire (dernier état normal + maximisé) à partir du fichier chargé.
+pub fn prime_layout_from_state(state: &Value) {
+    let width = state.get("width").and_then(js_number).unwrap_or(960.0);
+    let height = state.get("height").and_then(js_number).unwrap_or(650.0);
+    let x = state.get("x").and_then(js_number);
+    let y = state.get("y").and_then(js_number);
+    let mut layout = LAYOUT.lock().unwrap();
+    layout.last_normal = Some(Bounds {
+        x: x.unwrap_or(0.0),
+        y: y.unwrap_or(0.0),
+        width,
+        height,
+        valid_position: x.is_some() && y.is_some(),
+    });
+    layout.maximized = state.get("maximized").and_then(|v| v.as_bool()).unwrap_or(false);
+}
+
+/// Persiste le dernier état normal connu (utilisé à la sortie du mode Live, des modales, etc.).
+fn persist_last_normal(app: &AppHandle) {
+    let (normal, maximized) = {
+        let layout = LAYOUT.lock().unwrap();
+        (layout.last_normal.clone(), layout.maximized)
+    };
+    if let (Some(normal), Some(state)) = (normal, app.try_state::<std::sync::Arc<AppState>>()) {
+        save_window_state_ex(app, &state, &normal, maximized);
+    }
+}
+
 struct SaveDebounce {
-    generation: u64,
     last_change_ms: i64,
-    pending_bounds: Option<Bounds>,
     timer_running: bool,
 }
 
 static SAVE_DEBOUNCE: Lazy<Mutex<SaveDebounce>> = Lazy::new(|| {
-    Mutex::new(SaveDebounce { generation: 0, last_change_ms: 0, pending_bounds: None, timer_running: false })
+    Mutex::new(SaveDebounce { last_change_ms: 0, timer_running: false })
 });
+
+/// Capture l'état courant et l'écrit, sans jamais enregistrer les dimensions du mode Live,
+/// d'une modale ou d'une fenêtre maximisée comme dimensions « normales ».
+fn capture_window_state(app: &AppHandle, state: &AppState) -> Option<()> {
+    let window = main_window(app)?;
+    if window.is_minimized().unwrap_or(false) || window.is_fullscreen().unwrap_or(false) {
+        return None;
+    }
+    let maximized = window.is_maximized().unwrap_or(false);
+    let special = {
+        let layout = LAYOUT.lock().unwrap();
+        layout.live.is_some() || layout.modal.is_some() || layout.paused
+    };
+    if special {
+        // Pendant le mode Live / une modale étendue, on conserve le dernier état normal.
+        persist_last_normal(app);
+        return Some(());
+    }
+    let b = current_bounds(&window);
+    if b.width < 1.0 || b.height < 1.0 {
+        return None;
+    }
+    if maximized {
+        let mut layout = LAYOUT.lock().unwrap();
+        layout.maximized = true;
+        let normal = layout.last_normal.clone().unwrap_or_else(|| Bounds { width: 960.0, height: 650.0, x: 0.0, y: 0.0, valid_position: false });
+        drop(layout);
+        save_window_state_ex(app, state, &normal, true);
+    } else {
+        let mut layout = LAYOUT.lock().unwrap();
+        layout.last_normal = Some(b.clone());
+        layout.maximized = false;
+        drop(layout);
+        save_window_state_ex(app, state, &b, false);
+    }
+    Some(())
+}
 
 /// Enregistre l'état de fenêtre de façon différée (350 ms après le dernier déplacement/redimensionnement).
 /// Évite toute écriture disque pendant le glissement ou le redimensionnement (fluide).
 pub fn note_window_moved_or_resized(app: &AppHandle, state: &AppState) {
-    let (bounds, start_timer) = {
-        let mut layout = LAYOUT.lock().unwrap();
+    {
+        let layout = LAYOUT.lock().unwrap();
         if layout.paused || layout.live.is_some() || layout.modal.is_some() {
             return;
         }
-        let Some(window) = main_window(app) else { return };
-        if window.is_minimized().unwrap_or(false) || window.is_maximized().unwrap_or(false) {
-            return;
-        }
-        let b = current_bounds(&window);
-        if !b.valid_position || b.width < 1.0 || b.height < 1.0 {
-            return;
-        }
-        layout.last_normal = Some(b.clone());
+    }
+    let start_timer = {
         let mut pending = SAVE_DEBOUNCE.lock().unwrap();
-        pending.generation += 1;
         pending.last_change_ms = now_ms();
-        pending.pending_bounds = Some(b.clone());
-        let start = !pending.timer_running;
-        if start {
+        if pending.timer_running {
+            false
+        } else {
             pending.timer_running = true;
+            true
         }
-        (b, start)
     };
-    let _ = (bounds, &state);
+    let _ = state;
     if start_timer {
         let app_handle = app.clone();
         std::thread::spawn(move || loop {
             std::thread::sleep(std::time::Duration::from_millis(110));
-            let ready: Option<Bounds> = {
+            let ready = {
                 let mut pending = SAVE_DEBOUNCE.lock().unwrap();
-                let elapsed = now_ms() - pending.last_change_ms;
-                if elapsed >= 350 {
+                if now_ms() - pending.last_change_ms >= 350 {
                     pending.timer_running = false;
-                    pending.pending_bounds.take()
+                    true
                 } else {
-                    None
+                    false
                 }
             };
-            if let Some(bounds) = ready {
-                if let Some(state) = app_handle.try_state::<std::sync::Arc<crate::state::AppState>>() {
-                    save_window_state(&app_handle, &state, &bounds);
+            if ready {
+                if let Some(state) = app_handle.try_state::<std::sync::Arc<AppState>>() {
+                    capture_window_state(&app_handle, &state);
                 }
                 break;
             }
         });
     }
+}
+
+/// Écrit immédiatement l'état de fenêtre (fermeture, mise à jour, sortie de l'application).
+pub fn flush_window_state(app: &AppHandle, state: &AppState) {
+    let _ = capture_window_state(app, state);
 }
 
 pub fn set_tracking_paused(paused: bool) {
@@ -265,13 +420,25 @@ pub fn set_live_preview_layout(app: &AppHandle, enabled: bool, options: Value) -
     let scale = window.scale_factor().unwrap_or(1.0);
     if enabled {
         let mut layout = LAYOUT.lock().unwrap();
+        let mut opened = false;
         if layout.live.is_none() {
-            let original = current_bounds(&window);
+            let was_maximized = window.is_maximized().unwrap_or(false);
+            let original = if was_maximized {
+                layout.last_normal.clone().unwrap_or_else(|| current_bounds(&window))
+            } else {
+                current_bounds(&window)
+            };
             let original_min = *CURRENT_MIN.lock().unwrap();
             let was_resizable = window.is_resizable().unwrap_or(true);
             layout.paused = true;
-            layout.last_normal = Some(original.clone());
-            layout.live = Some(LiveState { original, original_min, was_resizable });
+            layout.live = Some(LiveState { original: original.clone(), original_min, was_resizable, was_maximized });
+            if was_maximized {
+                layout.maximized = true;
+            } else {
+                layout.last_normal = Some(original);
+                layout.maximized = false;
+            }
+            opened = true;
         }
         let (original, original_min, was_resizable) = {
             let live = layout.live.as_ref().unwrap();
@@ -296,6 +463,9 @@ pub fn set_live_preview_layout(app: &AppHandle, enabled: bool, options: Value) -
             let preferred_y = if original.valid_position { original.y } else { current_bounds(&window).y };
             let target_y = preferred_y.round().max(monitor.y).min(monitor.y + monitor.height - target_height);
             drop(layout);
+            if opened {
+                persist_last_normal(app);
+            }
             let _ = window.set_resizable(true);
             set_min_size_logical(&window, target_width, target_height.min(original_min.1));
             apply_bounds_xy(&window, target_x, target_y, target_width, target_height);
@@ -328,6 +498,9 @@ pub fn set_live_preview_layout(app: &AppHandle, enabled: bool, options: Value) -
         let target_x = centered_x.max(monitor.x).min(monitor.x + monitor.width - target_width);
         let target_y = preferred_y.round().max(monitor.y).min(monitor.y + monitor.height - target_height);
         drop(layout);
+        if opened {
+            persist_last_normal(app);
+        }
         let _ = window.set_resizable(true);
         apply_bounds_xy(&window, target_x, target_y, target_width, target_height);
         json!({
@@ -346,9 +519,14 @@ pub fn set_live_preview_layout(app: &AppHandle, enabled: bool, options: Value) -
             set_min_size_logical(&window, live.original_min.0, live.original_min.1);
             let _ = window.set_resizable(live.was_resizable);
             layout.last_normal = Some(live.original.clone());
+            layout.maximized = live.was_maximized;
             let keep_paused = layout.modal.is_some();
             layout.paused = keep_paused;
             drop(layout);
+            if live.was_maximized {
+                let _ = window.maximize();
+            }
+            persist_last_normal(app);
             return json!({
                 "enabled": false,
                 "restoredBounds": { "x": live.original.x, "y": live.original.y, "width": live.original.width, "height": live.original.height }
@@ -406,18 +584,33 @@ pub fn set_modal_fit_layout(app: &AppHandle, enabled: bool, options: Value) -> V
     };
     let mut layout = LAYOUT.lock().unwrap();
     if enabled {
+        let mut opened = false;
         if layout.modal.is_none() {
-            let original = current_bounds(&window);
+            let was_maximized = window.is_maximized().unwrap_or(false);
+            let original = if was_maximized {
+                layout.last_normal.clone().unwrap_or_else(|| current_bounds(&window))
+            } else {
+                current_bounds(&window)
+            };
             let was_resizable = window.is_resizable().unwrap_or(true);
             layout.paused = true;
-            layout.last_normal = Some(original.clone());
-            layout.modal = Some(ModalFitState { original, was_resizable, requests: Vec::new() });
+            layout.modal = Some(ModalFitState { original: original.clone(), was_resizable, requests: Vec::new() });
+            if layout.live.is_none() && !was_maximized {
+                layout.last_normal = Some(original);
+                layout.maximized = false;
+            }
+            opened = true;
         }
         if let Some(modal) = layout.modal.as_mut() {
             modal.requests.retain(|r| r.scope != request.scope);
             modal.requests.push(request);
         }
-        return apply_modal_fit(app, &mut layout);
+        let result = apply_modal_fit(app, &mut layout);
+        drop(layout);
+        if opened {
+            persist_last_normal(app);
+        }
+        return result;
     }
     let Some(modal) = layout.modal.as_mut() else { return json!({ "enabled": false }) };
     modal.requests.retain(|r| r.scope != request.scope);
@@ -429,12 +622,16 @@ pub fn set_modal_fit_layout(app: &AppHandle, enabled: bool, options: Value) -> V
         apply_bounds(&window, &modal.original);
         let _ = window.set_resizable(modal.was_resizable);
         layout.last_normal = Some(modal.original.clone());
+        layout.maximized = false;
     }
     layout.paused = layout.live.is_some();
-    json!({
+    let response = json!({
         "enabled": false,
         "restoredBounds": { "x": modal.original.x, "y": modal.original.y, "width": modal.original.width, "height": modal.original.height }
-    })
+    });
+    drop(layout);
+    persist_last_normal(app);
+    response
 }
 
 pub fn window_minimize(app: &AppHandle) -> bool {

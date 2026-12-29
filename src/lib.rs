@@ -231,16 +231,23 @@ pub fn prepare_environment() {
         }
         if !plugin_dirs.is_empty() {
             let mut entries: Vec<String> = plugin_dirs.iter().map(|d| d.to_string_lossy().to_string()).collect();
-            if let Some(existing) = std::env::var_os("GST_PLUGIN_PATH") {
-                for part in std::env::split_paths(&existing) {
-                    let text = part.to_string_lossy().to_string();
-                    if !text.is_empty() && !entries.contains(&text) {
-                        entries.push(text);
+            // GStreamer 1.0 donne la priorité aux variables versionnées (`*_1_0`) : AppRun
+            // d'AppImage exporte GST_PLUGIN_PATH_1_0 vers les plugins embarqués. On fusionne
+            // donc les deux variables et on réécrit les deux pour que WebKitWebProcess voie
+            // à la fois les plugins embarqués dans l'AppImage et ceux extraits (secours).
+            for var in ["GST_PLUGIN_PATH", "GST_PLUGIN_PATH_1_0"] {
+                if let Some(existing) = std::env::var_os(var) {
+                    for part in std::env::split_paths(&existing) {
+                        let text = part.to_string_lossy().to_string();
+                        if !text.is_empty() && !entries.contains(&text) {
+                            entries.push(text);
+                        }
                     }
                 }
             }
             let joined = entries.join(":");
-            std::env::set_var("GST_PLUGIN_PATH", joined);
+            std::env::set_var("GST_PLUGIN_PATH", &joined);
+            std::env::set_var("GST_PLUGIN_PATH_1_0", &joined);
         }
 
         // WebKitGTK : le renderer DMA-BUF est très rapide (60 i/s) mais rend une page noire
@@ -294,6 +301,9 @@ fn show_main_window(app: &AppHandle) {
     if let Some(main) = app.get_webview_window("main") {
         if !main.is_visible().unwrap_or(false) {
             let _ = main.show();
+        }
+        if window::take_startup_maximize() {
+            let _ = main.maximize();
         }
         let _ = main.set_focus();
     }
@@ -381,6 +391,7 @@ fn create_main_window(app: &AppHandle, state: &Arc<AppState>) {
     let height = get_f64(&window_state, "height").unwrap_or(650.0);
     let x = window_state.get("x").and_then(js_number);
     let y = window_state.get("y").and_then(js_number);
+    window::prime_layout_from_state(&window_state);
 
     let mut builder = WebviewWindowBuilder::new(app, "main", WebviewUrl::App("src/renderer/index.html".into()))
         .title("Weeegus Launcher")
@@ -425,6 +436,9 @@ fn create_main_window(app: &AppHandle, state: &Arc<AppState>) {
         }
     };
     let _ = main.set_theme(Some(tauri::Theme::Dark));
+    if window_state.get("maximized").and_then(|v| v.as_bool()).unwrap_or(false) {
+        window::request_startup_maximize();
+    }
 
     // WebKitGTK : autorise la lecture audio sans geste utilisateur (reprise de la radio au démarrage)
     #[cfg(target_os = "linux")]
@@ -833,9 +847,14 @@ pub fn run() {
             Ok(())
         });
 
-    builder
-        .run(tauri::generate_context!())
+    let app = builder
+        .build(tauri::generate_context!())
         .expect("Erreur au lancement de Weeegus Launcher");
+    app.run(|app_handle, event| {
+        if let tauri::RunEvent::ExitRequested { .. } = event {
+            let _ = crate::handlers::flush_window_state(app_handle);
+        }
+    });
 }
 
 #[cfg(all(test, target_os = "linux"))]

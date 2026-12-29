@@ -646,12 +646,7 @@ fn reveal_in_folder(path: &Path) {
 
 pub fn flush_window_state(app: &AppHandle) -> Option<()> {
     let state = app.try_state::<Arc<AppState>>()?;
-    if let Some(window) = app.get_webview_window("main") {
-        if !window.is_minimized().unwrap_or(false) && !window.is_maximized().unwrap_or(false) {
-            let b = window::current_bounds(&window);
-            window::save_window_state(app, &state, &b);
-        }
-    }
+    window::flush_window_state(app, &state);
     Some(())
 }
 

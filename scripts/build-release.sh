@@ -115,9 +115,23 @@ if [ "$SKIP_APPIMAGE" = "0" ]; then
     mkdir -p "$STAGE_UI"
     cp -a "$ROOT_DIR/ui/." "$STAGE_UI/"
     rm -rf "$STAGE_UI/node_modules"
+    # Scanner GStreamer : le plugin Tauri (linuxdeploy-plugin-gstreamer) cherche les helpers dans un
+    # chemin Debian (/usr/lib/x86_64-linux-gnu/gstreamer1.0/gstreamer-1.0) ; sur Arch ils sont dans
+    # /usr/lib/gstreamer-1.0. Sans GSTREAMER_HELPERS_DIR, le hook AppRun pointe vers un scanner absent
+    # (« External plugin loader failed »). On fournit un dossier temporaire ne contenant que les helpers.
+    GST_HELPERS_TMP="$ROOT_DIR/target/gstreamer-helpers"
+    rm -rf "$GST_HELPERS_TMP"
+    mkdir -p "$GST_HELPERS_TMP"
+    for h in /usr/lib/gstreamer-1.0/gst-plugin-scanner /usr/lib/gstreamer-1.0/gst-ptp-helper; do
+      if [ -x "$h" ]; then cp "$h" "$GST_HELPERS_TMP/"; fi
+    done
+    GST_HELPERS_ENV=()
+    if [ -n "$(ls -A "$GST_HELPERS_TMP" 2>/dev/null)" ]; then
+      GST_HELPERS_ENV=(GSTREAMER_HELPERS_DIR="$GST_HELPERS_TMP")
+    fi
     # `tauri build` reconstruit le binaire release puis empaquette ; les outils linuxdeploy/AppRun
     # sont téléchargés automatiquement par le bundler Tauri s'ils manquent.
-    if $TAURI_CLI build --bundles appimage --config '{"build":{"frontendDist":"target/tauri-appimage-ui"}}'; then
+    if env "${GST_HELPERS_ENV[@]}" $TAURI_CLI build --bundles appimage --config '{"build":{"frontendDist":"target/tauri-appimage-ui"}}'; then
       APPIMAGE_SRC="$(ls -t "$ROOT_DIR"/target/release/bundle/appimage/*.AppImage 2>/dev/null | head -1 || true)"
       if [ -n "$APPIMAGE_SRC" ] && [ -f "$APPIMAGE_SRC" ]; then
         cp "$APPIMAGE_SRC" "$APPIMAGE_DEST"
