@@ -3,7 +3,9 @@
 # l'outil Tauri est disponible, manifeste de mise à jour (version.json) et empreintes SHA-256.
 #
 # Prérequis : Rust/Cargo, python3, tar. AppImage : `cargo install tauri-cli --version "^2"`,
-# `patchelf` et plugins GStreamer (good/bad/libav) ; construire l'AppImage sur Ubuntu 22.04 (CI).
+# `patchelf` et plugins GStreamer (good/bad/libav). Construire l'AppImage dans un rootfs Arch Linux
+# officiel x86_64 (dépôts core/extra, sans dépôts CachyOS znver4/v4) : les bibliothèques copiées
+# dans l'AppImage doivent être compilées pour x86-64 de base, pas AVX2/AVX-512.
 # Usage : scripts/build-release.sh [--channel stable|beta] [--skip-tests] [--skip-appimage] [--no-appimage]
 set -euo pipefail
 ROOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"

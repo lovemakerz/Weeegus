@@ -1,6 +1,6 @@
 {
   "app": "weeegus-rust",
-  "version": "0.5.29",
+  "version": "0.5.30",
   "reference_windows_version": "0.4.295",
   "channel": "stable",
   "platforms": [
@@ -11,6 +11,6 @@
   "default_theme_reset_version": "0.4.257",
   "package_type": "source",
   "release_date": "2026-12-30",
-  "notes": "Version native Rust de Weeegus Launcher — Linux + Windows. V0.5.29 : icône unique dans la barre des tâches KDE/GNOME sous Wayland/X11 — l'app_id/WM_CLASS reprend l'identifiant du fichier .desktop qui lance Weeegus (ex. weeegus_launcher pour l'AppImage intégrée) et son StartupWMClass est synchronisé, plus de second icône à l'ouverture depuis l'icône épinglée. Inclut la V0.5.28 (compatibilité CPU x86-64) et les versions précédentes.",
+  "notes": "Version native Rust de Weeegus Launcher — Linux + Windows. V0.5.30 : AppImage reconstruite avec les bibliothèques officielles Arch Linux x86-64 de base (au lieu des paquets CachyOS znver4/x86_64_v4) — corrige l'erreur « illegal hardware instruction » causée par libglib-2.0.so.0 (et les autres bibliothèques v4) sur les processeurs plus anciens. Inclut la V0.5.29 (icône unique barre des tâches), la V0.5.28 (compatibilité CPU), la V0.5.27 (lancement UMU/Python + toast) et les versions précédentes.",
   "license": "MIT"
 }

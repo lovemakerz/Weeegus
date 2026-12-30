@@ -1,0 +1,3 @@
+- **AppImage reconstruite avec les bibliothèques officielles Arch Linux en x86-64 de base** : les bibliothèques embarquées (dont `libglib-2.0.so.0`, `libgio`, `libgtk-3`, `libwebkit2gtk-4.1`, GStreamer) ne sont plus issues des paquets CachyOS `znver4`/`x86_64_v4`.
+- Corrige l'erreur **« illegal hardware instruction »** au lancement sur les CPU plus anciens (causée par `libglib-2.0.so.0` compilée pour AVX-512/Zen4 et copiée dans l'AppImage).
+- Inclut la V0.5.29 (icône unique dans la barre des tâches), la V0.5.28 (note ISA) et les versions précédentes.
