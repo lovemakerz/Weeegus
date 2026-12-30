@@ -1,0 +1,3 @@
+- **Compatibilité CPU x86-64 corrigée** : l'AppImage ne déclare plus exiger `x86-64-v2/v3/v4` dans sa note ELF `.note.gnu.property` (héritée des objets de démarrage glibc de la machine de build) ; le message « CPU ISA level is lower than required » au lancement disparaît sur les processeurs plus anciens (sans AVX2/AVX-512).
+- Le script de build retire cette note après chaque édition de liens (tarball et AppImage), sans changer le code compilé pour la base x86-64.
+- Inclut la V0.5.27 (lancement des jeux en AppImage/UMU corrigé + notification de mise à jour complète) et les versions précédentes.

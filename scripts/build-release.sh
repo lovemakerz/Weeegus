@@ -32,6 +32,35 @@ NAME="Weeegus_Rust_V${VERSION}"
 DIST="$ROOT_DIR/dist"
 mkdir -p "$DIST"
 
+# --- Compatibilité CPU x86-64 ---
+# Sur certaines distributions (CachyOS/Arch 2026), les objets de démarrage glibc
+# (Scrt1.o/crt1.o) déclarent « x86 ISA needed: baseline, v2, v3, v4 » dans
+# .note.gnu.property. ld.so refuse alors le binaire sur les CPU plus anciens avec
+# « CPU ISA level is lower than required ». Le code est compilé pour la base x86-64 :
+# on retire cette note après chaque édition de liens via un wrapper de linker.
+if [ "$(uname -m)" = "x86_64" ] && command -v objcopy >/dev/null 2>&1; then
+  LINKER_WRAPPER_DIR="$ROOT_DIR/target/weeegus-link-tools"
+  mkdir -p "$LINKER_WRAPPER_DIR"
+  LINKER_WRAPPER="$LINKER_WRAPPER_DIR/weeegus-link-clean.sh"
+  REAL_LINKER="${CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER:-${CC:-cc}}"
+  cat > "$LINKER_WRAPPER" <<WRAPPER
+#!/bin/sh
+"$REAL_LINKER" "\$@" || exit \$?
+out=""
+want_out=0
+for arg in "\$@"; do
+  if [ "\$want_out" = "1" ]; then out="\$arg"; want_out=0; continue; fi
+  if [ "\$arg" = "-o" ]; then want_out=1; fi
+done
+if [ -n "\$out" ] && [ -f "\$out" ]; then
+  objcopy --remove-section .note.gnu.property "\$out" 2>/dev/null || true
+fi
+exit 0
+WRAPPER
+  chmod +x "$LINKER_WRAPPER"
+  export CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER="$LINKER_WRAPPER"
+fi
+
 echo "→ Vérification des traductions (14 langues)…"
 python3 scripts/check-locales.py
 
@@ -42,6 +71,9 @@ fi
 
 echo "→ Compilation release…"
 cargo build --release --quiet
+if [ "$(uname -m)" = "x86_64" ] && command -v objcopy >/dev/null 2>&1; then
+  objcopy --remove-section .note.gnu.property target/release/weeegus 2>/dev/null || true
+fi
 
 STAGE="$DIST/stage-linux"
 rm -rf "$STAGE"

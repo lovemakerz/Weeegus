@@ -1,6 +1,6 @@
 {
   "app": "weeegus-rust",
-  "version": "0.5.27",
+  "version": "0.5.28",
   "reference_windows_version": "0.4.295",
   "channel": "stable",
   "platforms": [
@@ -11,6 +11,6 @@
   "default_theme_reset_version": "0.4.257",
   "package_type": "source",
   "release_date": "2026-12-30",
-  "notes": "Version native Rust de Weeegus Launcher — Linux + Windows. V0.5.27 : CORRECTIF CRITIQUE de lancement des jeux en AppImage (nettoyage de l'environnement AppImage pour les enfants : PYTHONHOME/PYTHONPATH/PATH/LD_LIBRARY_PATH, qui faisaient échouer umu-run/Proton) ; notification de mise à jour en haut plus tronquée. Inclut la V0.5.26 (liens À propos Linux/GitHub) et les versions précédentes.",
+  "notes": "Version native Rust de Weeegus Launcher — Linux + Windows. V0.5.28 : compatibilité CPU x86-64 élargie — suppression de la note ISA x86-64-v2/v3/v4 héritée des objets de démarrage glibc qui faisait échouer le lancement (« CPU ISA level is lower than required ») sur les processeurs plus anciens. Inclut la V0.5.27 (lancement des jeux en AppImage/UMU corrigé, toast de mise à jour complet) et les versions précédentes.",
   "license": "MIT"
 }
