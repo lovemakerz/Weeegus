@@ -1,0 +1,3 @@
+- **Icône unique dans la barre des tâches KDE/GNOME** : Weeegus reprend l'identifiant du fichier `.desktop` qui l'a lancé (ex. `weeegus_launcher` pour l'AppImage intégrée) comme `app_id` Wayland et `WM_CLASS` X11, et synchronise le `StartupWMClass` de cette entrée utilisateur. Ouvrir Weeegus depuis l'icône épinglée ne crée plus un second icône.
+- Fonctionne aussi pour l'entrée de développement (`weeegus-dev.desktop`) et l'installation native (`weeegus.desktop`) ; repli sur `weeegus` si aucune entrée n'est trouvée.
+- Inclut la V0.5.28 (compatibilité CPU x86-64) et les versions précédentes.

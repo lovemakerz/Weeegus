@@ -220,7 +220,7 @@ les commandes Rust (`weegus_ipc`) et les événements Tauri. Les ajouts Rust-onl
 
 ## 6. Tests et validation
 
-- `cargo test` : **55 tests** — données/réglages/migrations, CRUD jeux + profil Linux, sauvegarde ZIP
+- `cargo test` : **56 tests** — données/réglages/migrations, CRUD jeux + profil Linux, sauvegarde ZIP
   aller-retour et rejet d'archive corrompue, parseurs Steam/Heroic/RecompLauncher, lancement natif et
   commandes Proton/UMU, covers animées, radio/médias, et mise à jour (comparaison de versions, canaux
   d'installation AppImage/tarball/système/développement, manifeste multi-paquets, extraction

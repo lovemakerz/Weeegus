@@ -30,7 +30,7 @@ use crate::util::*;
 use serde_json::Value;
 use std::borrow::Cow;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 use std::time::Duration;
 use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindowBuilder};
 
@@ -362,6 +362,157 @@ fn spawn_gstreamer_prewarm() {
     });
 }
 
+#[cfg(target_os = "linux")]
+static LINUX_APP_ID: OnceLock<String> = OnceLock::new();
+
+/// Vrai si une ligne `Exec=`/`TryExec=` du fichier `.desktop` référence la cible lancée
+/// (AppImage via `$APPIMAGE`, ou binaire courant).
+#[cfg(target_os = "linux")]
+fn desktop_exec_matches(content: &str, target: &str, canonical: Option<&str>) -> bool {
+    if target.trim().is_empty() {
+        return false;
+    }
+    for line in content.lines() {
+        let trimmed = line.trim();
+        if trimmed.starts_with('#') {
+            continue;
+        }
+        let Some(rest) = trimmed.strip_prefix("Exec=").or_else(|| trimmed.strip_prefix("TryExec=")) else {
+            continue;
+        };
+        let value = rest.trim();
+        for candidate in [Some(target), canonical].into_iter().flatten() {
+            if !candidate.trim().is_empty() && value.contains(candidate) {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+/// Réécrit (ou ajoute) `StartupWMClass=` dans un fichier `.desktop`.
+#[cfg(target_os = "linux")]
+fn rewrite_desktop_startup_wm_class(content: &str, id: &str) -> String {
+    let line = format!("StartupWMClass={}", id);
+    let mut out: Vec<String> = Vec::new();
+    let mut replaced = false;
+    for existing in content.lines() {
+        if existing.trim_start().starts_with("StartupWMClass=") {
+            if !replaced {
+                out.push(line.clone());
+                replaced = true;
+            }
+        } else {
+            out.push(existing.to_string());
+        }
+    }
+    if !replaced {
+        out.push(line);
+    }
+    let mut result = out.join("\n");
+    result.push('\n');
+    result
+}
+
+#[cfg(target_os = "linux")]
+fn user_applications_dir() -> Option<std::path::PathBuf> {
+    let data_home = std::env::var_os("XDG_DATA_HOME")
+        .filter(|v| !v.is_empty())
+        .map(std::path::PathBuf::from)
+        .filter(|p| p.is_absolute())
+        .or_else(|| dirs::home_dir().map(|h| h.join(".local").join("share")))?;
+    Some(data_home.join("applications"))
+}
+
+/// Retrouve le fichier `.desktop` correspondant au lancement courant et son identifiant
+/// (nom de fichier sans `.desktop`) : c'est cet identifiant que KDE Wayland attend comme
+/// `app_id` pour rattacher la fenêtre à l'icône épinglée.
+#[cfg(target_os = "linux")]
+fn resolve_linux_desktop_entry() -> Option<(String, std::path::PathBuf)> {
+    let raw_target = std::env::var_os("APPIMAGE")
+        .filter(|v| !v.is_empty())
+        .map(std::path::PathBuf::from)
+        .or_else(|| std::env::current_exe().ok())?;
+    let raw_str = raw_target.to_string_lossy().to_string();
+    let canonical = std::fs::canonicalize(&raw_target).ok();
+    let canonical_str = canonical.as_ref().map(|p| p.to_string_lossy().to_string());
+
+    // 1) Lancement depuis un menu/icône : GLib/KDE fournit le fichier .desktop exact.
+    if let Some(path) = std::env::var_os("GIO_LAUNCHED_DESKTOP_FILE")
+        .map(std::path::PathBuf::from)
+        .filter(|p| p.extension().and_then(|e| e.to_str()) == Some("desktop"))
+    {
+        if let Some(stem) = path.file_stem().and_then(|s| s.to_str()).map(str::trim).filter(|s| !s.is_empty()) {
+            return Some((stem.to_string(), path));
+        }
+    }
+
+    // 2) Sinon, retrouver l'entrée installée qui référence l'AppImage ou le binaire courant.
+    let mut dirs: Vec<std::path::PathBuf> = Vec::new();
+    if let Some(user) = user_applications_dir() {
+        dirs.push(user);
+    }
+    let data_dirs = std::env::var("XDG_DATA_DIRS").unwrap_or_else(|_| "/usr/local/share:/usr/share".into());
+    for dir in data_dirs.split(':').filter(|d| !d.is_empty()) {
+        let candidate = std::path::PathBuf::from(dir).join("applications");
+        if !dirs.contains(&candidate) {
+            dirs.push(candidate);
+        }
+    }
+    let preferred_stem = raw_target.file_stem().and_then(|s| s.to_str()).unwrap_or("");
+    let mut best: Option<(i32, String, std::path::PathBuf)> = None;
+    for (dir_idx, dir) in dirs.iter().enumerate() {
+        let Ok(entries) = std::fs::read_dir(dir) else { continue };
+        for entry in entries.flatten() {
+            let path = entry.path();
+            if path.extension().and_then(|e| e.to_str()) != Some("desktop") {
+                continue;
+            }
+            let Some(stem) = path.file_stem().and_then(|s| s.to_str()).map(|s| s.trim().to_string()) else {
+                continue;
+            };
+            if stem.is_empty() {
+                continue;
+            }
+            let Ok(content) = std::fs::read_to_string(&path) else { continue };
+            if !desktop_exec_matches(&content, &raw_str, canonical_str.as_deref()) {
+                continue;
+            }
+            let score = if stem == preferred_stem { 0 } else if stem == "weeegus" { 1 } else { 2 };
+            let rank = score * 100 + dir_idx as i32;
+            if best.as_ref().map(|(r, _, _)| rank < *r).unwrap_or(true) {
+                best = Some((rank, stem, path));
+            }
+        }
+    }
+    best.map(|(_, stem, path)| (stem, path))
+}
+
+/// Met à jour `StartupWMClass` dans l'entrée utilisateur (X11 + GNOME/KDE) pour qu'elle
+/// corresponde au nouvel `app_id`/`WM_CLASS`.
+#[cfg(target_os = "linux")]
+fn update_linux_desktop_startup_wm_class(path: &std::path::Path, id: &str) {
+    let Some(apps_dir) = user_applications_dir() else { return };
+    if !path.starts_with(&apps_dir) {
+        return;
+    }
+    let Ok(content) = std::fs::read_to_string(path) else { return };
+    let updated = rewrite_desktop_startup_wm_class(&content, id);
+    if updated == content {
+        return;
+    }
+    let Some(file_name) = path.file_name().and_then(|n| n.to_str()) else { return };
+    let tmp = path.with_file_name(format!(".{}.tmp-{}", file_name, std::process::id()));
+    if std::fs::write(&tmp, updated).is_ok() {
+        if let Ok(meta) = std::fs::metadata(path) {
+            let _ = std::fs::set_permissions(&tmp, meta.permissions());
+        }
+        if std::fs::rename(&tmp, path).is_err() {
+            let _ = std::fs::remove_file(&tmp);
+        }
+    }
+}
+
 /// Prépare l'environnement avant l'initialisation de GTK/WebKit.
 /// Sous Linux :
 /// - ajoute les greffons GStreamer installés localement (runtime/gstreamer-1.0) au chemin
@@ -372,6 +523,14 @@ fn spawn_gstreamer_prewarm() {
 pub fn prepare_environment() {
     #[cfg(target_os = "linux")]
     {
+        // Identité de l'application pour KDE/GNOME : reprend l'identifiant du .desktop qui a
+        // lancé Weeegus (ex. « weeegus_launcher » pour une AppImage intégrée) afin que la
+        // fenêtre Wayland/X11 soit rattachée à l'icône épinglée (pas de second icône).
+        if let Some((app_id, desktop_path)) = resolve_linux_desktop_entry() {
+            let _ = gtk::glib::set_prgname(Some(app_id.as_str()));
+            update_linux_desktop_startup_wm_class(&desktop_path, &app_id);
+            let _ = LINUX_APP_ID.set(app_id);
+        }
         // À faire avant toute initialisation GStreamer/WebKit : corrige l'environnement AppRun.
         repair_gstreamer_system_paths();
         configure_gstreamer_registry();
@@ -608,6 +767,11 @@ fn create_main_window(app: &AppHandle, state: &Arc<AppState>) {
         });
     }
 
+    #[cfg(target_os = "linux")]
+    if let Some(app_id) = LINUX_APP_ID.get() {
+        // GTK est initialisé ici : aligne aussi le WM_CLASS X11 sur l'identifiant .desktop.
+        gtk::gdk::set_program_class(app_id);
+    }
     let main = match builder.build() {
         Ok(w) => w,
         Err(e) => {
@@ -1111,4 +1275,22 @@ mod gstreamer_bundle_tests {
         assert_ne!(first, gst_tree_signature(&root), "un dossier absent doit avoir une signature distincte");
     }
 
+}
+
+#[cfg(all(test, target_os = "linux"))]
+mod linux_desktop_identity_tests {
+    use super::*;
+
+    #[test]
+    fn desktop_entry_matching_and_startup_wmclass_rewrite() {
+        let desktop = "[Desktop Entry]\nType=Application\nExec=env DESKTOPINTEGRATION=1 /home/user/AppImages/weeegus_launcher.appimage\nTryExec=/home/user/AppImages/weeegus_launcher.appimage\nStartupWMClass=weeegus\n";
+        assert!(desktop_exec_matches(desktop, "/home/user/AppImages/weeegus_launcher.appimage", None));
+        assert!(!desktop_exec_matches(desktop, "/home/user/AppImages/autre.appimage", None));
+        assert!(!desktop_exec_matches("[Desktop Entry]\nExec=/usr/bin/autre\n", "/home/user/AppImages/weeegus_launcher.appimage", None));
+        let updated = rewrite_desktop_startup_wm_class(desktop, "weeegus_launcher");
+        assert!(updated.contains("StartupWMClass=weeegus_launcher\n"));
+        assert_eq!(updated.matches("StartupWMClass=").count(), 1);
+        let appended = rewrite_desktop_startup_wm_class("[Desktop Entry]\nExec=weeegus\n", "weeegus");
+        assert!(appended.ends_with("StartupWMClass=weeegus\n"));
+    }
 }

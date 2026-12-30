@@ -1,6 +1,6 @@
 [package]
 name = "weeegus"
-version = "0.5.28"
+version = "0.5.29"
 description = "Weeegus Launcher — Rust native rewrite (Windows + Linux)"
 authors = ["LoVeMaKeRz"]
 license = "MIT"

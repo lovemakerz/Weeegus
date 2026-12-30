@@ -121,7 +121,7 @@ Pour un retour utile, indiquez : **distro + version**, **GPU et session (Wayland
 
 - **Backend Rust**, application **Tauri 2** (WebKitGTK sous Linux) — pas d'Electron.
 - Interface HTML/CSS/JS, **14 langues** (1 219 clés par langue, 939 clés utilisées vérifiées).
-- **55 tests Rust** (données, sauvegardes, parseurs de launchers, lancement, médias, mises à jour).
+- **56 tests Rust** (données, sauvegardes, parseurs de launchers, lancement, médias, mises à jour).
 - Détails techniques, architecture et résultats de tests : [`docs/README_TECHNIQUE.md`](docs/README_TECHNIQUE.md).
 
 ## ⚠️ Limites connues
