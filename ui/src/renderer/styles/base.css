@@ -215,7 +215,7 @@ select { appearance: none; }
   left: 50%;
   top: 50%;
   width: fit-content;
-  max-width: calc(100% - .6rem);
+  max-width: min(560px, calc(100vw - 1.5rem));
   transform: translate(-50%, -50%);
   animation: toast-titlebar-in .20s var(--ease);
 }

@@ -254,7 +254,9 @@ function toast(message, type = 'default', options = {}) {
     mountToastInGlobalTopLayer(element);
   } else if (topbarSlot.classList?.contains('titlebar-drag-space')) {
     topbarSlot.classList.add('toast-host-visible');
-    const availableWidth = Math.max(120, Math.floor(topbarSlot.getBoundingClientRect().width - 12));
+    // Ne pas limiter le toast à la largeur du petit espace de drag : les longs messages
+    // (ex. « Mise à jour Weeegus disponible : 0.5.27 ») doivent rester lisibles en entier.
+    const availableWidth = Math.max(160, Math.min(560, Math.floor(window.innerWidth - 24)));
     element.style.maxWidth = `${availableWidth}px`;
   } else {
     element.style.maxWidth = '';

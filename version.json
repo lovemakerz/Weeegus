@@ -1,6 +1,6 @@
 {
   "app": "weeegus-rust",
-  "version": "0.5.26",
+  "version": "0.5.27",
   "reference_windows_version": "0.4.295",
   "channel": "stable",
   "platforms": [
@@ -11,6 +11,6 @@
   "default_theme_reset_version": "0.4.257",
   "package_type": "source",
   "release_date": "2026-12-30",
-  "notes": "Version native Rust de Weeegus Launcher — Linux + Windows. V0.5.26 : dans « À propos », le lien Itch.io est retiré sur la version Linux (Weeegus Linux n'est pas publié sur Itch.io) et le lien GitHub pointe désormais vers le dépôt actuel lovemakerz/Weeegus (au lieu de l'ancien dépôt Weeegus_Launcher). Inclut la V0.5.25 (plus d'option Admin sous Linux) et les versions précédentes.",
+  "notes": "Version native Rust de Weeegus Launcher — Linux + Windows. V0.5.27 : CORRECTIF CRITIQUE de lancement des jeux en AppImage (nettoyage de l'environnement AppImage pour les enfants : PYTHONHOME/PYTHONPATH/PATH/LD_LIBRARY_PATH, qui faisaient échouer umu-run/Proton) ; notification de mise à jour en haut plus tronquée. Inclut la V0.5.26 (liens À propos Linux/GitHub) et les versions précédentes.",
   "license": "MIT"
 }

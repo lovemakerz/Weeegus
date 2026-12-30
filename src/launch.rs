@@ -1196,9 +1196,79 @@ pub fn build_spec(paths: &StoragePaths, game: &Value, game_id: &str) -> Result<L
 /// Retire le préchargement interne de Weeegus (correctif 120 Hz) de l'environnement
 /// des jeux et outils externes : seuls le processus principal et ses sous-processus
 /// WebKit doivent l'utiliser.
+/// Indique si une entrée de chemin appartient à l'AppImage (montage `/tmp/.mount_…` ou APPDIR).
+fn path_entry_is_appimage(entry: &Path, appdir: Option<&str>) -> bool {
+    let text = entry.to_string_lossy();
+    if text.trim().is_empty() {
+        return true;
+    }
+    if text.starts_with("/tmp/.mount_") {
+        return true;
+    }
+    if let Some(dir) = appdir {
+        let dir = dir.trim_end_matches('/');
+        if !dir.is_empty() && (text == dir || text.starts_with(&format!("{}/", dir))) {
+            return true;
+        }
+    }
+    false
+}
+
+/// Retire d'une liste `PATH`/`LD_LIBRARY_PATH`/`XDG_DATA_DIRS` les entrées propres à l'AppImage,
+/// en conservant les chemins de l'hôte (et sans doublon). `None` si la liste devient vide.
+fn strip_appimage_path_entries(raw: &std::ffi::OsStr, appdir: Option<&str>) -> Option<std::ffi::OsString> {
+    let mut kept: Vec<PathBuf> = Vec::new();
+    for part in std::env::split_paths(raw) {
+        if path_entry_is_appimage(&part, appdir) {
+            continue;
+        }
+        if kept.iter().any(|existing| existing == &part) {
+            continue;
+        }
+        kept.push(part);
+    }
+    if kept.is_empty() {
+        None
+    } else {
+        std::env::join_paths(kept).ok()
+    }
+}
+
+/// Prépare l'environnement d'un processus enfant (jeu, UMU/Proton, outil de préfixe, hook).
+/// Dans une AppImage, AppRun exporte `PYTHONHOME`/`PYTHONPATH` vers `/tmp/.mount_…/usr` (sans
+/// bibliothèque Python) et préfixe `PATH`/`LD_LIBRARY_PATH`/`XDG_DATA_DIRS` par les chemins du
+/// montage : les scripts hôtes comme `umu-run` (`#!/usr/sbin/python3`) échouaient alors avec
+/// « Failed to import encodings module ». On retire ces variables AppImage pour que les jeux et
+/// UMU/Proton retrouvent l'environnement propre de l'hôte.
 pub fn scrub_child_environment(cmd: &mut std::process::Command) {
     cmd.env_remove("LD_PRELOAD");
     cmd.env_remove("WEEGUS_VBLANK_PRELOADED");
+    let appdir = std::env::var("APPDIR").ok().filter(|v| !v.trim().is_empty());
+    let in_appimage = appdir.is_some() || std::env::var_os("APPIMAGE").map(|v| !v.is_empty()).unwrap_or(false);
+    if !in_appimage {
+        return;
+    }
+    for key in [
+        "PYTHONHOME", "PYTHONPATH", "PYTHONDONTWRITEBYTECODE",
+        "APPDIR", "APPIMAGE", "ARGV0", "OWD",
+        "GTK_DATA_PREFIX", "GTK_EXE_PREFIX", "GTK_PATH", "GTK_THEME", "GTK_IM_MODULE_FILE",
+        "GDK_PIXBUF_MODULE_FILE", "GSETTINGS_SCHEMA_DIR", "GI_TYPELIB_PATH", "GIO_MODULE_DIR",
+        "GST_REGISTRY", "GST_REGISTRY_REUSE_PLUGIN_SCANNER",
+        "GST_PLUGIN_SYSTEM_PATH", "GST_PLUGIN_SYSTEM_PATH_1_0",
+        "GST_PLUGIN_PATH", "GST_PLUGIN_PATH_1_0",
+        "GST_PLUGIN_SCANNER_1_0", "GST_PTP_HELPER_1_0",
+    ] {
+        cmd.env_remove(key);
+    }
+    for key in ["PATH", "LD_LIBRARY_PATH", "XDG_DATA_DIRS"] {
+        if let Some(raw) = std::env::var_os(key) {
+            match strip_appimage_path_entries(&raw, appdir.as_deref()) {
+                Some(clean) => { cmd.env(key, clean); }
+                None if key == "PATH" => { cmd.env("PATH", "/usr/local/bin:/usr/bin:/bin"); }
+                None => { cmd.env_remove(key); }
+            }
+        }
+    }
 }
 
 /// Lance un jeu. Retourne immédiatement après le démarrage du processus.
@@ -1509,6 +1579,22 @@ mod tests {
         assert_eq!(q["losslessMultiplier"], 2);
         assert_eq!(q["losslessFlow"], 100);
         assert_eq!(q["losslessPresent"], "fifo");
+    }
+
+    #[cfg(not(target_os = "windows"))]
+    #[test]
+    fn strip_appimage_path_entries_removes_mount_paths_and_keeps_host_paths() {
+        let raw = std::ffi::OsString::from(
+            "/tmp/.mount_abc/usr/bin:/home/user/.local/bin:/usr/bin:/tmp/.mount_old/usr/lib:/usr/bin:",
+        );
+        let cleaned = strip_appimage_path_entries(&raw, Some("/tmp/.mount_abc")).expect("chemins hôte conservés");
+        assert_eq!(cleaned, std::ffi::OsString::from("/home/user/.local/bin:/usr/bin"));
+        let cleaned = strip_appimage_path_entries(
+            &std::ffi::OsString::from("/opt/mon-appimage/usr/lib:/usr/lib"),
+            Some("/opt/mon-appimage"),
+        ).expect("APPDIR retiré");
+        assert_eq!(cleaned, std::ffi::OsString::from("/usr/lib"));
+        assert!(strip_appimage_path_entries(&std::ffi::OsString::from("/tmp/.mount_x/usr/bin"), None).is_none());
     }
 
     #[test]

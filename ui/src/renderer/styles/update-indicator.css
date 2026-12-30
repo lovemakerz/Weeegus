@@ -86,6 +86,12 @@
 }
 
 .toast.toast-update-available {
+  max-width: min(560px, calc(100vw - 1.5rem));
+  padding-block: .26rem;
+  line-height: 1.25;
+  white-space: normal;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
   border-color: rgba(113, 243, 106, .68);
   background:
     radial-gradient(circle at 18% 0%, rgba(178, 255, 147, .16), transparent 48%),

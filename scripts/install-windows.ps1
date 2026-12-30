@@ -19,6 +19,6 @@ if (Test-Path $icon) { $shortcut.IconLocation = $icon }
 $shortcut.WorkingDirectory = $installDir
 $shortcut.Description = 'Weeegus Launcher — édition Rust'
 $shortcut.Save()
-Write-Host "Weeegus Rust V0.5.26 installé dans $installDir"
+Write-Host "Weeegus Rust V0.5.27 installé dans $installDir"
 Write-Host "Profil et données : $env:LOCALAPPDATA\Weeegus"
 Write-Host "Désinstallation : supprimer le dossier $installDir et le raccourci du menu Démarrer (les données restent dans $env:LOCALAPPDATA\Weeegus)."
