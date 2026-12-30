@@ -1,6 +1,6 @@
 {
   "app": "weeegus-rust",
-  "version": "0.5.31",
+  "version": "0.5.32",
   "reference_windows_version": "0.4.295",
   "channel": "stable",
   "platforms": [
@@ -11,6 +11,6 @@
   "default_theme_reset_version": "0.4.257",
   "package_type": "source",
   "release_date": "2026-12-30",
-  "notes": "Version native Rust de Weeegus Launcher — Linux + Windows. V0.5.31 : fluidité sur écrans 240 Hz et configurations multi-écrans 144/240 Hz — le correctif vblank suit le moniteur de la fenêtre (et non l'écran principal figé), se met à jour au déplacement entre écrans et est propagé au processus WebKit ; les métriques des paramètres affichent la RAM réelle des processus Weeegus (RSS) et la taille réelle du cache disque. Inclut la V0.5.30 (bibliothèques AppImage x86-64 de base) et les versions précédentes.",
+  "notes": "Version native Rust de Weeegus Launcher — Linux + Windows. V0.5.32 : Weeegus Radio fluide — cartes allégées (surfaces solides teintées, sans dégradés/flous/ombres animées), suppression des animations continues coûteuses (égaliseur, pulsation, spinner), calcul du défilement des tags une seule fois au rendu/redimensionnement, vue radio sans motif plein écran ni animation d'ouverture, ouverture immédiate sans attente inutile. Inclut la V0.5.31 (vblank 240 Hz/multi-écrans, RAM réelle) et les versions précédentes.",
   "license": "MIT"
 }

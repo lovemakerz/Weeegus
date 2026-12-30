@@ -1695,13 +1695,26 @@ function createRadioController() {
     setData,
     toast,
     beforeOpen: async () => {
-      searchController?.clearAndClose?.({ notify: false });
+      // Ne fermer la recherche que si elle est réellement ouverte : inutile de
+      // reconstruire la barre de catégories ni d'attendre deux frames au clic.
+      let closedOverlay = false;
+      const searchInput = $('#searchInput');
+      if (searchController?.isOpen?.() || (searchInput && searchInput.value)) {
+        searchController?.clearAndClose?.({ notify: false });
+        closedOverlay = true;
+      }
       if ($('#settingsDialog')?.open) {
-        if (!document.body?.classList?.contains('settings-live-preview')) await settingsDialogController?.close?.();
+        if (!document.body?.classList?.contains('settings-live-preview')) {
+          await settingsDialogController?.close?.();
+          closedOverlay = true;
+        }
       } else if (window.WeeegusWorkspaceStack?.activeKey?.() !== 'library') {
         window.WeeegusWorkspaceStack?.closeToLibrary?.('radio');
+        closedOverlay = true;
       }
-      await new Promise((resolve) => window.requestAnimationFrame(() => window.requestAnimationFrame(resolve)));
+      if (closedOverlay) {
+        await new Promise((resolve) => window.requestAnimationFrame(() => window.requestAnimationFrame(resolve)));
+      }
     },
   }) || null;
   radioController?.bind?.();

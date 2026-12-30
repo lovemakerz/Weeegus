@@ -89,7 +89,6 @@
   const RADIO_RENDER_PROGRESSIVE_THRESHOLD = 40;
   const RADIO_CARD_CACHE_WARM_BATCH_SIZE = 24;
   const RADIO_CARD_CACHE_WARM_DELAY_MS = 36;
-  const RADIO_CARD_CLICK_FEEDBACK_CLASS = 'is-click-pressing';
   const VISUALIZER_COLOR_PALETTES = Object.freeze({
     rainbow: Object.freeze([['#ff3158', 0], ['#ff9818', .18], ['#ffe74a', .34], ['#3ee98f', .5], ['#25c8ff', .66], ['#7968ff', .82], ['#ff52d5', 1]]),
     aurora: Object.freeze([['#00d9a6', 0], ['#64ffda', .22], ['#35b9ff', .48], ['#8568ff', .74], ['#e05bff', 1]]),
@@ -118,7 +117,8 @@
       view: $('#radioView'), open: $('#radioOpenButton'), dock: $('#radioQuickDock'), visualizer: $('#radioQuickDockVisualizer'), audio: $('#radioAudio'), grid: $('#radioStationGrid'), search: $('#radioSearch'), genre: $('#radioGenre'), genreField: $('.radio-genre-field'), genreButton: $('#radioGenreButton'), genreButtonLabel: $('#radioGenreButtonLabel'), genreMenu: $('#radioGenreMenu'), status: $('#radioStatus'), station: $('#radioStationName'), provider: $('#radioProvider'), track: $('#radioTrackTitle'), pulse: $('#radioPulse'), volume: $('#radioVolume'), quickVolume: $('#radioQuickVolume'), tabs: $$('#radioView [data-radio-tab]'), form: $('#radioStationForm'), formTitle: $('#radioFormTitle'), formId: $('#radioStationId'), formName: $('#radioStationInputName'), formUrl: $('#radioStationInputUrl'), formWebsite: $('#radioStationInputWebsite'), formColor: $('#radioStationInputColor'), genreChoices: $('#radioGenreChoices'), add: $('#radioAddStationButton'), formClose: $('#radioFormCloseButton'), test: $('#radioTestStationButton'), sleep: $('#radioSleepButton'),
       content: $('.content'),
     };
-    let radio = {}; let tab = 'stations'; let current = null; let visible = []; let hls = null; let metadataTimer = 0; let reconnectTimer = 0; let reconnectAttempt = 0; let sleepTimer = 0; let sleepMinutes = 0; let saveTimer = 0; let unsubscribe = null; let gameState = null; let intentionalPause = false; let stoppedExplicitly = false; let gameSuspended = false; let automaticReconnectInFlight = false; let playbackToken = 0; let playbackState = 'idle'; let failedStationId = ''; let pendingPlaybackCancel = null; let bufferingTimer = 0; let candidateFailoverActive = false; let viewOpening = false; let previewMuted = false; let previewPlaybackTimer = 0; let previewSnapshot = null; let startupResumeTimer = 0; let startupResumeHandled = false; let audioContext = null; let audioSource = null; let audioAnalyser = null; let audioFrequencyData = null; let audioTimeData = null; let visualizerFrame = 0; let visualizerResizeObserver = null; let visualizerResumeTimer = 0; let stationRenderTimer = 0; let stationRenderToken = 0; let stationCacheWarmTimer = 0; let stationCacheWarmToken = 0; let initialProgressiveRenderComplete = false; let stationViewDirty = true;
+    let radio = {}; let tab = 'stations'; let current = null; let visible = []; let hls = null; let metadataTimer = 0; let reconnectTimer = 0; let reconnectAttempt = 0; let sleepTimer = 0; let sleepMinutes = 0; let saveTimer = 0; let unsubscribe = null; let gameState = null; let intentionalPause = false; let stoppedExplicitly = false; let gameSuspended = false; let automaticReconnectInFlight = false; let playbackToken = 0; let playbackState = 'idle'; let failedStationId = ''; let pendingPlaybackCancel = null; let bufferingTimer = 0; let candidateFailoverActive = false; let viewOpening = false; let previewMuted = false; let previewPlaybackTimer = 0; let previewSnapshot = null; let startupResumeTimer = 0; let startupResumeHandled = false; let audioContext = null; let audioSource = null; let audioAnalyser = null; let audioFrequencyData = null; let audioTimeData = null; let visualizerFrame = 0; let visualizerResizeObserver = null; let visualizerResumeTimer = 0; let stationRenderTimer = 0; let stationRenderToken = 0; let stationCacheWarmTimer = 0; let stationCacheWarmToken = 0; let initialProgressiveRenderComplete = false; let stationViewDirty = true; let cardOverflowMeasureRaf = 0; let cardOverflowResizeRaf = 0; let cardOverflowResizeObserver = null;
+    const cardOverflowMeasureQueue = new Set();
     const stationCardCache = new Map();
     let visualizerSettings = { style: 'center-peak', colorMode: 'rainbow', controlsColorMode: 'classic', controlsCustomColor: '#6c63ff' };
     const preferredRelayByStation = new Map();
@@ -601,14 +601,42 @@
       return Array.from(new Map(result.map((station) => [station.id, station])).values());
     }
 
-    function updateCardTagOverflow(card) {
-      const tags = card?.querySelector?.('.radio-station-tags');
-      const track = tags?.querySelector?.('.radio-station-tags-track');
-      if (!tags || !track) return;
-      const overflow = Math.max(0, Math.ceil(track.scrollWidth - tags.clientWidth));
-      tags.style.setProperty('--radio-tags-overflow', `${overflow}px`);
-      tags.style.setProperty('--radio-tags-duration', `${Math.max(4.2, Math.min(9, 3.4 + (overflow / 22))).toFixed(2)}s`);
-      tags.classList.toggle('is-overflowing', overflow > 2);
+    // Le défilement des tags est mesuré une seule fois après l'insertion des cartes (et au
+    // redimensionnement), jamais au survol : aucun calcul de layout pendant le mouvement de la souris.
+    function queueCardTagOverflowMeasure(cards) {
+      for (const card of cards) {
+        if (card) cardOverflowMeasureQueue.add(card);
+      }
+      if (cardOverflowMeasureRaf || !cardOverflowMeasureQueue.size) return;
+      cardOverflowMeasureRaf = window.requestAnimationFrame(flushCardTagOverflowMeasurements);
+    }
+
+    function flushCardTagOverflowMeasurements() {
+      cardOverflowMeasureRaf = 0;
+      const cards = Array.from(cardOverflowMeasureQueue);
+      cardOverflowMeasureQueue.clear();
+      const measurements = [];
+      // Lectures d'abord, écritures ensuite : un seul calcul de layout par lot.
+      for (const card of cards) {
+        if (!card.isConnected) continue;
+        const tags = card.querySelector('.radio-station-tags');
+        const track = tags?.querySelector('.radio-station-tags-track');
+        const clientWidth = tags?.clientWidth || 0;
+        if (!tags || !track || clientWidth <= 0) continue;
+        measurements.push({ tags, scrollWidth: track.scrollWidth, clientWidth });
+      }
+      for (const { tags, scrollWidth, clientWidth } of measurements) {
+        const overflow = Math.max(0, Math.ceil(scrollWidth - clientWidth));
+        tags.style.setProperty('--radio-tags-overflow', `${overflow}px`);
+        tags.style.setProperty('--radio-tags-duration', `${Math.max(4.2, Math.min(9, 3.4 + (overflow / 22))).toFixed(2)}s`);
+        tags.classList.toggle('is-overflowing', overflow > 2);
+      }
+    }
+
+    function scheduleAllCardTagOverflowMeasurements() {
+      if (!elements.grid) return;
+      cardOverflowMeasureQueue.clear();
+      queueCardTagOverflowMeasure(elements.grid.querySelectorAll('.radio-station-card'));
     }
 
     function createStationCard(station) {
@@ -714,14 +742,6 @@
       });
     }
 
-    function playStationCardClickFeedback(card) {
-      if (!card || window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) return;
-      card.classList.remove(RADIO_CARD_CLICK_FEEDBACK_CLASS);
-      void card.offsetWidth;
-      card.classList.add(RADIO_CARD_CLICK_FEEDBACK_CLASS);
-      card.addEventListener('animationend', () => card.classList.remove(RADIO_CARD_CLICK_FEEDBACK_CLASS), { once: true });
-    }
-
     function getCachedStationCard(station) {
       const signature = stationCardSignature(station);
       const cached = stationCardCache.get(station.id);
@@ -764,9 +784,15 @@
     function appendStationBatch(items, from, to) {
       if (!elements.grid || from >= to) return;
       const fragment = document.createDocumentFragment();
-      for (let index = from; index < to; index += 1) fragment.appendChild(getCachedStationCard(items[index]));
+      const cards = [];
+      for (let index = from; index < to; index += 1) {
+        const card = getCachedStationCard(items[index]);
+        cards.push(card);
+        fragment.appendChild(card);
+      }
       elements.grid.appendChild(fragment);
       elements.grid.dataset.radioRenderedCount = String(to);
+      queueCardTagOverflowMeasure(cards);
     }
 
     function render({ force = false, progressive = false } = {}) {
@@ -779,6 +805,8 @@
       }
 
       cancelStationRendering();
+      if (cardOverflowMeasureRaf) { window.cancelAnimationFrame(cardOverflowMeasureRaf); cardOverflowMeasureRaf = 0; }
+      cardOverflowMeasureQueue.clear();
       pruneStationCardCache();
       elements.grid.replaceChildren();
       elements.grid.dataset.radioTotalCount = String(visible.length);
@@ -1365,17 +1393,25 @@
         else if (actionName === 'website') { if (isSettingsLivePreview()) showPreviewSimulation('Website'); else void window.weegus?.shell?.openExternal?.(station.website); }
         else if (actionName === 'edit') openForm(station);
         else if (actionName === 'remove') removeStation(station);
-        else { if (!(current?.id === station?.id && playbackState === 'connecting')) playStationCardClickFeedback(card); void playStation(station); }
+        else { void playStation(station); }
       });
-      elements.grid.addEventListener('pointerover', (event) => updateCardTagOverflow(event.target.closest('[data-station-id]')));
-      elements.grid.addEventListener('focusin', (event) => updateCardTagOverflow(event.target.closest('[data-station-id]')));
-      elements.grid.addEventListener('keydown', (event) => { if (!['Enter', ' '].includes(event.key) || event.target.closest('[data-radio-card-action]')) return; const card = event.target.closest('[data-station-id]'); if (!card) return; event.preventDefault(); const station = findStation(card.dataset.stationId); if (!(current?.id === station?.id && playbackState === 'connecting')) playStationCardClickFeedback(card); void playStation(station); });
+      elements.grid.addEventListener('keydown', (event) => { if (!['Enter', ' '].includes(event.key) || event.target.closest('[data-radio-card-action]')) return; const card = event.target.closest('[data-station-id]'); if (!card) return; event.preventDefault(); const station = findStation(card.dataset.stationId); void playStation(station); });
+      if ('ResizeObserver' in window) {
+        cardOverflowResizeObserver = new ResizeObserver(() => {
+          if (cardOverflowResizeRaf) return;
+          cardOverflowResizeRaf = window.requestAnimationFrame(() => {
+            cardOverflowResizeRaf = 0;
+            if (!elements.view?.hidden) scheduleAllCardTagOverflowMeasurements();
+          });
+        });
+        cardOverflowResizeObserver.observe(elements.grid);
+      }
       document.addEventListener('click', handleNavigationClick, true);
       window.addEventListener('weegus:live-preview-layout-change', handleLivePreviewLayoutChange);
       unsubscribe = window.weegus?.radio?.onEvent?.(handleRadioEvent) || null; bindMediaSession();
     }
     function action(name) { if (name === 'toggle') toggle(); if (name === 'previous') move(-1); if (name === 'next') move(1); if (name === 'mute') toggleMute(); if (name === 'favorite') toggleFavorite(); if (name === 'stop') stopPlayback(); if (name === 'open') void toggleView(); }
-    function destroy() { cancelStationRendering(); cancelStationCardCacheWarmup(); stationCardCache.clear(); window.clearTimeout(startupResumeTimer); startupResumeTimer = 0; stopPlayback({ persistState: false }); clearReconnectTimer(); automaticReconnectInFlight = false; clearAudioVisualizer(); visualizerResizeObserver?.disconnect(); visualizerResizeObserver = null; try { audioSource?.disconnect?.(); } catch (_) { /* weeegus-benign: source audio déjà déconnectée. */ } try { audioAnalyser?.disconnect?.(); } catch (_) { /* weeegus-benign: analyseur déjà déconnecté. */ } void audioContext?.close?.(); audioSource = null; audioAnalyser = null; audioFrequencyData = null; audioTimeData = null; audioContext = null; document.removeEventListener('click', handleNavigationClick, true); document.removeEventListener('pointerdown', handleGenreOutsidePointer, true); window.removeEventListener('weegus:live-preview-layout-change', handleLivePreviewLayoutChange); window.clearTimeout(saveTimer); window.clearTimeout(sleepTimer); window.clearTimeout(previewPlaybackTimer); window.clearTimeout(visualizerResumeTimer); unsubscribe?.(); unsubscribe = null; }
+    function destroy() { cancelStationRendering(); cancelStationCardCacheWarmup(); stationCardCache.clear(); if (cardOverflowMeasureRaf) { window.cancelAnimationFrame(cardOverflowMeasureRaf); cardOverflowMeasureRaf = 0; } if (cardOverflowResizeRaf) { window.cancelAnimationFrame(cardOverflowResizeRaf); cardOverflowResizeRaf = 0; } cardOverflowMeasureQueue.clear(); cardOverflowResizeObserver?.disconnect(); cardOverflowResizeObserver = null; window.clearTimeout(startupResumeTimer); startupResumeTimer = 0; stopPlayback({ persistState: false }); clearReconnectTimer(); automaticReconnectInFlight = false; clearAudioVisualizer(); visualizerResizeObserver?.disconnect(); visualizerResizeObserver = null; try { audioSource?.disconnect?.(); } catch (_) { /* weeegus-benign: source audio déjà déconnectée. */ } try { audioAnalyser?.disconnect?.(); } catch (_) { /* weeegus-benign: analyseur déjà déconnecté. */ } void audioContext?.close?.(); audioSource = null; audioAnalyser = null; audioFrequencyData = null; audioTimeData = null; audioContext = null; document.removeEventListener('click', handleNavigationClick, true); document.removeEventListener('pointerdown', handleGenreOutsidePointer, true); window.removeEventListener('weegus:live-preview-layout-change', handleLivePreviewLayoutChange); window.clearTimeout(saveTimer); window.clearTimeout(sleepTimer); window.clearTimeout(previewPlaybackTimer); window.clearTimeout(visualizerResumeTimer); unsubscribe?.(); unsubscribe = null; }
 
     return Object.freeze({ bind, syncData, previewSettings, resetLivePreviewState, refreshTranslations, destroy, open: openView, hide: hideView, toggle: toggleView, stop: stopPlayback });
   }
