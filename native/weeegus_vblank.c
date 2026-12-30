@@ -48,7 +48,9 @@ static pthread_mutex_t state_lock = PTHREAD_MUTEX_INITIALIZER;
 static int probed = 0;
 static int emulate = 0;
 static long long period_ns = 0;
+static long long refresh_interval_us = 0;
 static long long next_deadline_ns = 0;
+static long long last_refresh_file_check_ns = 0;
 
 __attribute__((constructor)) static void weeegus_vblank_init(void)
 {
@@ -63,6 +65,56 @@ static long long monotonic_ns(void)
     return (long long)ts.tv_sec * 1000000000LL + ts.tv_nsec;
 }
 
+/* Fréquence écrite par le processus principal (milli-Hz entiers, sans dépendance à la
+ * locale) : le processus WebKit hérite du chemin et actualise son propre vblank quand on
+ * déplace la fenêtre d'un écran à l'autre (ex. 144 Hz ↔ 240 Hz). */
+static int read_refresh_mhz(void)
+{
+    const char *path = getenv("WEEGUS_VBLANK_REFRESH_FILE");
+    if (!path || !*path)
+        return 0;
+    FILE *f = fopen(path, "rb");
+    if (!f)
+        return 0;
+    char buf[64];
+    size_t n = fread(buf, 1, sizeof(buf) - 1, f);
+    fclose(f);
+    buf[n] = '\0';
+    char *end = NULL;
+    long mhz = strtol(buf, &end, 10);
+    if (end == buf || mhz < 10000 || mhz > 1000000)
+        return 0;
+    return (int)mhz;
+}
+
+static long long period_from_mhz(int mhz)
+{
+    if (mhz < 10000 || mhz > 1000000)
+        return 0;
+    return (long long)(1000000000000.0 / (double)mhz + 0.5);
+}
+
+/* Relit le fichier partagé au plus toutes les 250 ms et met à jour période + horloge GTK.
+ * Appelé avec state_lock verrouillé. */
+static void maybe_refresh_from_file_locked(long long now)
+{
+    if (last_refresh_file_check_ns != 0 && now - last_refresh_file_check_ns < 250000000LL)
+        return;
+    last_refresh_file_check_ns = now;
+    const char *override = getenv("WEEGUS_VBLANK_HZ");
+    if (override && *override)
+        return;
+    int mhz = read_refresh_mhz();
+    long long new_period = period_from_mhz(mhz);
+    if (new_period > 0 && new_period != period_ns) {
+        period_ns = new_period;
+        refresh_interval_us = new_period / 1000;
+        next_deadline_ns = 0;
+        dprintf(2, "[weeegus-vblank] fréquence du moniteur : %.2f Hz (%d mHz)\n",
+                (double)mhz / 1000.0, mhz);
+    }
+}
+
 static long long detect_period_ns(void)
 {
     /* Surcharge manuelle (diagnostic) : WEEGUS_VBLANK_HZ=120 */
@@ -72,6 +124,9 @@ static long long detect_period_ns(void)
         if (hz >= 10.0 && hz <= 1000.0)
             return (long long)(1000000000.0 / hz + 0.5);
     }
+    long long file_period = period_from_mhz(read_refresh_mhz());
+    if (file_period > 0)
+        return file_period;
 
     void *(*display_get_default)(void) = NULL;
     void *(*display_get_primary_monitor)(void *) = NULL;
@@ -86,19 +141,43 @@ static long long detect_period_ns(void)
     if (display_get_default && monitor_get_refresh_rate) {
         void *display = display_get_default();
         if (display) {
-            void *monitor = NULL;
+            void *monitors[2] = { NULL, NULL };
             if (display_get_primary_monitor)
-                monitor = display_get_primary_monitor(display);
-            if (!monitor && display_get_monitor)
-                monitor = display_get_monitor(display, 0);
-            if (monitor) {
-                int mhz = monitor_get_refresh_rate(monitor); /* milli-Hz, ex. 119989 */
+                monitors[0] = display_get_primary_monitor(display);
+            if (display_get_monitor)
+                monitors[1] = display_get_monitor(display, 0);
+            for (int i = 0; i < 2; i++) {
+                if (!monitors[i] || monitors[i] == monitors[0] && i == 1)
+                    continue;
+                int mhz = monitor_get_refresh_rate(monitors[i]); /* milli-Hz, ex. 119989 */
                 if (mhz > 0)
                     return (long long)(1.0e12 / (double)mhz + 0.5);
             }
         }
     }
     return 8333333LL; /* repli : 120 Hz */
+}
+
+/* Appelé par le processus principal dès que le moniteur de la fenêtre change. */
+__attribute__((visibility("default")))
+void weeegus_vblank_set_refresh(double hz)
+{
+    if (!(hz >= 10.0 && hz <= 1000.0))
+        return;
+    const char *override = getenv("WEEGUS_VBLANK_HZ");
+    if (override && *override)
+        return;
+    long long period = (long long)(1000000000.0 / hz + 0.5);
+    if (period <= 0)
+        return;
+    pthread_mutex_lock(&state_lock);
+    if (period != period_ns) {
+        period_ns = period;
+        refresh_interval_us = period / 1000;
+        next_deadline_ns = 0;
+        dprintf(2, "[weeegus-vblank] fréquence du moniteur : %.2f Hz\n", hz);
+    }
+    pthread_mutex_unlock(&state_lock);
 }
 
 int drmWaitVBlank(int fd, weeegus_vblank_t *vbl)
@@ -117,11 +196,19 @@ int drmWaitVBlank(int fd, weeegus_vblank_t *vbl)
             emulate = 0;
         } else {
             emulate = 1;
-            period_ns = detect_period_ns();
+            if (period_ns <= 0)
+                period_ns = detect_period_ns();
+            if (period_ns <= 0)
+                period_ns = 8333333LL;
+            refresh_interval_us = period_ns / 1000;
             next_deadline_ns = 0;
+            last_refresh_file_check_ns = monotonic_ns();
             dprintf(2, "[weeegus-vblank] drmWaitVBlank indisponible : vblank logiciel à %.2f Hz\n",
                     1000000000.0 / (double)period_ns);
         }
+    }
+    if (probed) {
+        maybe_refresh_from_file_locked(monotonic_ns());
     }
     int use_emulation = emulate;
     long long period = period_ns;
@@ -173,7 +260,6 @@ static void *detect_gdk_symbol(const char *name)
 }
 
 static int timings_offset = -1;
-static int64_t refresh_interval_us = 0;
 
 static int find_timings_offset(void *timings, timings_refresh_fn getter)
 {
@@ -209,15 +295,25 @@ static int frame_clock_tick(void *widget, void *clock, void *data)
         timings_offset = find_timings_offset(timings, get_refresh);
     if (timings_offset < 0)
         return 1;
+    long long interval_us;
+    pthread_mutex_lock(&state_lock);
+    maybe_refresh_from_file_locked(monotonic_ns());
     if (refresh_interval_us <= 0) {
-        long long period = detect_period_ns();
-        refresh_interval_us = period / 1000;
-        dprintf(2, "[weeegus-vblank] horloge de frames GTK réglée à %.2f Hz\n", 1000000.0 / (double)refresh_interval_us);
+        if (period_ns <= 0)
+            period_ns = detect_period_ns();
+        if (period_ns <= 0)
+            period_ns = 8333333LL;
+        refresh_interval_us = period_ns / 1000;
+        dprintf(2, "[weeegus-vblank] horloge de frames GTK réglée à %.2f Hz\n",
+                1000000.0 / (double)refresh_interval_us);
     }
+    interval_us = refresh_interval_us;
+    pthread_mutex_unlock(&state_lock);
+    if (interval_us <= 0)
+        return 1;
     int64_t *field = (int64_t *)((char *)timings + timings_offset);
-    /* 0 = aucune info ; 16667 = repli 60 Hz de GTK3 sans frame callback Wayland. */
-    if (*field == 0 || *field == 16667)
-        *field = refresh_interval_us;
+    /* Toujours refléter la fréquence du moniteur courant (déplacement 144 ↔ 240 Hz). */
+    *field = interval_us;
     return 1;
 }
 

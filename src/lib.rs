@@ -29,7 +29,7 @@ use crate::state::AppState;
 use crate::util::*;
 use serde_json::Value;
 use std::borrow::Cow;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, OnceLock};
 use std::time::Duration;
 use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindowBuilder};
@@ -513,6 +513,60 @@ fn update_linux_desktop_startup_wm_class(path: &std::path::Path, id: &str) {
     }
 }
 
+#[cfg(target_os = "linux")]
+static LINUX_REFRESH_MHZ: AtomicU64 = AtomicU64::new(0);
+
+#[cfg(target_os = "linux")]
+fn vblank_refresh_file_path() -> std::path::PathBuf {
+    if let Some(custom) = std::env::var_os("WEEGUS_VBLANK_REFRESH_FILE").filter(|v| !v.is_empty()) {
+        return std::path::PathBuf::from(custom);
+    }
+    gst_bundle_cache_base().join("vblank-refresh.hz")
+}
+
+#[cfg(target_os = "linux")]
+fn write_vblank_refresh_file(mhz: i32) {
+    let path = vblank_refresh_file_path();
+    if let Some(parent) = path.parent() {
+        let _ = std::fs::create_dir_all(parent);
+    }
+    let tmp = path.with_extension(format!("hz.tmp-{}", std::process::id()));
+    if std::fs::write(&tmp, format!("{}\n", mhz)).is_ok()
+        && std::fs::rename(&tmp, &path).is_err()
+    {
+        let _ = std::fs::remove_file(&tmp);
+    }
+}
+
+/// Met à jour la fréquence du moniteur contenant réellement la fenêtre (Wayland/X11 :
+/// 144 Hz ↔ 240 Hz sur écrans multiples). Le processus WebKit lit la même valeur via
+/// le fichier `vblank-refresh.hz`, car il hérite de `LD_PRELOAD` mais pas de nos variables.
+#[cfg(target_os = "linux")]
+fn apply_linux_refresh_rate(window: &tauri::WebviewWindow) {
+    if std::env::var("WEEGUS_VBLANK_HZ").ok().map(|v| !v.trim().is_empty()).unwrap_or(false) {
+        return;
+    }
+    use gtk::prelude::*;
+    let Ok(gtk_window) = window.gtk_window() else { return };
+    let Some(gdk_window) = gtk_window.window() else { return };
+    let display = gdk_window.display();
+    // Certains moniteurs GDK (Wayland) renvoient -1 pour l'écran « principal » : on essaie
+    // le moniteur de la fenêtre, puis l'écran principal, puis le moniteur 0.
+    let candidates = [
+        display.monitor_at_window(&gdk_window),
+        display.primary_monitor(),
+        display.monitor(0),
+    ];
+    let Some(mhz) = candidates.into_iter().flatten().map(|monitor| monitor.refresh_rate())
+        .find(|mhz| (10_000..=1_000_000).contains(mhz)) else { return };
+    // Fichier en milli-Hz entiers : lisible sans ambiguïté de locale par le shim C.
+    // Les deux processus (principal et WebKit) relisent ce fichier périodiquement.
+    if LINUX_REFRESH_MHZ.swap(mhz as u64, Ordering::SeqCst) == mhz as u64 {
+        return;
+    }
+    write_vblank_refresh_file(mhz);
+}
+
 /// Prépare l'environnement avant l'initialisation de GTK/WebKit.
 /// Sous Linux :
 /// - ajoute les greffons GStreamer installés localement (runtime/gstreamer-1.0) au chemin
@@ -530,6 +584,12 @@ pub fn prepare_environment() {
             let _ = gtk::glib::set_prgname(Some(app_id.as_str()));
             update_linux_desktop_startup_wm_class(&desktop_path, &app_id);
             let _ = LINUX_APP_ID.set(app_id);
+        }
+        // Fréquence vblank partagée avec le processus WebKit (fichier sans ancienne valeur).
+        if std::env::var_os("WEEGUS_VBLANK_REFRESH_FILE").is_none() {
+            let refresh_file = gst_bundle_cache_base().join("vblank-refresh.hz");
+            let _ = std::fs::remove_file(&refresh_file);
+            std::env::set_var("WEEGUS_VBLANK_REFRESH_FILE", refresh_file);
         }
         // À faire avant toute initialisation GStreamer/WebKit : corrige l'environnement AppRun.
         repair_gstreamer_system_paths();
@@ -645,6 +705,8 @@ fn show_main_window(app: &AppHandle) {
             let _ = main.maximize();
         }
         let _ = main.set_focus();
+        #[cfg(target_os = "linux")]
+        apply_linux_refresh_rate(&main);
     }
     MAIN_REVEALED.store(true, Ordering::SeqCst);
 }
@@ -782,6 +844,19 @@ fn create_main_window(app: &AppHandle, state: &Arc<AppState>) {
     let _ = main.set_theme(Some(tauri::Theme::Dark));
     if window_state.get("maximized").and_then(|v| v.as_bool()).unwrap_or(false) {
         window::request_startup_maximize();
+    }
+    #[cfg(target_os = "linux")]
+    {
+        apply_linux_refresh_rate(&main);
+        // Wayland ne signale pas toujours le déplacement entre deux écrans : on vérifie
+        // périodiquement le moniteur de la fenêtre (coût négligeable, 2,5 fois/s).
+        let app_for_refresh = app.clone();
+        gtk::glib::timeout_add_local(Duration::from_millis(400), move || {
+            if let Some(window) = app_for_refresh.get_webview_window("main") {
+                apply_linux_refresh_rate(&window);
+            }
+            gtk::glib::ControlFlow::Continue
+        });
     }
 
     // WebKitGTK : autorise la lecture audio sans geste utilisateur (reprise de la radio au démarrage)

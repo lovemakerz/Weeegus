@@ -1254,6 +1254,7 @@
       if (window.WeeegusModalMotion?.open) window.WeeegusModalMotion.open(dialog);
       else dialog?.showModal?.();
       layout.scheduleStableContentHeight();
+      void window.WeeegusAnimatedCoverCache?.refreshCacheMetrics?.();
     }
 
     async function setPreviewMode(enabled) {

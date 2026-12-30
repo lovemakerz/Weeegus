@@ -1257,6 +1257,7 @@ pub fn scrub_child_environment(cmd: &mut std::process::Command) {
         "GST_PLUGIN_SYSTEM_PATH", "GST_PLUGIN_SYSTEM_PATH_1_0",
         "GST_PLUGIN_PATH", "GST_PLUGIN_PATH_1_0",
         "GST_PLUGIN_SCANNER_1_0", "GST_PTP_HELPER_1_0",
+        "WEEGUS_VBLANK_REFRESH_FILE",
     ] {
         cmd.env_remove(key);
     }

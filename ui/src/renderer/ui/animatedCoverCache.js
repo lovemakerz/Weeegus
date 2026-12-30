@@ -267,12 +267,19 @@
     const ramNode = document.querySelector?.('#animatedCoverRamUsage');
     const diskNode = document.querySelector?.('#animatedCoverDiskUsage');
     if (ramNode) ramNode.textContent = formatBytes(estimateRuntimeBytes());
-    if (diskNode && typeof window.weegus?.animatedCovers?.stats === 'function') {
+    if (typeof window.weegus?.animatedCovers?.stats === 'function') {
       try {
-        const disk = await window.weegus.animatedCovers.stats();
-        diskNode.textContent = formatBytes(disk?.diskBytes || 0);
+        const stats = await window.weegus.animatedCovers.stats();
+        if (ramNode) {
+          const rss = Number(stats?.rssBytes || 0);
+          // RAM réelle mesurée par le backend (processus Weeegus + WebKit) ; repli sur
+          // l'estimation JS du cache de covers si la mesure système est indisponible.
+          ramNode.textContent = formatBytes(rss > 0 ? rss : estimateRuntimeBytes());
+          ramNode.title = rss > 0 ? `Cache covers estimé : ${formatBytes(estimateRuntimeBytes())}` : '';
+        }
+        if (diskNode) diskNode.textContent = formatBytes(stats?.diskBytes || 0);
       } catch (_) {
-        diskNode.textContent = '—';
+        if (diskNode) diskNode.textContent = '—';
       }
     }
   }

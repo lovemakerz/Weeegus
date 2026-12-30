@@ -744,6 +744,7 @@ impl AnimatedCoverEngine {
             "diskBytes": bytes,
             "files": files,
             "totalMemoryBytes": total_memory_bytes(),
+            "rssBytes": process_tree_rss_bytes(),
             "converter": if self.ffmpeg.is_some() { "ffmpeg" } else { "missing" },
             "converterReady": self.ffmpeg.is_some(),
             "animatedWebpDecoder": "ffmpeg-webp-anim",
@@ -761,6 +762,51 @@ impl AnimatedCoverEngine {
         }
         self.cancelled.store(false, Ordering::SeqCst);
         self.stats()
+    }
+}
+
+/// Somme des RSS (VmRSS) du processus Weeegus et de ses descendants directs/indirects
+/// (WebKitWebProcess, WebKitNetworkProcess, etc.). Lecture /proc sous Linux ; 0 ailleurs.
+fn process_tree_rss_bytes() -> u64 {
+    #[cfg(target_os = "linux")]
+    {
+        let mut entries: Vec<(u32, u32, u64)> = Vec::new();
+        if let Ok(proc_dir) = std::fs::read_dir("/proc") {
+            for entry in proc_dir.flatten() {
+                let Some(pid) = entry.file_name().to_str().and_then(|s| s.parse::<u32>().ok()) else { continue };
+                let Ok(status) = std::fs::read_to_string(entry.path().join("status")) else { continue };
+                let mut ppid = 0u32;
+                let mut rss_kb = 0u64;
+                for line in status.lines() {
+                    if let Some(rest) = line.strip_prefix("PPid:") {
+                        ppid = rest.trim().parse().unwrap_or(0);
+                    } else if let Some(rest) = line.strip_prefix("VmRSS:") {
+                        rss_kb = rest.split_whitespace().next().and_then(|v| v.parse().ok()).unwrap_or(0);
+                    }
+                }
+                entries.push((pid, ppid, rss_kb));
+            }
+        }
+        let root = std::process::id();
+        let mut included = std::collections::HashSet::new();
+        included.insert(root);
+        loop {
+            let mut changed = false;
+            for (pid, ppid, _) in &entries {
+                if !included.contains(pid) && included.contains(ppid) {
+                    included.insert(*pid);
+                    changed = true;
+                }
+            }
+            if !changed {
+                break;
+            }
+        }
+        entries.iter().filter(|(pid, _, _)| included.contains(pid)).map(|(_, _, kb)| kb * 1024).sum()
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        0
     }
 }
 
