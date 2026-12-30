@@ -8,15 +8,23 @@
  *   - si le vrai appel noyau fonctionne (AMD/Intel/Mesa), il est utilisé tel quel ;
  *   - s'il échoue, on simule un vblank à la fréquence réelle de l'écran (lue via GDK).
  *
- * Depuis V0.5.33, sur Wayland (KDE/KWin), le rythme est en outre asservi aux
+ * Depuis V0.5.33, sur Wayland (KDE/KWin), le rythme de WebKit est asservi aux
  * frames réelles du compositeur : une minuscule sous-surface témoin 1x1
  * transparente (sans entrée ni région opaque) reçoit les callbacks wl_surface.frame
- * du compositeur à la fréquence physique de l'écran. Le vblank émulé de WebKit et
- * l'horloge de frames GTK sont pilotés par ces frames, ce qui supprime la dérive de
- * phase des minuteurs logiciels au-delà de 120 Hz (144/165/240 Hz). La sous-surface
- * est mise en pause quand aucune animation n'est active. Hors Wayland ou si le
+ * du compositeur à la fréquence physique de l'écran. Le vblank émulé de WebKit
+ * (DisplayLink/rAF) est piloté par ces frames, ce qui supprime la dérive de phase
+ * des minuteurs logiciels au-delà de 120 Hz (144/165/240 Hz). La sous-surface est
+ * mise en pause quand aucune animation n'est active et réarmée automatiquement si
+ * les callbacks s'interrompent (fenêtre masquée/occluse). Hors Wayland ou si le
  * compositeur ne fournit pas de callbacks, l'ancien cadencement par minuteur reste
  * utilisé.
+ *
+ * V0.5.34 : l'horloge de frames GTK n'est plus gelée/réveillée par le shim. Ce
+ * gel manuel entrait en conflit avec le gel interne de GDK Wayland quand la
+ * fenêtre était occultée par un jeu plein écran, laissant l'interface figée
+ * jusqu'à sa réactivation. GTK conserve son horloge native (intervalle réel
+ * injecté dans GdkFrameTimings comme avant) ; seule la cadence WebKit est pilotée
+ * par les frames du compositeur.
  *
  * Le préchargement (LD_PRELOAD) est retiré de l'environnement dès le démarrage pour
  * ne jamais être transmis aux jeux ni aux processus enfants de Weeegus.
@@ -210,11 +218,6 @@ static long long wl_last_cb_ns = 0;
 static int wl_cb_seen = 0;
 static long long dl_last_call_ns = 0;
 static int wayland_state = 0; /* 0 init, 2 initialisation en cours, 1 actif, -1 indisponible */
-static void *sync_clock = NULL;
-static int sync_enabled = 0;
-static int clock_frozen_by_us = 0;
-static void (*sync_freeze)(void *) = NULL;
-static void (*sync_thaw)(void *) = NULL;
 
 static void *(*p_wl_marshal_flags)(void *, unsigned int, const void *, unsigned int, unsigned int, ...) = NULL;
 static unsigned int (*p_wl_proxy_get_version)(void *) = NULL;
@@ -238,9 +241,6 @@ static void *(*p_gdk_wayland_window_get_wl_surface)(void *) = NULL;
 static void *(*p_gdk_wayland_display_get_wl_display)(void *) = NULL;
 static void *(*p_gdk_window_get_display)(void *) = NULL;
 static const char *(*p_g_type_name)(unsigned long) = NULL;
-static void *(*p_gdk_window_get_frame_clock)(void *) = NULL;
-static void *(*p_gdk_frame_clock_get_type)(void) = NULL;
-static unsigned long (*p_g_signal_connect_data)(void *, const char *, void *, void *, void *, int) = NULL;
 static unsigned int (*p_g_timeout_add)(unsigned int, int (*)(void *), void *) = NULL;
 static unsigned int (*p_g_idle_add)(int (*)(void *), void *) = NULL;
 
@@ -265,14 +265,6 @@ static wl_buffer_listener buffer_listener = { NULL };
 
 static int dummy_paused = 0;
 static long long dummy_resume_ns = 0;
-
-static int symbol_in_same_object(void *a, void *b)
-{
-    Dl_info info_a, info_b;
-    if (!a || !b || !dladdr(a, &info_a) || !dladdr(b, &info_b))
-        return 0;
-    return info_a.dli_fbase && info_a.dli_fbase == info_b.dli_fbase;
-}
 
 static void dummy_arm_and_commit(void)
 {
@@ -318,11 +310,6 @@ static void dummy_frame_done(void *data, void *callback, unsigned int time_ms)
     wl_cb_seen = 1;
     pthread_cond_broadcast(&wl_cond);
     pthread_mutex_unlock(&wl_lock);
-    sync_enabled = 1;
-    if (clock_frozen_by_us && sync_clock && sync_thaw) {
-        sync_thaw(sync_clock);
-        clock_frozen_by_us = 0;
-    }
     if (dummy_cb == callback) {
         if (p_wl_proxy_destroy) p_wl_proxy_destroy(callback);
         dummy_cb = NULL;
@@ -352,49 +339,35 @@ static void registry_global(void *data, void *registry, unsigned int name, const
     }
 }
 
-static void wayland_after_paint(void *clock, void *data)
-{
-    (void)data;
-    if (!clock || sync_clock != clock || clock_frozen_by_us || !sync_freeze)
-        return;
-    long long now = monotonic_ns();
-    long long last_call = __atomic_load_n(&dl_last_call_ns, __ATOMIC_RELAXED);
-    if (sync_enabled && now - last_call < 50000000LL) {
-        sync_freeze(sync_clock);
-        clock_frozen_by_us = 1;
-    }
-}
-
 static int wayland_watchdog_cb(void *unused)
 {
     (void)unused;
+    static long long last_retry_ns = 0;
+    if (wayland_state != 1)
+        return 1;
     long long now = monotonic_ns();
-    if (clock_frozen_by_us && sync_clock && sync_thaw) {
+    long long last_call = __atomic_load_n(&dl_last_call_ns, __ATOMIC_RELAXED);
+    if (!dummy_paused) {
         long long last_cb;
         pthread_mutex_lock(&wl_lock);
         last_cb = wl_last_cb_ns;
         pthread_mutex_unlock(&wl_lock);
-        long long last_call = __atomic_load_n(&dl_last_call_ns, __ATOMIC_RELAXED);
-        /* Sécurité : si les frames ou l'animation s'arrêtent, on rend la main à
-           l'horloge GTK libre pour ne jamais figer l'interface. */
-        if (!last_cb || now - last_cb > 50000000LL || now - last_call > 50000000LL) {
-            sync_thaw(sync_clock);
-            clock_frozen_by_us = 0;
-            sync_enabled = 0;
-        }
-    }
-    if (wayland_state == 1) {
-        long long last_call = __atomic_load_n(&dl_last_call_ns, __ATOMIC_RELAXED);
-        if (!dummy_paused) {
-            long long base = dummy_resume_ns;
-            if (last_call > base) base = last_call;
-            if (base && now - base > 250000000LL)
-                dummy_paused = 1; /* plus d'animation : on arrête les commits témoins */
-        } else if (last_call && now - last_call < 50000000LL) {
-            dummy_paused = 0;
-            dummy_resume_ns = now;
+        /* Récupération : si des callbacks ont été perdus (fenêtre occultée par un
+           jeu plein écran, compositeur silencieux) alors que WebKit travaille
+           encore, on réarme le témoin et on commit pour relancer la chaîne. */
+        if (last_call && now - last_call < 50000000LL && last_cb && now - last_cb > 200000000LL
+            && now - last_retry_ns > 250000000LL) {
+            last_retry_ns = now;
             dummy_arm_and_commit();
         }
+        long long base = dummy_resume_ns;
+        if (last_call > base) base = last_call;
+        if (base && now - base > 250000000LL)
+            dummy_paused = 1; /* plus d'animation : on arrête les commits témoins */
+    } else if (last_call && now - last_call < 50000000LL) {
+        dummy_paused = 0;
+        dummy_resume_ns = now;
+        dummy_arm_and_commit();
     }
     return 1;
 }
@@ -455,11 +428,11 @@ static int wayland_setup_idle(void *unused)
     return 0;
 }
 
-static void wayland_sync_init(void *widget, void *clock_from_tick)
+static void wayland_sync_init(void *widget)
 {
     if (wayland_state != 0)
         return;
-    if (!p_gtk_widget_get_window || !p_gtk_widget_get_toplevel || !p_gdk_wayland_window_get_wl_surface || !p_gdk_window_get_display || !p_g_type_name || !p_gdk_window_get_frame_clock || !p_g_signal_connect_data || !p_g_timeout_add || !p_g_idle_add || !p_gdk_wayland_display_get_wl_display) {
+    if (!p_gtk_widget_get_window || !p_gtk_widget_get_toplevel || !p_gdk_wayland_window_get_wl_surface || !p_gdk_window_get_display || !p_g_type_name || !p_g_timeout_add || !p_g_idle_add || !p_gdk_wayland_display_get_wl_display) {
         wayland_state = -1; return;
     }
     void *gdk_window = p_gtk_widget_get_window(widget);
@@ -476,29 +449,12 @@ static void wayland_sync_init(void *widget, void *clock_from_tick)
     if (!top_gdkwin) top_gdkwin = gdk_window;
     void *parent_surface = p_gdk_wayland_window_get_wl_surface(top_gdkwin);
     void *wl_display = p_gdk_wayland_display_get_wl_display(display);
-    void *clock = clock_from_tick ? clock_from_tick : p_gdk_window_get_frame_clock(gdk_window);
-    if (!parent_surface || !wl_display || !clock) { wayland_state = -1; return; }
-    void *klass = *(void **)clock;
-    if (!klass) { wayland_state = -1; return; }
-    void *freeze = *(void **)((char *)klass + 168);
-    void *thaw = *(void **)((char *)klass + 176);
-    if (!freeze || !thaw || freeze == thaw || !p_gdk_frame_clock_get_type
-        || !symbol_in_same_object(freeze, (void *)p_gdk_frame_clock_get_type)
-        || !symbol_in_same_object(thaw, (void *)p_gdk_frame_clock_get_type)) {
-        dprintf(2, "[weeegus-vblank] horloge GTK incompatible : synchronisation Wayland désactivée\n");
-        wayland_state = -1; return;
-    }
-    sync_clock = clock;
-    sync_freeze = (void (*)(void *))freeze;
-    sync_thaw = (void (*)(void *))thaw;
+    if (!parent_surface || !wl_display) { wayland_state = -1; return; }
     wl_display_ptr = wl_display;
     dummy_parent_surface = parent_surface;
     registry_listener.global = registry_global;
     wl_cb_listener.done = dummy_frame_done;
     buffer_listener.release = dummy_buffer_release;
-    if (!p_g_signal_connect_data(clock, "after-paint", (void *)wayland_after_paint, NULL, NULL, 0)) {
-        wayland_state = -1; return;
-    }
     p_g_timeout_add(15, wayland_watchdog_cb, NULL);
     wayland_state = 2;
     p_g_idle_add(wayland_setup_idle, NULL);
@@ -670,9 +626,6 @@ static int frame_clock_tick(void *widget, void *clock, void *data)
             p_gdk_wayland_display_get_wl_display = detect_gdk_symbol("gdk_wayland_display_get_wl_display");
             p_gdk_window_get_display = detect_gdk_symbol("gdk_window_get_display");
             *(void **)(&p_g_type_name) = dlsym(RTLD_DEFAULT, "g_type_name");
-            p_gdk_window_get_frame_clock = detect_gdk_symbol("gdk_window_get_frame_clock");
-            p_gdk_frame_clock_get_type = detect_gdk_symbol("gdk_frame_clock_get_type");
-            *(void **)(&p_g_signal_connect_data) = dlsym(RTLD_DEFAULT, "g_signal_connect_data");
             *(void **)(&p_g_timeout_add) = dlsym(RTLD_DEFAULT, "g_timeout_add");
             *(void **)(&p_g_idle_add) = dlsym(RTLD_DEFAULT, "g_idle_add");
             void *wl_lib = dlopen("libwayland-client.so.0", RTLD_LAZY | RTLD_NOLOAD);
@@ -695,7 +648,7 @@ static int frame_clock_tick(void *widget, void *clock, void *data)
                 p_wl_buffer_interface = dlsym(wl_lib, "wl_buffer_interface");
             }
         }
-        wayland_sync_init(widget, clock);
+        wayland_sync_init(widget);
     }
     void *timings = get_timings(clock);
     if (!timings)
