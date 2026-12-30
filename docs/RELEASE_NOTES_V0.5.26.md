@@ -1,0 +1,3 @@
+- « À propos » sous Linux : le lien Itch.io est retiré (la version Linux de Weeegus n'est pas publiée sur Itch.io ; le lien reste présent sur Windows).
+- Le lien GitHub de « À propos » pointe désormais vers le dépôt actuel `https://github.com/lovemakerz/Weeegus` (l'ancien lien pointait vers le dépôt de la version Windows `Weeegus_Launcher`).
+- Inclut la V0.5.25 (retrait de « Lancer en admin » sous Linux) et les versions précédentes.

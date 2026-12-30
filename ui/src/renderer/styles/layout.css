@@ -9031,6 +9031,11 @@ body:not(.settings-live-preview) .settings-modal .modal-card,
   color: #ff7a7a;
 }
 
+/* Linux : Weeegus n'est pas publié sur Itch.io → lien retiré de « À propos ». */
+html.platform-linux .about-itchio-link {
+  display: none !important;
+}
+
 .about-link-button:hover,
 .about-link-button:focus-visible {
   color: #d4ccff;
