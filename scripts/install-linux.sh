@@ -61,7 +61,7 @@ if command -v gst-inspect-1.0 >/dev/null 2>&1 && ! gst-inspect-1.0 autoaudiosink
   echo "ℹ Greffon audio GStreamer système absent : Weeegus utilisera automatiquement ses greffons embarqués."
 fi
 
-echo "✔ Weeegus Rust V0.5.24 installé :"
+echo "✔ Weeegus Rust V0.5.25 installé :"
 echo "   • binaire  : $BIN_DIR/weeegus"
 echo "   • menu    : $APPS_DIR/weeegus.desktop (KDE / application launcher)"
 echo "   • données  : ${XDG_DATA_HOME:-$HOME/.local/share}/Weeegus (créé au premier lancement)"

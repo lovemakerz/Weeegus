@@ -1,0 +1,3 @@
+- Sous Linux, suppression de « Lancer en Admin » (menu des jeux de la bibliothèque) et de « Toujours lancer en administrateur » (menu des jeux liés à un launcher) : ces actions Windows/UAC n'ont aucun sens sous Linux.
+- Le comportement Windows est inchangé (l'option reste disponible pour les `.exe` sur Windows uniquement).
+- Inclut la V0.5.24 (nouvelle icône Faugus Launcher colorable) et les versions précédentes.

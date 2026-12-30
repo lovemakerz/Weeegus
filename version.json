@@ -1,6 +1,6 @@
 {
   "app": "weeegus-rust",
-  "version": "0.5.24",
+  "version": "0.5.25",
   "reference_windows_version": "0.4.295",
   "channel": "stable",
   "platforms": [
@@ -10,7 +10,7 @@
   "schema_version": 6,
   "default_theme_reset_version": "0.4.257",
   "package_type": "source",
-  "release_date": "2026-12-29",
-  "notes": "Version native Rust de Weeegus Launcher — Linux + Windows. V0.5.24 : icône Faugus Launcher mise à jour avec le nouveau logo officiel (masque monochrome « faugus-mono » colorable via currentColor comme les autres icônes de launchers). Inclut les V0.5.23 (menu Linux en surcouche sans redimensionner l'Artwork Manager, version installée dynamique dans À propos), V0.5.22 (Lancement au démarrage Linux), V0.5.21 (médias sans gel en AppImage) et V0.5.20 (artworks officiels Steam).",
+  "release_date": "2026-12-30",
+  "notes": "Version native Rust de Weeegus Launcher — Linux + Windows. V0.5.25 : sous Linux, suppression de l'option « Lancer en Admin » / « Toujours lancer en administrateur » dans les menus des jeux (réservée à Windows/UAC) ; l'icône Faugus Launcher V0.5.24 et toutes les corrections précédentes sont incluses.",
   "license": "MIT"
 }

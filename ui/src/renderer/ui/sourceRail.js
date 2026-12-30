@@ -1850,7 +1850,8 @@
         items.push({ id: 'add-weegus', icon: '+', label: t('sources.addToWeeegus'), kind: 'success', command: () => addToWeeegus(game) });
       }
       const libraryGame = game.libraryGameId ? (getData()?.games || []).find((entry) => entry.id === game.libraryGameId) : null;
-      if (libraryGame && /\.exe$/i.test(String(libraryGame.launch?.target || '').replace(/^"|"$/g, ''))) {
+      // « Toujours lancer en administrateur » est réservé à Windows ; inutile sous Linux.
+      if (!IS_LINUX && libraryGame && /\.exe$/i.test(String(libraryGame.launch?.target || '').replace(/^"|"$/g, ''))) {
         items.push({ id: 'admin', icon: libraryGame.launch?.runAsAdmin ? '✓' : '♢',
           label: t('sources.menu.alwaysAdmin'),
           command: async () => {
