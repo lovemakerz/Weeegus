@@ -1,6 +1,6 @@
 {
   "app": "weeegus-rust",
-  "version": "0.5.32",
+  "version": "0.5.33",
   "reference_windows_version": "0.4.295",
   "channel": "stable",
   "platforms": [
@@ -11,6 +11,6 @@
   "default_theme_reset_version": "0.4.257",
   "package_type": "source",
   "release_date": "2026-12-30",
-  "notes": "Version native Rust de Weeegus Launcher — Linux + Windows. V0.5.32 : Weeegus Radio fluide — cartes allégées (surfaces solides teintées, sans dégradés/flous/ombres animées), suppression des animations continues coûteuses (égaliseur, pulsation, spinner), calcul du défilement des tags une seule fois au rendu/redimensionnement, vue radio sans motif plein écran ni animation d'ouverture, ouverture immédiate sans attente inutile. Inclut la V0.5.31 (vblank 240 Hz/multi-écrans, RAM réelle) et les versions précédentes.",
+  "notes": "Version native Rust de Weeegus Launcher — Linux + Windows. V0.5.33 : synchronisation Wayland sur les frames réelles du compositeur (sous-surface témoin 1×1) — le vblank WebKit et l'horloge GTK suivent désormais le rythme physique de l'écran (144/240 Hz) au lieu de minuteurs logiciels désynchronisés, supprimant la dérive de phase et les saccades au-delà de 120 Hz. Inclut la V0.5.32 (Weeegus Radio fluide), la V0.5.31 (vblank multi-écrans, RAM réelle) et les versions précédentes.",
   "license": "MIT"
 }
